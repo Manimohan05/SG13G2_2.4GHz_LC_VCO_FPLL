@@ -1,0 +1,8 @@
+read_liberty -lib /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+read_verilog dsm_and_freq_divider.v shift_reg_serial15.v mash111.v lfsr16.v mmd_div2_phase.v mmd_phase_switch.v johnson_div4.v
+hierarchy -top dsm_and_freq_divider
+synth -top dsm_and_freq_divider -flatten
+dfflibmap -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+abc -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+opt_clean
+write_spice -neg VGND -pos VPWR _rev3_gate.spice

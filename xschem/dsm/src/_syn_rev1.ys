@@ -1,0 +1,7 @@
+read_verilog -sv v1_original/dsm_and_freq_divider.v v1_original/dsm_9bit.v v1_original/shift_reg_serial.v v1_original/Frequency_Divider_240_248.v v1_original/Divide_by_4.v v1_original/Prescaler_4_5.v v1_original/Mod7_Counter.v v1_original/Modulus_Controller.v v1_original/Output_Div2.v DFF.v JK_FF.v
+hierarchy -top dsm_and_freq_divider
+proc; opt; fsm; opt; memory; opt; techmap; opt
+dfflibmap -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+abc -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -D 820
+opt_clean; flatten; delete t:$scopeinfo; opt_clean
+stat -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
