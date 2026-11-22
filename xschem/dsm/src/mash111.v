@@ -35,7 +35,21 @@
 `default_nettype none
 
 module mash111 #(
-    parameter W = 12
+    parameter W     = 12,
+    // Cascade depth. 3 = MASH 1-1-1, 2 = MASH 1-1.
+    //
+    // Order 3 shapes by (1-z^-1)^3, but its output spans -3..+4, which the
+    // step-2 divider turns into N = 238..252 - a +-3.02 ns phase step at the
+    // PFD every reference cycle against its ~340 ps reset delay. Measured in
+    // the 100 us closed-loop run, the detector leaves its linear range: UP
+    // sits high for ~195 ns of a 100 ns period and phase noise lands 45 dB
+    // above the small-signal prediction. Shaping is worthless if it saturates
+    // the detector.
+    //
+    // Order 2 spans -1..+2 -> N = 242..248, a 1.39 ns step and half the
+    // accumulated phase error (0.81 vs 1.53 VCO cycles rms). It gives up
+    // 20 dB/decade of shaping to stay inside the detector.
+    parameter ORDER = 2
 ) (
     input  wire              clk,      // reference-rate clock
     input  wire              rst,      // active-high, asynchronous
@@ -61,7 +75,6 @@ module mash111 #(
     //
     // This is a 3-adder combinational chain in the 10 MHz reference domain
     // (100 ns period), so it costs nothing in timing.
-    wire [W:0] s2 = {1'b0, a2} + {1'b0, s1[W-1:0]};
     // Dither enters the THIRD accumulator, not the first.
     //
     // Injected at stage 1 it rides straight through with the same transfer as
@@ -79,7 +92,13 @@ module mash111 #(
     // so the mean ratio is exact and the dither itself is pushed out of band.
     // It still breaks the limit cycles: measured in-band phase error improves
     // from 6.14e-2 to 2.79e-2 rad. See analysis/v1_ratio/dither_place.py.
-    wire [W:0] s3 = {1'b0, a3} + {1'b0, s2[W-1:0]} + {{W{1'b0}}, dith};
+    // Dither goes into the last ACTIVE accumulator, so the cancellation
+    // network shapes it and it adds no DC. Stage 3 reads the same s2 that
+    // feeds a2 - an earlier revision split these and the two disagreed.
+    wire [W:0] s2 = {1'b0, a2} + {1'b0, s1[W-1:0]}
+                  + ((ORDER == 2) ? {{W{1'b0}}, dith} : {(W+1){1'b0}});
+    wire [W:0] s3 = {1'b0, a3} + {1'b0, s2[W-1:0]}
+                  + ((ORDER == 3) ? {{W{1'b0}}, dith} : {(W+1){1'b0}});
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
@@ -102,7 +121,7 @@ module mash111 #(
     wire signed [3:0] t3 = $signed({3'b000, c3})
                          - $signed({2'b00, c3_d, 1'b0})      // 2*c3_d
                          + $signed({3'b000, c3_dd});
-    assign y = t1 + t2 + t3;
+    assign y = (ORDER == 3) ? (t1 + t2 + t3) : (t1 + t2);
 
 endmodule
 

@@ -79,8 +79,21 @@ panel(ax[0], t, grab(n, d, ["v(rst)", "v(sclk)", "v(sdata)", "v(en)"]),
       "time (ns)", "V", "DSM_N_FREQ_DIV - serial load (1.8 V stimulus)", 1e9)
 panel(ax[1], t, grab(n, d, ["v(freq_out)"]), "time (ns)", "V",
       "DSM_N_FREQ_DIV - divider output", 1e9)
-res["DSM_N_FREQ_DIV (shipped tb, rev-1)"] = [
-  "period 103.334 ns -> N = 248.0   (README baseline 103.334 ns / 248.0 - exact match)"]
+# measure, do not hardcode: this testbench now runs revision 3
+_c = {k: i for i, k in enumerate(n)}
+_fo = d[:, _c["v(freq_out)"]]; _t = d[:, 0]
+_a = (_fo[:-1] < 0.6) & (_fo[1:] >= 0.6); _i = np.flatnonzero(_a)
+_fr = (0.6 - _fo[_i])/(_fo[_i+1] - _fo[_i]); _te = _t[_i] + _fr*(_t[_i+1]-_t[_i])
+_FIN = 1/416.67e-12
+if len(_te) > 2:
+    _T = np.diff(_te[_te > 0.5e-6]) if (_te > 0.5e-6).sum() > 2 else np.diff(_te)
+    res["DSM_N_FREQ_DIV"] = [
+        f"edges {len(_te)}, mean period {_T.mean()*1e9:.3f} ns "
+        f"-> mean N = {(_T*_FIN).mean():.4f}",
+        f"instantaneous N {(_T*_FIN).min():.0f} .. {(_T*_FIN).max():.0f}  "
+        f"(rev-1 baseline was a fixed 103.334 ns / N = 248.0)"]
+else:
+    res["DSM_N_FREQ_DIV"] = ["too few edges to measure"]
 plt.tight_layout(); plt.savefig(f"{OUT}/05_DSM_N_FREQ_DIV.png", dpi=135); plt.close()
 
 # ---------------------------------------------------- LC-VCO

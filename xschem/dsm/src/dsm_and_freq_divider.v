@@ -99,7 +99,7 @@ module dsm_and_freq_divider (
     // becomes a mix of the old and new words. That fault leaves the MEAN ratio
     // correct while corrupting the per-cycle sequence - which is precisely what
     // sets the spur - so it does not show up in an average-only check.
-    mash111 #(.W(12)) u_mash (
+    mash111 #(.W(12), .ORDER(2)) u_mash (
         .clk  (~freq_out),
         .rst  (rst),
         .frac (frac),
