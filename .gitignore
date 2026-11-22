@@ -16,3 +16,25 @@ vco_waveform*.txt
 
 # LibreLane / OpenLane flow output
 runs/
+
+# Simulator data dumps under analysis/ - regenerable from the scripts beside
+# them, and individually up to several hundred MB
+analysis/**/*.txt
+analysis/**/*.npy
+analysis/**/*.log
+
+# Compiled Verilator co-simulation objects
+*.so
+*_obj_dir/
+
+# Scratch decks: benchmarks, smoke tests, checkpoint-mechanism probes
+simulations/_*
+
+# OpenEMS solver output (regenerable via em/scripts/run_pipeline.py)
+em/out_fast/
+em/out_overnight/
+em/overnight*.log
+
+# Tool logs
+*.librelane.log
+xschem/dsm/src/librelane_*.log
