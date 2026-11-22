@@ -27,14 +27,14 @@ F {}
 E {}
 B 2 20 -660 1180 -450 {flags=graph
 y1=0
-y2=3
+y2=1.4
 ypos1=0
 ypos2=3
 divy=5
 subdivy=1
 unity=1
 x1=0
-x2=0.00067062075
+x2=5e-06
 
 subdivx=4
 xlabmag=1.2
@@ -84,7 +84,7 @@ value="
 * ngspice commands
 .save v(dout) v(sdata) v(sclk) v(en) v(rst) v(dsm_clk) v(freq_in) v(freq_out)
 .control  
-  tran 0.5n 1m
+  tran 2p 5u
   remzerovec
   write test.raw
 .endc
@@ -92,44 +92,44 @@ value="
 * to generate following file copy stimuli.test
 * to the simulation directory and run simulation -> Utile Stimuli Editor (GUI), 
 * and press 'Translate'
-.include stimuli_test.cir
+.include stimuli_rev3.cir
 "}
 C {launcher.sym} 70 -420 0 0 {name=h5
 descr="load waves" 
 tclcommand="xschem raw_read $netlist_dir/test.raw tran"
 }
-C {vsource.sym} 320 -230 0 0 {name=V1 value="PULSE(0 1.8 0 10ns 10ns 50ns 100ns)" savecurrent=false}
+C {vsource.sym} 320 -230 0 0 {name=V1 value="PULSE(0 1.2 0 20p 20p 184.41p 408.827p)" savecurrent=false}
 C {gnd.sym} 320 -190 0 0 {name=l1 lab=GND}
 C {lab_wire.sym} 320 -290 0 0 {name=p10 sig_type=std_logic lab=freq_in}
 C {adc_bridge1.sym} 480 -270 0 0 {name=A2
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 480 -290 0 0 {name=A3
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 480 -310 0 0 {name=A4
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 480 -330 0 0 {name=A5
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 480 -350 0 0 {name=A6
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {lab_pin.sym} 570 -100 0 0 {name=p6 sig_type=std_logic lab=en}
 C {lab_pin.sym} 570 -120 0 0 {name=p7 sig_type=std_logic lab=sdata}
@@ -153,5 +153,5 @@ out_high=1.2
 C {dsm_and_freq_divider.sym} 620 -310 0 0 {name=adut
 dut=dut
 d_cosim_model= d_cosim
-model=../simulations/dsm_and_freq_divider.so}
+model=../simulations/dsm_and_freq_divider_rev3.so}
 C {lab_wire.sym} 400 -350 0 0 {name=p5 sig_type=std_logic lab=freq_in}

@@ -34,7 +34,7 @@ divy=5
 subdivy=1
 unity=1
 x1=0
-x2=2.5e-07
+x2=5e-06
 
 subdivx=4
 xlabmag=1.2
@@ -87,7 +87,7 @@ value="
 * ngspice commands
 .save v(dout) v(sdata) v(sclk) v(en) v(rst) v(dsm_clk) v(freq_in) v(freq_out)
 .control  
-  tran 10p 250n
+  tran 10p 5u
   meas tran fo_max max v(freq_out)
   meas tran fo_min min v(freq_out)
   meas tran t_r1 when v(freq_out)=0.6 rise=1
@@ -102,7 +102,7 @@ value="
 * to generate following file copy stimuli.test
 * to the simulation directory and run simulation -> Utile Stimuli Editor (GUI), 
 * and press 'Translate'
-.include stimuli_test.cir
+.include stimuli_rev3.cir
 "}
 C {launcher.sym} 70 -420 0 0 {name=h5
 descr="load waves" 
@@ -113,32 +113,32 @@ C {lab_wire.sym} 320 -290 0 0 {name=p10 sig_type=std_logic lab=freq_in}
 C {adc_bridge1.sym} 1000 -290 0 1 {name=A2
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 1000 -270 0 1 {name=A3
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 1000 -250 0 1 {name=A4
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 480 -270 0 0 {name=A5
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {adc_bridge1.sym} 480 -350 0 0 {name=A6
 adc=adc1
 adc_bridge_model=adc_bridge
-in_low=0.4
-in_high=1.2
+in_low=0.5
+in_high=0.7
 }
 C {lab_pin.sym} 570 -100 0 0 {name=p6 sig_type=std_logic lab=en}
 C {lab_pin.sym} 570 -120 0 0 {name=p7 sig_type=std_logic lab=sdata}
@@ -169,7 +169,7 @@ C {gnd.sym} 600 -190 0 0 {name=l1 lab=GND}
 C {xschem/dsm/xschem/DSM_N_FREQ_DIV.sym} 740 -310 0 1 {name=adut
 dut=dut
 d_cosim_model= d_cosim
-model=../simulations/dsm_and_freq_divider.so
+model=../simulations/dsm_and_freq_divider_rev3.so
 verilog_ignore=true
 vhdl_ignore=true
 format="@name [ @@freq_in @@rst @@sclk @@sdata @@en ] [ @@freq_out ] null @dut
