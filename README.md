@@ -1,4 +1,4 @@
-## A 2.4 GHz Type-II ∆Σ Fractional-N Phase Locked Loop (PLL) with a Type-IV Cross-Coupled Differential LC Voltage-Controlled Oscillator (VCO) for Wi-Fi/Bluetooth Applications — [Universalization of IC Design from CASS](https://github.com/unic-cass)
+## A 2.4 GHz Type-II ∆Σ Fractional-N Phase Locked Loop (PLL) with a Type-IV Cross-Coupled Differential LC Voltage-Controlled Oscillator (VCO) for Bluetooth Low Energy Applications — [Universalization of IC Design from CASS](https://github.com/unic-cass)
 
 **Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS — IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026)
 
@@ -38,6 +38,7 @@
     - [Lock Behaviour](#pex_lock)
     - [Phase Noise](#pex_pn)
     - [Reference Spur](#pex_spur)
+    - [Combined Results](#pex_summary)
     - [Comparison with Published Work](#pex_cmp)
     - [Block-Level Pre- vs Post-Layout Comparison](#pex_blocks)
     - [LC-VCO Tuning: Pre- vs Post-Layout](#pex_vco)
@@ -112,10 +113,10 @@ PLL with an integrated on-chip spiral inductor**.
 <a name="specs"></a>
 ## 3. Specifications of the Project
 
-The goal was a 2.4 GHz fractional-N synthesiser suitable for BLE and 2.4 GHz Wi-Fi,
-minimising power and area while meeting phase-noise and settling requirements. BLE needs
-stringent phase noise and fast settling (typically `< 150 µs`) for stable frequency
-hopping.
+The goal was a 2.4 GHz fractional-N synthesiser for the 2.4 GHz ISM band, suitable for
+Bluetooth Low Energy (BLE), minimising power and area while meeting phase-noise and
+settling requirements. BLE needs stringent phase noise and fast settling (typically
+`< 150 µs`) for stable frequency hopping.
 
 | Category | Specification | Min | Typ | Max | Unit |
 |----------|---------------|-----|-----|-----|------|
@@ -158,7 +159,7 @@ f<sub>REF</sub> = 10 MHz, carrier 2.44 GHz.
 | Phase noise @ 1 MHz offset | −100.8 dBc/Hz |
 | Reference spur | ≈ −40.2 dBc |
 | Total DC power | 12.73 mW |
-| Die area | 660 µm × 526.5 µm ≈ 0.347 mm² |
+| Die area | 930 µm × 666 µm ≈ 0.619 mm² |
 | Varactor capacitance swing | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> |
 | VCO startup | reliable down to ≈ 0.7 V tail bias |
 
@@ -648,7 +649,10 @@ instances, which ngspice can bind to the PDK model.
 | Die area | **907 µm × 670 µm (≈ 0.608 mm²)** |
 
 > The die area is measured from the current `gds/LC_VCO_FPLL.gds` (bounding box of all layers); the paper
-> reports 660 µm × 526.5 µm (≈ 0.347 mm²), which is a different floorplan (§3.1). The output-frequency and K<sub>VCO</sub> rows are the paper's figures. The extracted LC-VCO,
+> reports 930 µm × 666 µm (≈ 0.619 mm², Table I / Fig. 5a caption) — close to this measurement, the
+> small difference being fill cells and GDS revision rather than a different floorplan. (An earlier
+> revision of this README mis-transcribed the paper's area as 660 × 526.5 µm; that figure never
+> appeared in the paper.) The output-frequency and K<sub>VCO</sub> rows are the paper's figures. The extracted LC-VCO,
 > simulated on its own, covers 2.3255 – 2.4256 GHz with K<sub>VCO</sub> ≈ 106 MHz/V over
 > 0.4 – 1.2 V; see [§9.8](#pex_vco).
 
@@ -694,6 +698,21 @@ At ≈ −40.2 dBc this is the weakest result in the design (the schematic-level
 misses the −60 dBc target. The two mechanisms are charge-pump up/down current mismatch
 and finite loop-filter rejection at 10 MHz.
 
+<a name="pex_summary"></a>
+### 9.5a Combined Results
+
+<center><img src="./images/results_summary_collage.png" width="1000"></center>
+<p align="center"><em>Figure 16a: Phase noise, reference spur, and LC-VCO tuning (pre- vs post-layout) side by side, for a single at-a-glance view of §9.4, §9.5 and §9.8</em></p>
+
+Reading the phase-noise panel directly at the 1 MHz gridline — the bottom of its first dip, just
+before the 5 MHz divider tone — gives ≈ −117 dBc/Hz, at the better end of the −109 to −118 dBc/Hz
+range quoted in §9.4. For the tuning panel: the post-layout curve needs V<sub>CTRL</sub> ≈ 0.99 V to
+reach 2.40 GHz, which lands almost exactly on the K<sub>VCO</sub> curve's peak (≈126 MHz/V), not the
+≈106 MHz/V mean quoted in §9.8 over the full 0.4–1.2 V sweep; pre-layout, the same 2.40 GHz needs
+only V<sub>CTRL</sub> ≈ 0.39 V, on the curve's shallow lower slope (≈61 MHz/V). Post-layout, the loop is
+therefore roughly 2× more sensitive (MHz/V) at its actual operating point than the pre-layout
+design assumed — relevant to loop-filter phase margin, not just tuning range.
+
 <a name="pex_cmp"></a>
 ### 9.6 Comparison with Published Work
 
@@ -704,7 +723,7 @@ and finite loop-filter rejection at 10 MHz.
 | CMOS LC-PLL | CMOS LC VCO | 65 nm | 10.3 | −95.12 (@1 MHz) | 6.8 | — |
 | Fractional-N PLL | Multi-Core VCO | 130 nm | 0.125–8.4 | −152.9 (@10 MHz) | — | — |
 | Fractional-N Oversampling PLL | CMOS LC VCO | 65 nm | 2.4 | −217.8 (FOM) | 4.97 | 0.58 |
-| **Our Design [Fractional-N PLL]** | **CMOS LC VCO** | **130 nm** | **2.4** | **−100.8 (@1 MHz)** | **12.73** | **0.347** |
+| **Our Design [Fractional-N PLL]** | **CMOS LC VCO** | **130 nm** | **2.4** | **−100.8 (@1 MHz)** | **12.73** | **0.619** |
 
 Most entries are published silicon; this work is post-layout simulation. The contribution
 here is not a phase-noise record — it is that an LC tank with a real, EM-characterised
@@ -861,17 +880,8 @@ delivered GDS is unchanged.
 <center><img src="./images/final-chip-layout.png" width="1000"></center>
 <p align="center"><em>Figure 20: Final chip <code>MPC0388</code> in KLayout — 2000 µm × 2000 µm, PLL and its on-chip inductor at the centre, pad ring around it</em></p>
 
-<center><img src="./images/final-chip-pll-layout.png" width="1000"></center>
-<p align="center"><em>Figure 21: The PLL inside the chip — inductor below, PFD/CP/LF, divider and bandgap above it</em></p>
-
-<center><img src="./images/final-chip-2.5d-top.png" width="1000"></center>
-<p align="center"><em>Figure 22: 2.5D view of the PLL region from above — TopMetal2 spiral, TopMetal1 underpass and the Metal1 guard ring</em></p>
-
-<center><img src="./images/final-chip-2.5d-tilt.png" width="1000"></center>
-<p align="center"><em>Figure 23: 2.5D view of the PLL region from an oblique angle, vertical scale ×10</em></p>
-
 <center><img src="./images/Final_chip_uniccass.png" width="1000"></center>
-<p align="center"><em>Figure 24: Final chip — top-level schematic, top-level layout with the on-chip inductor, cross-reference, and the top-level LVS run (netlists match)</em></p>
+<p align="center"><em>Figure 21: Final chip — top-level schematic, top-level layout with the on-chip inductor, cross-reference, and the top-level LVS run (netlists match)</em></p>
 
 The wrapper mandates a fixed 17-in / 17-out pad interface. That budget is why this PLL
 loads its division ratio over a 3-wire serial interface rather than nine parallel pins.
@@ -904,9 +914,9 @@ documented in [`docs/README.md`](docs/README.md).
 | [`docs/`](docs/) | Documentation and images |
 | [`archive/hfss/`](archive/hfss/) | Ansys HFSS characterisation of the inductor, kept for cross-reference against `em/` |
 | [`UNIC-CASS-2025/`](UNIC-CASS-2025/) | Mock-tapeout wrapper data and the final-chip submission (top-level GDS, schematics) |
-| [`paper_submission/`](paper_submission/) | Manuscripts and figure sources |
+| `paper_submission/` | Manuscripts and figure sources (not in this repository) |
 
-Working in this repository with an AI coding agent? See [`CLAUDE.md`](CLAUDE.md) for the
+Working in this repository with an AI coding agent? See the local `CLAUDE.md` for the
 conventions, environment setup and known issues.
 
 > **Windows users:** clone with `git clone -c core.longpaths=true ...` — some archived
@@ -930,17 +940,17 @@ Analysis and Simulation Methods, and Applications to Circuit Design (SMACD) 2026
 Paper: [IEEE Xplore, document 11647761](https://ieeexplore.ieee.org/document/11647761)
 
 <center><img src="./images/smacd_paper.png" width="800"></center>
-<p align="center"><em>Figure 25: SMACD 2026 paper</em></p>
+<p align="center"><em>Figure 22: SMACD 2026 paper</em></p>
 
 <center><img src="./images/SMACD_2026_conference_presentation.jpg" width="800"></center>
 <p align="center"><em>Presenting the paper at SMACD 2026, Dresden</em></p>
 
-Manuscripts and figure sources are in [`paper_submission/`](paper_submission/).
+Manuscripts and figure sources are held separately and are not part of this repository.
 
 ### In the news
 
 <center><img src="./images/ENTC_News.png" width="800"></center>
-<p align="center"><em>Figure 26: Coverage by the Department of Electronic and Telecommunication Engineering, University of Moratuwa</em></p>
+<p align="center"><em>Figure 23: Coverage by the Department of Electronic and Telecommunication Engineering, University of Moratuwa</em></p>
 
 [Return to top](#toc)
 

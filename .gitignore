@@ -38,3 +38,31 @@ em/overnight*.log
 # Tool logs
 *.librelane.log
 xschem/dsm/src/librelane_*.log
+
+# Agent instruction files - local only
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+
+# Paper sources and manuscripts - kept out of the public repo
+paper_submission/
+
+# Scratch files: leading underscore marks a throwaway deck, config or netlist
+**/_*.spice
+**/_*.yaml
+**/_*.ys
+**/_*.tcl
+_v1build/
+lvs/_check_*/
+
+# ngspice batch run logs
+simulations/*.log
+
+# Netlists generated into block directories during PEX runs - the repo keeps
+# its netlists in simulations/
+xschem/*/tb_*_PEX.spice
+xschem/*/*.save
+# orphan: its schematic was folded back into dsm_with_mdiv_tb.sch
+simulations/dsm_with_mdiv_rev3_tb.spice
+# duplicate of simulations/stimuli_v1.cir
+analysis/pll/stimuli_v1.cir

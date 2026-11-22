@@ -1,0 +1,14 @@
+* 15-bit configuration stimulus, word = 0x01e6 = 000000111100110
+*   NOTE: this word is for the REVISION-1 divider, not rev-3. The header
+*   generator assumes rev-3 encoding; ignore it. Under v1:
+*     low 9 bits = 111100110 = 486 -> signed DI = -26
+*     p = (DI+128)/255 = 102/255 = 0.4 exactly
+*     N = 248 - 8p = 244.800000   ->  f_out = 2.448000 GHz
+*   gcd(102,255) = 51, so the limit cycle is 255/51 = 5 reference cycles
+*   and the slip tone sits at 10 MHz/5 = 2 MHz, far above the 137 kHz loop
+*   bandwidth. Word 0 gave a 255-cycle repeat and a 39.2 kHz tone INSIDE
+*   the loop bandwidth, which is what wrecked the close-in phase noise.
+Vrst   rst   0 PWL 0n 0 5n 0 6n 1.2 20n 1.2 21n 0 1e+05n 0
+Ven    en    0 PWL 0n 0 30n 0 31n 1.2 360n 1.2 361n 0 1e+05n 0
+Vsclk  sclk  0 PWL 0n 0 49n 0 50n 1.2 59n 1.2 60n 0 69n 0 70n 1.2 79n 1.2 80n 0 89n 0 90n 1.2 99n 1.2 100n 0 109n 0 110n 1.2 119n 1.2 120n 0 129n 0 130n 1.2 139n 1.2 140n 0 149n 0 150n 1.2 159n 1.2 160n 0 169n 0 170n 1.2 179n 1.2 180n 0 189n 0 190n 1.2 199n 1.2 200n 0 209n 0 210n 1.2 219n 1.2 220n 0 229n 0 230n 1.2 239n 1.2 240n 0 249n 0 250n 1.2 259n 1.2 260n 0 269n 0 270n 1.2 279n 1.2 280n 0 289n 0 290n 1.2 299n 1.2 300n 0 309n 0 310n 1.2 319n 1.2 320n 0 329n 0 330n 1.2 339n 1.2 340n 0 1e+05n 0
+Vsdata sdata 0 PWL 0n 0 46n 0 47n 0.0 66n 0.0 66n 0.0 67n 0.0 86n 0.0 86n 0.0 87n 0.0 106n 0.0 106n 0.0 107n 0.0 126n 0.0 126n 0.0 127n 0.0 146n 0.0 146n 0.0 147n 0.0 166n 0.0 166n 0.0 167n 1.2 186n 1.2 186n 1.2 187n 1.2 206n 1.2 206n 1.2 207n 1.2 226n 1.2 226n 1.2 227n 1.2 246n 1.2 246n 1.2 247n 0.0 266n 0.0 266n 0.0 267n 0.0 286n 0.0 286n 0.0 287n 1.2 306n 1.2 306n 1.2 307n 1.2 326n 1.2 326n 1.2 327n 0.0 346n 0.0 1e+05n 0
