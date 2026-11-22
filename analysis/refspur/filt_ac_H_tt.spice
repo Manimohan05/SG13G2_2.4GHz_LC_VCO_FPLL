@@ -1,0 +1,25 @@
+* Filter transimpedance from a 1 A current injected at IN to V(OUT).
+* Compares the as-built filter with the recommended one, using the real
+* PDK device models rather than lumped R and C.
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub sub! 0 0
+* --- as-built ---
+IA  0 A AC 1
+XRa1 na  A sub! rppd w=2e-6 l=407.22e-6 m=1 b=0
+XCa1 na  0   cap_cmim w=48.34e-6 l=48.34e-6 m=16
+XRa2 OA  A sub! rppd w=2e-6 l=407.22e-6 m=1 b=0
+XCa2 OA  0   cap_cmim w=18.63e-6 l=18.63e-6 m=4
+* --- recommended: +Cp shunt, C1 16->20, R2 2x ---
+IB  0 B AC 1
+XRb1 nb  B sub! rppd w=2e-6 l=407.22e-6 m=1 b=0
+XCb1 nb  0   cap_cmim w=48.34e-6 l=48.34e-6 m=28
+XCbp B   0   cap_cmim w=18.63e-6 l=18.63e-6 m=7
+XRb2 OB  B sub! rppd w=2e-6 l=814.44e-6 m=1 b=0
+XCb2 OB  0   cap_cmim w=18.63e-6 l=18.63e-6 m=4
+.control
+  ac dec 400 1k 1e8
+  wrdata filt_ac_H_tt.txt v(OA) v(OB)
+  quit
+.endc
+.end

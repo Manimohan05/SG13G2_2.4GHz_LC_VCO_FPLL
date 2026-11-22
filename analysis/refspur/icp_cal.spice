@@ -1,0 +1,41 @@
+* find the XM6 bias width that halves I_CP to 24.5 uA
+.param W_PB=163.6u n_PB=20 W_PS=29.6u n_PS=5
+.param W_NB=40.7u  n_NB=5  W_NS=6u    n_NS=1
+.param VSUP=1.2 VB=0.6 WB=3.9u VUP=0 VDN=1.2
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+Vsub sub! 0 0
+VDDs VDD 0 {VSUP}
+VBGRs vbgr 0 {VB}
+VCPf VCP 0 0.6
+XM6   Vbp  vbgr 0    0   sg13_lv_nmos w={WB}    l=2u ng=1    m=1
+XM8   net2 0    VDD  VDD sg13_lv_pmos w=W_PS l=2u ng=n_PS m=1
+XM11  Vbp  Vbp  net2 VDD sg13_lv_pmos w=W_PB l=2u ng=n_PB m=1
+XM4   net1 0    VDD  VDD sg13_lv_pmos w=W_PS l=2u ng=n_PS m=1
+XM3   Vbn  Vbp  net1 VDD sg13_lv_pmos w=W_PB l=2u ng=n_PB m=1
+XM10  net7 VDD  0    0   sg13_lv_nmos w=W_NS l=2u ng=n_NS m=1
+XM2   Vbn  Vbn  net7 0   sg13_lv_nmos w=W_NB l=2u ng=n_NB m=1
+XM7   net5 {VUP} VDD  VDD sg13_lv_pmos w=W_PS l=2u ng=n_PS m=1
+XM9   VCP  Vbp  net5 VDD sg13_lv_pmos w=W_PB l=2u ng=n_PB m=1
+XM1   net6 {VDN} 0    0   sg13_lv_nmos w=W_NS l=2u ng=n_NS m=1
+XM5   VCP  Vbn  net6 0   sg13_lv_nmos w=W_NB l=2u ng=n_NB m=1
+.temp 27
+.control
+  foreach wb 3.9u 2.6u 1.95u 1.5u 1.2u
+    * I_up alone: PMOS switch on, NMOS switch off
+    alterparam WB = $wb
+    alterparam VUP = 0
+    alterparam VDN = 0
+    reset
+    op
+    let iup = -i(VCPf)
+    * I_dn alone: PMOS off, NMOS on
+    alterparam VUP = 1.2
+    alterparam VDN = 1.2
+    reset
+    op
+    let idn = i(VCPf)
+    echo "WB=$wb  Iup = $&iup  Idn = $&idn"
+  end
+.endc
+.end

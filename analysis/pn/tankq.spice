@@ -1,0 +1,40 @@
+* ---------------------------------------------------------------------
+* Tank Q measurement for the 2.4 GHz LC-VCO.
+*
+* Question: README section 5.1 says "tank Q is essentially inductor Q"
+* (16.80 at 2.45 GHz). But the tank also carries an rfcmim and two
+* sg13_hv_svaricap varactors, and losses add reciprocally:
+*       1/Q_tank = 1/Q_L + 1/Q_C
+* If the varactors are lossy the real tank Q is well below 16.8, and the
+* phase-noise limiter is the CAPACITOR, not the spiral. That is worth
+* knowing because the inductor is fixed but the cap ratio is not.
+*
+* Method: drive the differential tank with a 1 A AC current source and
+* read Z = V(OUTp,OUTn). At resonance Z is real and maximum; Q is taken
+* from the -3 dB bandwidth, Q = f0 / (f2 - f1).
+* ---------------------------------------------------------------------
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+
+Vsub  sub! 0 0
+VCTRL VCTRL 0 0.6
+Iac   OUTn OUTp AC 1
+
+* --- case A: the real tank, exactly as in LC_VCO.sch
+x1  OUTn OUTp 4nH_INDUCTOR
+XC1 OUTn OUTp sub! rfcmim w=21.9e-6 l=21.9e-6 wfeed=10.0e-6
+XC3 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+XC2 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+
+.control
+  ac lin 20001 1.5e9 3.5e9
+  let z = abs(v(OUTp) - v(OUTn))
+  meas ac zmax  MAX  z
+  meas ac f0    MAX_AT z
+  wrdata tankq_full.txt z
+  print f0 zmax
+.endc
+.end

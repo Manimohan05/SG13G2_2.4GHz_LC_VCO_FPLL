@@ -1,0 +1,17 @@
+* tank Q, variant: ideal
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub  sub! 0 0
+VCTRL VCTRL 0 0.6
+Iac   OUTn OUTp AC 1
+x1  OUTn OUTp 4nH_INDUCTOR
+Cid OUTn OUTp 1.064p
+.control
+  ac lin 40001 1.0e9 4.0e9
+  let zmag = abs(v(OUTp)-v(OUTn))
+  wrdata tankq_ideal.txt zmag
+.endc
+.end

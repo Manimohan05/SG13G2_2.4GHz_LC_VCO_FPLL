@@ -1,0 +1,27 @@
+* PFD reset-path delay: coincident UP/DN pulse width at zero phase error.
+* This t_on sets the charge injected per reference cycle by any CP mismatch.
+.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.lib cornerMOSlv.lib mos_tt
+
+.param VSUP=1.2 TREF=100n
+
+VDD  VDD 0 {VSUP}
+* identical reference and feedback edges -> zero phase error
+VREF FREF 0 PULSE(0 {VSUP} 10n 100p 100p {TREF/2} {TREF})
+VDIV FDIV 0 PULSE(0 {VSUP} 10n 100p 100p {TREF/2} {TREF})
+
+x1 net1 UP   FREF VDD nRST VDD 0 sg13g2_dfrbp_2
+x2 DN   net2 FDIV VDD nRST VDD 0 sg13g2_dfrbp_2
+x3 nRST net1 DN   VDD 0         sg13g2_nand2_2
+
+.options method=gear
+.temp 27
+.control
+  tran 2p 400n
+  meas tran t_up_w trig v(UP) val=0.6 fall=3 targ v(UP) val=0.6 rise=3
+  meas tran t_dn_w trig v(DN) val=0.6 rise=3 targ v(DN) val=0.6 fall=3
+  meas tran t_ovl  trig v(DN) val=0.6 rise=3 targ v(UP) val=0.6 rise=3
+  wrdata pfd_wave.txt v(FREF) v(UP) v(DN) v(nRST)
+  quit
+.endc
+.end

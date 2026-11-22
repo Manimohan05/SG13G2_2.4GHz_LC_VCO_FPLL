@@ -1,0 +1,18 @@
+* capacitance split: varonly at VCTRL=0.0
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub sub! 0 0
+VCTRL VCTRL 0 0.0
+Iac OUTn OUTp AC 1
+x1 OUTn OUTp 4nH_INDUCTOR
+XC3 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+XC2 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+.control
+  ac lin 60001 1.0e9 6.0e9
+  let zmag = abs(v(OUTp)-v(OUTn))
+  wrdata cs_varonly_0p0.txt zmag
+.endc
+.end

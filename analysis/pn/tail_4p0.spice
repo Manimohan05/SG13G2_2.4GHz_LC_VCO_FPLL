@@ -1,0 +1,34 @@
+* LC-VCO core, tail current x4 (MM5 = 1536u/192 fingers)
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub  sub!  0 0
+VNW   NW    0 1.2
+VNWa  NWa   0 1.2
+VDDs  VDD   0 1.2
+VBG   VBGR  0 0.6
+VC    VCTRL 0 0.6
+x1 OUTn OUTp 4nH_INDUCTOR
+XM5 Vx Vgs GND SUB! sg13_lv_nmos  w=1536u l=1u    ng=192
+XM4 OUTp OUTn VDD NW sg13_lv_pmos w=36u   l=0.13u ng=5
+XM3 OUTn OUTp VDD NW sg13_lv_pmos w=36u   l=0.13u ng=5
+XM2 OUTp OUTn Vx SUB! sg13_lv_nmos w=21.99u l=0.13u ng=3
+XM1 OUTn OUTp Vx SUB! sg13_lv_nmos w=21.99u l=0.13u ng=3
+XM6 Vgs Vgs GND SUB! sg13_lv_nmos w=64u   l=1u    ng=8
+XC1 OUTn OUTp SUB! cap_rfcmim w=21.9e-6 l=21.9e-6 wfeed=10.0e-6 m=1
+XC3 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+XC2 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+XM7 Vgs VBGR VDD NWa sg13_lv_pmos w=38u l=1u ng=5
+.ic v(OUTp)=0.9 v(OUTn)=0.7
+.options reltol=1e-4 abstol=1e-13 vntol=1e-7 method=gear
+.control
+  tran 2p 60n uic
+  meas tran vpp_p  pp  v(OUTp) from=40n to=60n
+  meas tran vpp_n  pp  v(OUTn) from=40n to=60n
+  meas tran idd    avg i(VDDs) from=40n to=60n
+  meas tran vx_avg avg v(Vx)   from=40n to=60n
+  print vpp_p vpp_n idd vx_avg
+.endc
+.end

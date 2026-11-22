@@ -1,0 +1,10 @@
+read_verilog -sv johnson_div4.v mmd_phase_switch.v mmd_div2_phase.v
+hierarchy -top mmd_div2_phase
+proc; opt; fsm; opt; memory; opt
+techmap; opt
+dfflibmap -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+abc -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -D 820
+opt_clean
+flatten
+stat -liberty /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+write_verilog -noattr mmd2_syn.v

@@ -1,0 +1,17 @@
+* capacitance split: rfonly at VCTRL=0.6
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub sub! 0 0
+VCTRL VCTRL 0 0.6
+Iac OUTn OUTp AC 1
+x1 OUTn OUTp 4nH_INDUCTOR
+XC1 OUTn OUTp SUB! cap_rfcmim w=21.9e-6 l=21.9e-6 wfeed=10.0e-6 m=1
+.control
+  ac lin 60001 1.0e9 6.0e9
+  let zmag = abs(v(OUTp)-v(OUTn))
+  wrdata cs_rfonly_0p6.txt zmag
+.endc
+.end

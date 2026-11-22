@@ -1,0 +1,17 @@
+* measure the real R and C the PDK models give for the loop-filter devices
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub sub! 0 0
+V1 a 0 DC 1 AC 1
+XR a 0 sub! rppd w=2e-6 l=407.22e-6 m=1 b=0
+V2 b 0 DC 0 AC 1
+XC1 b 0 cap_cmim w=48.34e-6 l=48.34e-6 m=16
+V3 c 0 DC 0 AC 1
+XC2 c 0 cap_cmim w=18.63e-6 l=18.63e-6 m=4
+.control
+  op
+  print i(V1)
+  ac lin 1 1k 1k
+  print i(V2) i(V3)
+.endc
+.end

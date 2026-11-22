@@ -1,0 +1,57 @@
+* Charge pump UP/DN current matching - DC sweep of the output node
+* Flattened from xschem/charge-pump/CHARGE_PUMP.sch. Originals untouched.
+* Devices and sizes are parameterised so a sweep can retune them.
+
+.param W_PB=163.6u n_PB=20 W_PS=29.6u n_PS=5
+.param W_NB=40.7u  n_NB=5  W_NS=6u    n_NS=1
+.param VSUP=1.2 VB=0.6
+
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+
+VDDs  VDD  0 {VSUP}
+VBGRs vbgr 0 {VB}
+
+* ---- reference leg: VBGR -> current -> PMOS diode at Vbp ----
+XM6   Vbp  vbgr 0    0   sg13_lv_nmos w=3.9u  l=2u ng=1    m=1
+XM8   net2 0    VDD  VDD sg13_lv_pmos w=W_PS l=2u ng=n_PS m=1
+XM11  Vbp  Vbp  net2 VDD sg13_lv_pmos w=W_PB l=2u ng=n_PB m=1
+
+* ---- mirror leg: Vbp -> NMOS diode at Vbn ----
+XM4   net1 0    VDD  VDD sg13_lv_pmos w=W_PS l=2u ng=n_PS m=1
+XM3   Vbn  Vbp  net1 VDD sg13_lv_pmos w=W_PB l=2u ng=n_PB m=1
+XM10  net7 VDD  0    0   sg13_lv_nmos w=W_NS l=2u ng=n_NS m=1
+XM2   Vbn  Vbn  net7 0   sg13_lv_nmos w=W_NB l=2u ng=n_NB m=1
+
+* ---- output branches (UP is active low, DN active high) ----
+VUP   UP 0 0
+VDN   DN 0 0
+XM7   net5 UP  VDD  VDD sg13_lv_pmos w=W_PS l=2u ng=n_PS m=1
+XM9   VCP  Vbp net5 VDD sg13_lv_pmos w=W_PB l=2u ng=n_PB m=1
+XM1   net6 DN  0    0   sg13_lv_nmos w=W_NS l=2u ng=n_NS m=1
+XM5   VCP  Vbn net6 0   sg13_lv_nmos w=W_NB l=2u ng=n_NB m=1
+
+VCPsrc VCP 0 0.6
+
+.options method=gear rshunt=1.0e12
+.temp 27
+
+.control
+  * UP branch only: UP low (PMOS on), DN low (NMOS off)
+  alter VUP 0
+  alter VDN 0
+  dc VCPsrc 0 1.2 0.005
+  wrdata cp_up.txt i(VCPsrc)
+  * DN branch only: UP high (off), DN high (on)
+  alter VUP 1.2
+  alter VDN 1.2
+  dc VCPsrc 0 1.2 0.005
+  wrdata cp_dn.txt i(VCPsrc)
+  * both asserted - the steady-state lock condition
+  alter VUP 0
+  alter VDN 1.2
+  dc VCPsrc 0 1.2 0.005
+  wrdata cp_net.txt i(VCPsrc)
+  quit
+.endc
+.end

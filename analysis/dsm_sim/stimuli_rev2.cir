@@ -1,0 +1,12 @@
+* Stimulus for the revision-2 DSM: 12-bit serial load of a real fractional word.
+* word = 685 = 0b001010101101  -> offset=1, frac=173
+* expected average N = 240 + 2*1 + 173/256 = 242.6758
+*
+* The shipped stimuli_test.cir holds sdata at 0 and issues 9 clocks, so it
+* loads an all-zero word and never exercises the modulator at all.
+
+Vrst  rst  0 PWL 0n 1.8 40n 1.8 45n 0
+Ven   en   0 PWL 0n 0 70n 0 75n 1.8 210n 1.8 215n 0
+Vsdata sdata 0 PWL 0n 0 76n 0 84n 0 86n 0 94n 0 96n 1.8 104n 1.8 106n 0 114n 0 116n 1.8 124n 1.8 126n 0 134n 0 136n 1.8 144n 1.8 146n 0 154n 0 156n 1.8 164n 1.8 166n 1.8 174n 1.8 176n 0 184n 0 186n 1.8 194n 1.8
+Vsclk  sclk  0 PWL 0n 0 79n 0 80n 1.8 83n 1.8 84n 0 89n 0 90n 1.8 93n 1.8 94n 0 99n 0 100n 1.8 103n 1.8 104n 0 109n 0 110n 1.8 113n 1.8 114n 0 119n 0 120n 1.8 123n 1.8 124n 0 129n 0 130n 1.8 133n 1.8 134n 0 139n 0 140n 1.8 143n 1.8 144n 0 149n 0 150n 1.8 153n 1.8 154n 0 159n 0 160n 1.8 163n 1.8 164n 0 169n 0 170n 1.8 173n 1.8 174n 0 179n 0 180n 1.8 183n 1.8 184n 0 189n 0 190n 1.8 193n 1.8 194n 0
+

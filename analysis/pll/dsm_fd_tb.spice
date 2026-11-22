@@ -1,0 +1,42 @@
+* ============================================================
+* DSM + frequency divider, standalone.
+* Revision-3 RTL (dithered 12-bit MASH 1-1-1 + step-2 phase-switching
+* divider) through the Verilator co-simulation interface, driven by a
+* 2.446 GHz clock - what the VCO will deliver once the loop is locked.
+* Expected: freq_out = freq_in / 244.6025 = 10.000 MHz
+* ============================================================
+.include stimuli_rev3.cir
+
+.param VSUP=1.2
+V1 VDD 0 {VSUP}
+* 2.446025 GHz = 244.6025 x 10 MHz  -> period 408.8277 ps
+Vvco FREQ_IN 0 PULSE(0 {VSUP} 0 20p 20p 184.4p 408.8277p)
+
+Xd FREQ_IN rst sclk sdata en FREQ_OUT VDD 0 DSM_N_FREQ_DIV
+
+.subckt DSM_N_FREQ_DIV freq_in rst sclk sdata en freq_out VDD GND
+Adsm [d_fi d_rst d_sclk d_sdata d_en] [d_fo] null dsmmod
+.model dsmmod d_cosim simulation=./dsm_and_freq_divider.so
+Aa1 [ freq_in ] [ d_fi ] abr
+Aa2 [ rst ] [ d_rst ] abr
+Aa3 [ sclk ] [ d_sclk ] abr
+Aa4 [ sdata ] [ d_sdata ] abr
+Aa5 [ en ] [ d_en ] abr
+.model abr adc_bridge in_low=0.5 in_high=0.7
+Ad1 [ d_fo ] [ freq_out ] dbr
+.model dbr dac_bridge out_low=0 out_high=1.2 t_rise=30p t_fall=30p
+.ends
+
+.options reltol=1e-3 abstol=1e-9 vntol=1e-6 method=gear rshunt=1.0e12
+.temp 27
+.control
+  save FREQ_OUT FREQ_IN sdata sclk en rst
+  tran 2p 20u
+  * average output period over the settled part of the run
+  meas tran nper  trig v(FREQ_OUT) val=0.6 rise=2 targ v(FREQ_OUT) val=0.6 rise=182
+  let favg = 180/nper
+  print nper favg
+  wrdata dsm_fd_out.txt v(FREQ_OUT)
+  quit
+.endc
+.end

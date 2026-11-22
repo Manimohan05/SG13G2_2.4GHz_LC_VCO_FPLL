@@ -1,0 +1,132 @@
+# Fractional spurs
+
+A different mechanism from the reference spur in `analysis/refspur/`. The reference
+spur is a 10 MHz tone caused by charge-pump behaviour into the loop filter. Fractional
+spurs are tones caused by the delta-sigma modulator periodically dithering the divider
+ratio. Both land on the same control node, but the cures are different.
+
+Behavioural model, 65536 reference cycles per channel, f_ref = 10 MHz, K_VCO = 120 MHz/V.
+The modulators are reimplemented in Python with the same integer arithmetic as the RTL
+(`xschem/dsm/src/mash111.v` and the v1 first-order modulator).
+
+## Method
+
+The divider output edge *n* lands at `t[n] = sum(N[k]) * T_vco`, so the timing error
+against an ideal divider is `dt[n] = cumsum(N[k] - N_avg) * T_vco`. As a phase at the
+PFD input that is `phi[n] = 2*pi*dt[n]*f_ref`. Divider phase noise reaches the output
+through `N * T/(1+T)`, so the spur level is `20*log10(phi_out_peak / 2)`.
+
+**Model validation:** at frac=256 the model puts the worst v1 tone at exactly 5.000 MHz.
+That matches the README's description of Figure 15 — *"The peak at 5 MHz, and the smaller
+peaks at its multiples, come from the divider alternating between 240 and 248"*.
+
+## Result 1: the new loop filter also improves the fractional spur
+
+At the channel the paper shows (frac=256, N alternating 240/248 every cycle, tone at
+5 MHz offset):
+
+| filter | fractional spur |
+|---|---|
+| as-built | −22.7 dBc |
+| new (C_p = 8, C1 = 20, R2 = 2x) | **−39.9 dBc** |
+
+**17.2 dB of fractional-spur improvement comes free with the reference-spur fix.** The
+added shunt C_p is a new high-frequency pole, and 5 MHz is far above the loop bandwidth,
+so the tone gets the full benefit of it.
+
+## Result 2: the v1 divider only works at the half-integer channel
+
+This is the significant finding, and it is not a filter problem.
+
+The shipped divider is a dual-modulus 240/248 — **a step of 8** — dithered by a
+*first-order* modulator. One modulus decision therefore moves the feedback edge by up
+to 8 VCO periods (3.26 ns against a 100 ns reference period). Worst tone per channel:
+
+| frac | v1 as-built | v1 new filter | MASH 1-1-1 as-built | MASH 1-1-1 new filter |
+|---|---|---|---|---|
+| 1 | +12.9 | +13.1 | −34.5 | −43.2 |
+| 16 | +15.0 | +15.2 | −29.5 | −34.2 |
+| 64 | −2.9 | −10.9 | −22.1 | −30.1 |
+| 128 | −13.8 | −25.8 | −25.0 | −33.0 |
+| 171 | +3.4 | +3.5 | −35.6 | −43.1 |
+| **256** | **−22.7** | **−39.9** | −22.9 | −34.9 |
+| 299 | −1.8 | −1.5 | −33.4 | −42.6 |
+| 384 | −13.9 | −25.9 | −25.1 | −33.0 |
+| 448 | −3.1 | −11.1 | −22.2 | −30.1 |
+| 511 | +12.9 | +13.1 | −34.5 | −43.3 |
+| **worst** | **+15.0** | **+15.2** | **−22.1** | **−30.1** |
+
+frac=256 is a special case: N alternates 240/248 on every single reference cycle, so
+the dither tone sits at f_ref/2 = 5 MHz, far outside the ~180 kHz loop bandwidth, and
+the filter removes most of it. **Every other channel puts tones inside the loop
+bandwidth, where the loop passes them with the full N = 244 gain.**
+
+At frac=299 the worst tone is at 78 kHz with a peak phase deviation of 1.6 rad. Above
+about 0.3 rad the narrowband-FM formula understates the spur, so the exact numbers in
+those rows are not trustworthy — but the conclusion is: those channels are unusable,
+and no loop filter fixes it (compare the v1 as-built and v1 new-filter columns, which
+barely differ for in-band tones).
+
+See `fracspur.png`: the left panel is the benign frac=256 case, two clean tones; the
+right panel is frac=299, where v1 produces a dense forest of in-band tones approaching
+0 dBc while MASH stays far below.
+
+## Result 3: this justifies keeping the revision-2 divider
+
+The rev-2 divider (MASH 1-1-1 driving a step-2 phase-switching divider) does **not**
+improve the reference spur — that was the right conclusion earlier. But it is what
+makes fractional operation possible at all:
+
+| | worst spur over channels |
+|---|---|
+| v1 + as-built filter (shipped) | +15.0 dBc |
+| v1 + new filter | +15.2 dBc |
+| MASH 1-1-1 + as-built filter | −22.1 dBc |
+| **MASH 1-1-1 + new filter** | **−30.1 dBc** |
+
+Two reasons rev-2 helps where the filter cannot:
+- **step 8 to step 2** cuts the per-decision edge movement by 4x (12 dB), at every offset.
+- **MASH 1-1-1** shapes the quantisation noise as (1-z^-1)^2 after the divider's own
+  integration cancels one order, pushing energy out of the loop bandwidth. A
+  first-order modulator is left with (1-z^-1)^0 — a flat floor and no shaping benefit.
+
+## Result 4: the loop bandwidth is the remaining lever
+
+−30.1 dBc worst-case is still short of a −60 dBc target. The loop bandwidth is
+f_c = 177 kHz against f_ref = 10 MHz, i.e. f_ref/56, which is wide for a fractional-N
+synthesiser (f_ref/200 to f_ref/500 is typical). Scaling I_CP to narrow the loop:
+
+| I_CP scale | f_c | MASH worst spur over channels |
+|---|---|---|
+| 1.000 | 177 kHz | −30.1 dBc |
+| 0.500 | 88 kHz | −36.2 dBc |
+| 0.250 | 44 kHz | −42.3 dBc |
+| 0.125 | 22 kHz | −48.4 dBc |
+
+Roughly 6 dB per halving of f_c. Narrowing the loop costs settling time and lets more
+VCO phase noise through in-band, so this is a real trade, not a free win — and it
+interacts with the reference-spur fix, which also wants loop bandwidth. Reaching
+−60 dBc on fractional spurs needs either a much narrower loop, a higher-order or
+larger-word modulator, or spur cancellation. **Not solved here.**
+
+## Summary
+
+| | shipped | with the new filter only | with new filter + rev-2 divider |
+|---|---|---|---|
+| reference spur (worst corner) | −40.2 dBc | **−61.2 dBc** | −61.2 dBc |
+| fractional spur at frac=256 | −22.7 dBc | **−39.9 dBc** | −34.9 dBc |
+| fractional spur, worst channel | +15.0 dBc | +15.2 dBc | **−30.1 dBc** |
+
+The filter fix solves the reference spur and helps the fractional spur at the measured
+channel. The divider fix is what makes the other channels usable. They address
+different mechanisms and are both needed if the part is to be operated as a genuine
+fractional-N synthesiser across the band.
+
+## Files
+
+| file | what it is |
+|---|---|
+| `fracspur.py` | first comparison, two dividers x two filters |
+| `fracsweep.py` | worst spur vs channel, the main table |
+| `fracdetail.py` | phase-deviation validity check and the loop-bandwidth sweep |
+| `plot_frac.py`, `fracspur.png` | the figure |

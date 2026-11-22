@@ -1,0 +1,24 @@
+* Revision-2 DSM_N_FREQ_DIV: standalone divider simulation.
+* Uses the extracted hardened macro and a real 12-bit fractional word.
+.include ../../spice/DSM_N_FREQ_DIV.spice
+.include stimuli_rev2.cir
+.lib cornerMOSlv.lib mos_tt
+
+.param VSUP=1.2
+VDD  VDD 0 {VSUP}
+* 2.44 GHz VCO input
+Vin  freq_in 0 PULSE(0 {VSUP} 0 20p 20p 184.9p 409.8p)
+
+Xdut freq_in rst sclk sdata en freq_out VDD 0 DSM_N_FREQ_DIV
+Rload freq_out 0 1e9
+
+.save v(freq_out) v(rst) v(sclk) v(sdata) v(en)
+.options method=gear rshunt=1.0e12
+.temp 27
+.control
+  save all
+  tran 5p 3000n
+  wrdata dsm_rev2_out.txt v(freq_out)
+  quit
+.endc
+.end

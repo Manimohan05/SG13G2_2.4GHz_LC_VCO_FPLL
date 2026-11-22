@@ -1,0 +1,33 @@
+* ============================================================
+* Whole-PLL pre-layout transient, revision-3 design.
+*   loop filter : C1 = 24 units, NEW Cp = 8 units shunt on VCP, R2 = 2x
+*   charge pump : output devices 12/3 fingers  (~37 uA)
+*   divider     : dithered 12-bit MASH 1-1-1, Verilator co-simulation
+* ============================================================
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib mos_tt
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+
+.include ../../spice/4nH_INDUCTOR.spice
+.include pll_top_cosim.spice
+.include stimuli_rev3.cir
+
+.param VSUP=1.2
+V1    VDD GND {VSUP}
+VBGRe VBGR GND 0.6
+Vfref CLK_IN GND pulse(0 {VSUP} 0n 100p 100p 50n 100n)
+
+xpll CLK_IN VDD CLK_OUT GND en rst sdata sclk LC_VCO_FPLL
+
+.option temp=27
+.options reltol=1e-3 abstol=1e-9 vntol=1e-6 method=gear rshunt=1.0e12
+
+.control
+  save xpll.VCTRL xpll.VCP xpll.UP xpll.DN xpll.CLK_FB CLK_OUT CLK_IN
+  tran 10p TSTOPVAL
+  write PLLRAW xpll.VCTRL xpll.VCP xpll.CLK_FB CLK_OUT
+  quit
+.endc
+.end

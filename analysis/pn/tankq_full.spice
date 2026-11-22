@@ -1,0 +1,19 @@
+* tank Q, variant: full
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+Vsub  sub! 0 0
+VCTRL VCTRL 0 0.6
+Iac   OUTn OUTp AC 1
+x1  OUTn OUTp 4nH_INDUCTOR
+XC1 OUTn OUTp SUB! cap_rfcmim w=21.9e-6 l=21.9e-6 wfeed=10.0e-6 m=1
+XC3 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+XC2 OUTp VCTRL OUTn sub! sg13_hv_svaricap w=9.74u l=0.8u Nx=7
+.control
+  ac lin 40001 1.0e9 4.0e9
+  let zmag = abs(v(OUTp)-v(OUTn))
+  wrdata tankq_full.txt zmag
+.endc
+.end
