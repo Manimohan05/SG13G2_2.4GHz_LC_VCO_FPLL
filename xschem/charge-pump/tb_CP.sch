@@ -388,7 +388,7 @@ C {gnd.sym} 560 -400 0 0 {name=l20 lab=GND}
 C {lab_pin.sym} 820 -590 2 0 {name=p2 sig_type=std_logic lab=Vbp}
 C {sg13g2_pr/rppd.sym} 1850 -590 1 1 {name=R2
 w=2e-6
-l=407.22e-6
+l=814.4e-6
 model=rppd
 body=sub!
 spiceprefix=X
@@ -400,6 +400,15 @@ model=cap_cmim
 w=18.63e-6
 l=18.63e-6
 m=4
+spiceprefix=X}
+N 1710 -590 1710 -520 {lab=#net3}
+N 1710 -460 1710 -430 {lab=GND}
+C {gnd.sym} 1710 -430 0 0 {name=lcp lab=GND}
+C {sg13g2_pr/cap_cmim.sym} 1710 -490 0 0 {name=CP
+model=cap_cmim
+w=18.63e-6
+l=18.63e-6
+m=8
 spiceprefix=X}
 C {sg13g2_pr/rppd.sym} 1760 -520 2 0 {name=R1
 w=2e-6
@@ -414,10 +423,10 @@ C {sg13g2_pr/cap_cmim.sym} 1760 -420 0 0 {name=C1
 model=cap_cmim
 w=48.34e-6
 l=48.34e-6
-m=16
+m=24
 spiceprefix=X}
 C {simulator_commands.sym} 520 -1020 0 0 {name=PARAMS1 only_toplevel=true 
 value="
-.param W_PB=163.6u n_PB=20 W_PS=29.6u n_PS=5
-.param W_NB=40.7u n_NB=5 W_NS=6u n_NS=1
+.param W_PB=98.16u n_PB=12 W_PS=29.6u n_PS=5
+.param W_NB=24.42u n_NB=3 W_NS=6u n_NS=1
 "}
