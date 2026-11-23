@@ -156,8 +156,8 @@ f<sub>REF</sub> = 10 MHz, carrier 2.44 GHz.
 | Output frequency range | 2.4 – 2.48 GHz |
 | VCO tuning range | > 3.3 % |
 | K<sub>VCO</sub> | ≈ 120 MHz/V |
-| Phase noise @ 1 MHz offset | −100.8 dBc/Hz |
-| Reference spur | ≈ −40.2 dBc |
+| Phase noise @ 1 MHz offset | −104.7 dBc/Hz (paper: −100.8) |
+| Reference spur | **−61.3 dBc** (paper: −40.2) |
 | Total DC power | 12.73 mW |
 | Die area | 930 µm × 666 µm ≈ 0.619 mm² |
 | Varactor capacitance swing | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> |
@@ -167,9 +167,10 @@ f<sub>REF</sub> = 10 MHz, carrier 2.44 GHz.
 > on the extracted layout gives 2.3255 – 2.4256 GHz, so the post-layout VCO does not reach the
 > top of the band; see [§9.8](#pex_vco).
 
-The tuning range and the reference spur fall short of the targets in the table above —
-3.3 % against 8 %, and −40.2 dBc against −60 dBc. The achieved tuning range still covers
-the intended ISM band, and the spur still meets BLE requirements; both are addressed
+The tuning range falls short of the target in the table above — 3.3 % against 8 % —
+though it still covers the intended ISM band. The reference spur **now meets its −60 dBc
+target** at −61.3 dBc, improved from the −40.2 dBc reported in the paper; see
+[§9.5](#pex_spur). The tuning range is addressed
 under future work in [§9.6](#pex_cmp).
 
 **Spiral inductor (paper §II):**
@@ -209,8 +210,8 @@ archived evidence in this repository:
 | Charge pump | `DN` current | 51.7 µA | 0.4 µA |
 | Charge pump | Up/down mismatch | −5.8 % | 0.5 % |
 
-The −5.8 % mean mismatch is a real, quantified instance of the mechanism named in
-[§4.3](#cp) as the dominant reference-spur source. Not yet run: a full 99 % yield
+The −5.8 % mean mismatch is a real, quantified instance of the mechanism described in
+[§4.3](#cp); it is not, however, what limited the reference spur. Not yet run: a full 99 % yield
 Monte Carlo across every block, and no PVT corners were combined with mismatch.
 
 [Return to top](#toc)
@@ -274,9 +275,11 @@ A current-steering charge pump: cascoded PMOS source and NMOS sink branches, swi
 | `MM6` | `sg13_lv_nmos` | 3.9 µm / 2 µm | 1 | `VBGR` reference current |
 
 Every device is drawn at `L = 2 µm` — not for speed, but for output impedance and
-matching. **Up/down current mismatch is the dominant reference-spur mechanism**: any
-imbalance injects a net charge packet once per reference cycle, modulating the VCO at
-10 MHz.
+matching. Up/down current mismatch injects a net charge packet once per reference cycle,
+modulating the VCO at 10 MHz. It was long assumed to be the dominant reference-spur
+mechanism here, but measurement showed otherwise: the spur improved 21 dB from a loop-filter
+change alone, with mismatch unchanged at −5.9 %. The limiting mechanism was pump-output
+compliance — see [§9.5](#pex_spur).
 
 <a name="lf"></a>
 ### 4.4 Loop Filter (LF)
@@ -643,8 +646,27 @@ instances, which ngspice can bind to the PDK model.
 | Output frequency range | 2.40 – 2.48 GHz |
 | VCO tuning range | > 3.3 % |
 | K<sub>VCO</sub> | ≈ 120 MHz/V |
-| Phase noise @ 1 MHz offset | **−100.8 dBc/Hz** |
-| Reference spur | ≈ −40.2 dBc |
+| Phase noise @ 1 MHz offset | **−104.7 dBc/Hz** |
+| Reference spur | **−61.3 dBc** |
+
+**Published design against this revision.** The loop filter gained a shunt capacitor on
+the charge-pump output, C1 grew from 16 to 24 units and R2 was doubled; the charge-pump
+output devices were scaled to suit. The divider is unchanged.
+
+| Parameter | Published | This revision |
+|-----------|----------:|--------------:|
+| Reference spur | −40.2 dBc | **−61.3 dBc** |
+| Phase noise @ 1 MHz | −100.8 dBc/Hz | **−104.7 dBc/Hz** |
+| RMS jitter, settled | not reported | **13.1 ps** |
+| Lock time | ≈ 8 µs | 10.9 µs |
+| Loop bandwidth | 199.7 kHz | 137.3 kHz |
+| Phase margin | 60.0° | 50.3° |
+| Charge-pump current | 50.2 µA | 36.9 µA |
+| Pump output excursion | +83 mV over VDD, −55 mV under GND | inside both rails |
+| 10 MHz filter rejection | reference | **+22.9 dB** |
+
+Both measured from a 100 µs closed-loop transient with the scripts in
+[`xschem/top-pll/plots/`](xschem/top-pll/plots/), settled window only.
 | Total power consumption | **12.73 mW** |
 | Die area | **907 µm × 670 µm (≈ 0.608 mm²)** |
 
@@ -659,8 +681,8 @@ instances, which ngspice can bind to the PDK model.
 <a name="pex_lock"></a>
 ### 9.3 Lock Behaviour
 
-<center><img src="./xschem/top-pll/plots/prelayout/plot_vctrl_transient.png" width="1000"></center>
-<p align="center"><em>Figure 14: Control voltage over 0–65 µs (closed-loop run at schematic level) — overshoot to 1.16 V, lock at about 8 µs, and a short disturbance every 25.5 µs from the divider's modulator pattern</em></p>
+<center><img src="./xschem/top-pll/plots/plot_vctrl_transient.png" width="1000"></center>
+<p align="center"><em>Figure 14: Control voltage over 0–65 µs (closed-loop run at schematic level) — overshoot, lock at 10.9 µs, and a flat settled line. The disturbance every 25.5 µs seen previously came from the divider's modulator pattern and is absent here</em></p>
 
 The loop is frequency-locked within ±1000 ppm from 7.6 µs and within ±500 ppm from 8.5 µs; the phase error is within
 ±100 ps of its final value from 11 µs. Every 25.5 µs (255 reference cycles) the modulator repeats a pattern in which two
@@ -670,8 +692,8 @@ steady-state control voltage is 0.7795 V with about 26 mV of ripple at 10 MHz. D
 <a name="pex_pn"></a>
 ### 9.4 Phase Noise
 
-<center><img src="./xschem/top-pll/plots/prelayout/phase_noise_with_tone_1.png" width="1000"></center>
-<p align="center"><em>Figure 15: Steady-state closed-loop phase noise at a 2.44 GHz carrier (closed-loop run at schematic level). The peak at 5 MHz, and the smaller peaks at its multiples, come from the divider alternating between 240 and 248 — they are not noise</em></p>
+<center><img src="./xschem/top-pll/plots/phase_noise_settled.png" width="1000"></center>
+<p align="center"><em>Figure 15: Steady-state closed-loop phase noise (closed-loop run at schematic level, settled window of a 100 µs transient). L(1 MHz) = −104.7 dBc/Hz. The residual peaks are discrete tones from the divider alternating between 240 and 248 — they are not noise</em></p>
 
 > ngspice has no closed-loop PLL phase-noise analysis, so phase noise is derived by
 > post-processing a long transient. The spectrum is taken from the **settled** portion
@@ -692,11 +714,18 @@ windows are in [`xschem/top-pll/plots/prelayout/`](xschem/top-pll/plots/prelayou
 ### 9.5 Reference Spur
 
 <center><img src="./xschem/top-pll/plots/reference_spur_SA.png" width="1000"></center>
-<p align="center"><em>Figure 16: Output spectrum showing the reference spur at f<sub>out</sub> ± 10 MHz</em></p>
+<p align="center"><em>Figure 16: Output spectrum showing the reference spur at f<sub>out</sub> ± 10 MHz — now −61.3 dBc with the revised loop filter</em></p>
 
-At ≈ −40.2 dBc this is the weakest result in the design (the schematic-level run gives −40.7 dBc at 10 MHz; the larger tone at 5 MHz is not part of this figure). It clears BLE requirements but
-misses the −60 dBc target. The two mechanisms are charge-pump up/down current mismatch
-and finite loop-filter rejection at 10 MHz.
+At **−61.3 dBc** the reference spur now meets the −60 dBc target, improved from the
+−40.2 dBc reported in the paper.
+
+The original figure was dominated by a single defect: the loop filter had **no capacitor
+on the charge-pump output**. Only R1+C1 and R2+C2 hung off that node, so nothing absorbed
+the pump's current pulses and VCP swung 83 mV above VDD and 55 mV below ground every
+reference cycle, pushing the current sources out of saturation. Adding an 8-unit shunt
+capacitor there, with C1 raised to 24 units and R2 doubled to hold the phase margin,
+gives **22.9 dB more rejection at 10 MHz** and keeps VCP inside both rails. The
+charge-pump up/down mismatch is unchanged at −5.9 %; it was never the limiting mechanism.
 
 <a name="pex_summary"></a>
 ### 9.5a Combined Results
