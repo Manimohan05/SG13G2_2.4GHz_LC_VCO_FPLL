@@ -1,0 +1,331 @@
+# How each number in this repository is measured
+
+Written for the authors of the SMACD 2026 paper and anyone reviewing the
+pre-layout results. Every quantity below is produced by a script in
+`analysis/loop/`; this explains what each one does, why it does it that way,
+and where the method can mislead you.
+
+Everything here is **schematic level**. No layout, DRC, LVS or PEX.
+
+---
+
+## The one idea everything rests on
+
+A charge-pump PLL is a feedback loop, and almost every figure of merit is
+some noise or disturbance pushed through a transfer function. The open-loop
+gain is
+
+```
+            I_CP            2 pi K_VCO       1        I_CP * K_VCO * F(s)
+    T(s) = ------ * F(s) * ------------ * ----- =  ---------------------
+            2 pi                 s           N            N * s
+```
+
+- `I_CP / 2π` — phase error in radians to pump current in amps
+- `F(s)` — the loop filter, in **ohms**: volts at V_CTRL per amp of pump current
+- `2π K_VCO / s` — control volts to output phase (the VCO integrates)
+- `1 / N` — the divider
+
+Three consequences worth internalising:
+
+1. **The filter sets the shape; I_CP, K_VCO and N slide the crossover along
+   it.** You cannot get more phase margin than the filter's shape allows, no
+   matter what you do to the pump.
+2. **Loop bandwidth scales linearly with I_CP and with K_VCO.** A 10 % error
+   in K_VCO is a 10 % error in every bandwidth number you quote.
+3. **Where a disturbance enters decides how it is filtered.** VCO noise is
+   high-pass filtered by `1/(1+T)`; anything at the input — reference,
+   divider, pump — is low-pass filtered by `N·T/(1+T)`. This is why in-band
+   noise is dominated by the pump and out-of-band by the VCO.
+
+---
+
+## 1. Charge-pump current and UP/DN matching
+
+**Script:** `analysis/loop/verify_netlists.py` (check),
+`analysis/loop/match_pump.py` (sizing)
+
+**Method.** Wrap `spice/CHARGE_PUMP.spice` as a subcircuit, hold V_CTRL with
+an ideal source through a zero-volt sense source, and run three DC operating
+points: UP on alone, DN on alone, both on. Read `i(vsense)` each time.
+
+```
+I_CP     = (|I_up| + |I_dn|) / 2
+mismatch = (|I_up| - |I_dn|) / I_CP
+```
+
+**The subtlety that matters.** Mismatch is a strong function of output
+voltage, because the two branches are mirrored through different device
+types and their output conductances differ. The published pump was matched
+at about 0.60 V — that is where its −5.8 % figure was taken. But the loop
+does not sit at 0.60 V. It sits wherever V_CTRL settles, which for this
+design is **0.8387 V**, and at that voltage the same pump is −10.9 %.
+
+So: **measure matching at the settled V_CTRL, not at mid-rail.** Get the
+settled value from a closed-loop transient first, then size the pump there.
+Done that way, sizing at 0.841 V produced a loop that settled at 0.8387 V —
+the assumption closed on itself to 2 mV.
+
+**What the DC number does not tell you.** The pump never reaches DC in
+operation; the pulses are about 1 ns long. `pulsed_pump.py` measures the
+actual charge per event by sweeping the pulse width and fitting
+
+```
+Q(tw) = Q_switch + I * tw
+```
+
+For this pump: `Q_switch` = 0.186 pC up against 0.068 pC down. That fixed
+asymmetry is set by device geometry, does not scale with sizing, and puts a
+floor under the reference spur. It is why 30× better DC matching bought
+10 dB of spur rather than 30 dB.
+
+---
+
+## 2. Loop bandwidth and phase margin
+
+**Script:** `analysis/loop/verify_netlists.py`, and
+`analysis/loop/compare_designs.py` for several designs at once
+
+**Method.** Drive the real filter netlist with a 1 A AC current source and
+sweep. `v(OUT)` is then numerically equal to `F(jω)` in ohms. Form `T` from
+the equation above, find the **last** downward crossing of `|T| = 1`, and
+read the phase there.
+
+```
+f_c = the last frequency where |T| = 1
+PM  = 180 deg + arg T(f_c)
+```
+
+"Last" matters: a higher-order filter can cross unity more than once, and
+only the final crossing is the real bandwidth.
+
+**Why the real netlist and not a formula.** `analysis/loop/loopcalc.py`
+treats the resistors as ideal. They are not — R5 is 1034 µm of 2 µm-wide
+rppd poly with real distributed capacitance to substrate. Measured against
+the AC sweep, the ideal model is about **3° optimistic on phase margin** and
+**4 dB pessimistic on 10 MHz rejection**. Use the model to explore the design
+space quickly; use the AC sweep to decide.
+
+**Validation.** Run `compare_designs.py --kvco 120` — the paper's own K_VCO
+assumption — and the published filter comes back at 198.7 kHz / 59.4°
+against the paper's stated 199.7 kHz / 60.0°. That agreement is what makes
+the rest of the comparison trustworthy.
+
+---
+
+## 3. K_VCO — and why it is easy to get wrong
+
+**Script:** `analysis/loop/measure_kvco.py`
+
+**Method.** For each V_CTRL, run a transient, let the oscillator settle,
+then **count interpolated rising edges** over the settled window:
+
+```
+f_out = (number of edges - 1) / (t_last - t_first)
+```
+
+**Mistake 1 — using an FFT peak.** The first version of this script took the
+FFT peak. With 400 ns of settled data the bin width is 2.5 MHz, so every
+frequency was quantised onto a 2.5 MHz grid, consecutive points came back
+exactly 5.00 MHz apart, and one interval reported a "local K_VCO" of
+187.5 MHz/V purely from rounding into the next bin. The fitted slope then
+landed anywhere between 132 and 134 MHz/V. Edge counting over the same
+window resolves the period to a few parts in 10⁵.
+
+**Mistake 2 — using the full-range straight-line fit.** The tuning curve is
+not a straight line; the varactor C(V) flattens at both ends. Measured:
+
+```
+local K_VCO    115 MHz/V at 0.72 V  ...  138 MHz/V at 0.96 V
+full-range fit 129.6 MHz/V
+local at the settled 0.8387 V    130.8 MHz/V   <- the one the loop sees
+```
+
+Loop gain is set by the **local slope at the operating point**. Quoting the
+full-range fit understates f_c by about 1 %. The paper's 120 MHz/V is 8 %
+low against the netlist.
+
+---
+
+## 4. Reference spur
+
+**Script:** `xschem/top-pll/plots/plot_pll_results.py`, on a 100 µs
+closed-loop transient
+
+**Where it comes from physically.** Every reference cycle the pump injects a
+net error charge — from UP/DN mismatch, from the switching-charge asymmetry,
+from clock feedthrough. That is a disturbance at exactly `f_ref` = 10 MHz,
+it reaches V_CTRL through `F(j·2π·10 MHz)`, and the VCO converts it to FM
+sidebands at ±10 MHz around the carrier.
+
+**Method.** Take CLK_OUT rising-edge times from the settled part of the run,
+build the phase error, spectrum it, and read the level at the 10 MHz offset.
+
+```
+phi[k] = 2 pi (t_k - t0 - k T0) / T0
+```
+
+**Why this measurement is sound even though the transient has no device
+noise:** the spur is **deterministic**. It is a discrete tone at a known
+frequency, and a noiseless transient reproduces deterministic content
+exactly. This is the one spectral number from the transient you can trust.
+
+**Two design levers, and their relative size** — this was gotten wrong in
+this repository once, so it is worth stating with the evidence:
+
+| \|F(10 MHz)\| | UP/DN mismatch | measured spur |
+|---:|---:|---:|
+| 3789 Ω | −5.8 % | −40.2 dBc |
+| 1837 Ω | −10.9 % | −44.1 dBc |
+| 270 Ω | −10.9 % | −62.2 dBc |
+| 314 Ω | **+0.36 %** | **−68.2 dBc** |
+
+The first three track |F(10 MHz)| within 1.5 dB, which led to the conclusion
+that the spur is purely a filter property. The fourth row disproves it: |F|
+rose 270 → 314 Ω and I_CP rose 36.9 → 50.8 µA, together worth roughly 4 dB
+of degradation, yet the spur improved 6 dB. **Both levers matter**, and
+matching saturates against the switching-charge floor from §1.
+
+---
+
+## 5. Phase noise — the part that is most often misreported
+
+### What a transient can and cannot give you
+
+`plot_pll_results.py` also prints an `L(f)` curve from the same phase data.
+**That curve is not phase noise.** An ngspice `.tran` integrates no device
+noise — no thermal, no flicker, nothing. What gets spectrumed is a *line
+spectrum*: discrete ΔΣ tones sitting on a numerical and leakage floor. The
+level between the tones is not a noise density; it is total deterministic
+power divided among however many FFT bins you happened to choose.
+
+**How to tell, in one check:** change the bin width and see if the answer
+moves. On the 100 µs run, the 100 kHz offset reads −86.3 dBc/Hz with 12 kHz
+bins and −74.4 dBc/Hz with 24 kHz bins. A real noise density cannot do that.
+
+This is why the number quoted for this design has ranged over 17 dB —
+−100.8, −104.7, −109.0, −111.4, −114.6, −117.9 dBc/Hz — all from the same
+kind of raw file, differing only in window and estimator. An earlier README
+revision "corrected" −104.7 to −111.4 on the grounds that the first used
+400 kHz bins. The correction was in the right direction but the second
+number is the same artefact at finer resolution, not a measurement.
+
+### How to actually compute it
+
+**Script:** `analysis/loop/pll_phase_noise.py`
+
+Simulate each noise source where it lives, then push it through its own
+transfer function:
+
+| source | how it is obtained | transfer to output phase |
+|---|---|---|
+| filter resistors | ngspice `.noise` on the real filter — the filter is linear, so `.noise` is exactly valid | `v_n · 2πK_VCO / (s(1+T))` |
+| charge pump | ngspice `.noise` at the settled operating point, scaled by the on-time duty `t_on/T_ref` | `i_n · F(s) · 2πK_VCO / (s(1+T))` |
+| VCO | **cannot be done in ngspice** | `φ_vco / (1+T)` |
+| divider / reference | input-referred | `φ_in · N·T/(1+T)` |
+
+One practical trap: probing the pump's output node returns exactly zero
+noise, because the ideal source that sets the operating point clamps it. Use
+a current-controlled source — `Hsense NI 0 Vsense 1` makes `v(NI)` equal to
+`i(Vsense)·1 Ω` — and read the noise there instead.
+
+### The gap
+
+**ngspice has no oscillator noise analysis.** A `.noise` run linearises
+about a DC operating point, and an oscillator's DC operating point is an
+unstable equilibrium, not its limit cycle. So the VCO term is the one input
+that is assumed rather than simulated, and it dominates most offsets:
+
+| offset | VCO = −100 dBc/Hz @1 MHz | VCO = −123.6 |
+|---|---:|---:|
+| 1 kHz | −81.1 | −81.1 |
+| 100 kHz | −84.1 | −89.3 |
+| 1 MHz | −98.5 | −107.2 |
+
+Two conclusions that hold regardless of the VCO:
+
+- **At 1 kHz the charge-pump flicker noise sets the floor at −81.1 dBc/Hz.**
+  40.9 pA/√Hz at 1 kHz, multiplied by `N² = 244.8²` because it enters at the
+  loop input. Fully simulated, nothing assumed.
+- **If the VCO is good, the filter resistors become the limit** — 76 % of the
+  noise power at 100 kHz.
+
+### Closing the gap
+
+Two honest routes, neither yet done:
+
+1. **Hajimiri ISF extraction.** Inject a charge impulse into the tank at
+   phase θ, measure the resulting steady-state phase shift, sweep θ over a
+   period to get Γ(θ). Then `L(f)` follows from Γ_rms and the device noise
+   currents. Pure ngspice plus a Python driver, roughly 40–60 short
+   transients. Nothing assumed.
+2. **vacask PSS + pnoise.** vacask is installed in the container and the PDK
+   is already converted for it — `libs.tech/vacask/models/` contains
+   `sg13g2_svaricaphv_mod.lib` and `sg13g2_moslv_mod.lib`. It supports
+   autonomous-oscillator PSS (`oscillator=1`, shooting Newton with the
+   period as an extra unknown) and `pnoise` on the converged limit cycle.
+   One deck instead of sixty transients, if PSS converges with the 18-node
+   EM inductor network in the tank — untested.
+
+Doing both would give two independent numbers for the same quantity, which
+is a far stronger claim for a paper than either alone.
+
+---
+
+## 6. Lock time and the integrated run
+
+**Script:** `plot_pll_results.py`, from `simulations/LC_VCO_FPLL_tb.spice`
+
+The deck runs `tran 10p 100u` — 10 ps steps resolve the 2.4 GHz edges, and
+100 µs gives enough settled data for 12 kHz FFT bins. It takes about 6 hours
+and produces a 1.3 GB rawfile.
+
+Lock time and the settled level are found **from the data**, not assumed.
+Earlier scripts hard-coded a settled window; `plot_phase_noise_settled.py`
+defaulted to 55–75 µs, which was sized for the older 40 µs runs and never
+revisited.
+
+**Do not use `plot_lock_time.py` on this design.** It is an integer-N script:
+it rounds the division ratio to 245, tests lock against 2.450 GHz, and
+therefore always reports "lock NOT achieved" for a fractional-N PLL running
+at N = 244.8 → 2.448 GHz.
+
+Practical notes for the long run:
+
+- Launch it detached — `setsid nohup ngspice -b ... &` — so it is parented to
+  init. A simulation started as a child of an xterm dies when that window
+  closes; that cost one run at 0.5 µs.
+- Do not use `stop`/`resume` checkpointing on this circuit. It works on
+  simple circuits and even across the `d_cosim` divider, but on the full PLL
+  the restart cannot re-converge: `Timestep too small ... trouble with node
+  vbgr#branch`. One uninterrupted run is the only reliable option.
+
+---
+
+## 7. Quick reference
+
+```bash
+# three seconds: I_CP, matching, f_c, PM, |F(10 MHz)|
+python3 analysis/loop/verify_netlists.py
+
+# all three designs on one consistent basis
+python3 analysis/loop/compare_designs.py
+
+# K_VCO, local slope at the settled operating point
+python3 analysis/loop/measure_kvco.py
+
+# charge per pump event, and the switching-charge floor
+python3 analysis/loop/pulsed_pump.py
+
+# closed-loop phase-noise budget
+python3 analysis/loop/pll_phase_noise.py
+python3 analysis/loop/pll_phase_noise.py --lvco -123.6
+
+# the 100 us closed-loop run, ~6 hours
+cd simulations
+setsid nohup ngspice -b LC_VCO_FPLL_tb.spice > _run100.log 2>&1 < /dev/null &
+bash ../analysis/loop/open_monitor.sh
+
+# schematics to PNG
+bash docs/export_schematics.sh
+```
