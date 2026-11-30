@@ -488,6 +488,13 @@ Full details in [`em/README.md`](em/README.md).
 <a name="sim"></a>
 ## 6. Simulation Results (Pre-Layout)
 
+> **Reproducing any of this:** [`docs/REPRODUCING.md`](docs/REPRODUCING.md) takes you
+> from a clone to these numbers — container setup, the one build step a fresh clone
+> needs, what each testbench produces and how long it takes. Every schematic is
+> rendered in [`docs/schematics/`](docs/schematics/), and each testbench with its
+> waveforms loaded in [`docs/waveforms/`](docs/waveforms/).
+
+
 <a name="sim_vco"></a>
 ### 6.1 LC-VCO Output Waveform and Spectrum
 
@@ -1130,7 +1137,7 @@ documented in [`docs/README.md`](docs/README.md).
 | [`drc/`](drc/), [`lvs/`](lvs/), [`pex/`](pex/) | Archived verification runs, one directory per cell |
 | [`em/`](em/) | **Open-source inductor EM flow: GDS → OpenEMS → SPICE** |
 | [`model/`](model/) | Analytical sizing notebooks, gm/I<sub>D</sub> lookup tables, Qucs-S models |
-| [`docs/`](docs/) | Documentation and images |
+| [`docs/`](docs/) | Documentation and images — including [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), [`schematics/`](docs/schematics/) and [`waveforms/`](docs/waveforms/) |
 | [`archive/hfss/`](archive/hfss/) | Ansys HFSS characterisation of the inductor, kept for cross-reference against `em/` |
 | [`UNIC-CASS-2025/`](UNIC-CASS-2025/) | Mock-tapeout wrapper data and the final-chip submission (top-level GDS, schematics) |
 | `paper_submission/` | Manuscripts and figure sources (not in this repository) |

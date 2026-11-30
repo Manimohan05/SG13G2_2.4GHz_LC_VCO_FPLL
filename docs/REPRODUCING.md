@@ -164,6 +164,25 @@ python3 analysis/loop/measure_kvco.py --lo 0.60 --hi 1.00 --points 9   # ~15 min
 python3 analysis/loop/pulsed_pump.py                                    # ~10 min
 ```
 
+### Seeing it in Xschem
+
+The testbenches carry Xschem graph widgets, so once a raw file exists the
+waveforms appear when you open the schematic — no extra setup:
+
+```bash
+cd /foss/designs/work && xschem xschem/charge-pump/tb_CP.sch
+```
+
+To regenerate the stored screenshots of every testbench with its waveforms:
+
+```bash
+bash docs/export_waveforms.sh      # -> docs/waveforms/
+bash docs/export_schematics.sh     # -> docs/schematics/, circuits only
+```
+
+Both render the schematic canvas only — no menus or window frame — and both
+skip a testbench whose raw file is missing rather than storing a blank.
+
 `docs/measurement_methods.md` explains what each of these measures and, more
 importantly, the traps — why a transient spectrum is not phase noise, why
 K_VCO has to be a local slope, and why the reference spur has two design levers
@@ -179,6 +198,7 @@ rather than one.
 | `analysis/loop/RESULTS_100u_rev2.txt` | raw output of the current closed-loop run |
 | `xschem/top-pll/plots/figures/` | lock, phase-noise and spur figures |
 | `docs/schematics/` | a PNG of every pre-layout schematic |
+| `docs/waveforms/` | each testbench with its simulated waveforms loaded |
 | `docs/measurement_methods.md` | how every number is measured |
 
 ---
