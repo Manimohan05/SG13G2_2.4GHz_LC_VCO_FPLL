@@ -3405,6 +3405,18 @@
    </categories>
   </category>
   <category>
+   <name>M5.k</name>
+   <description>5.17. M5.k: Max. global Metal5 density [%]: 60.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM1.d</name>
+   <description>5.22. TM1.d: Max. global TopMetal1 density [%]: 70.00</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
    <name>TM2.c</name>
    <description>5.25. TM2.c: Min. global TopMetal2 density [%]: 25.00.</description>
    <categories>
@@ -5104,15 +5116,15 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
-    <value>text: 'layer_area_um2    : 93.504'</value>
-    <value>text: 'ratio_percent     : 0.027'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 93.864'</value>
+    <value>text: 'ratio_percent     : 0.058'</value>
     <value>text: 'limit_percent     : 35.000 (min)'</value>
-    <value>text: 'gap_percent       : 34.973 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 121978.702'</value>
+    <value>text: 'gap_percent       : 34.942 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 56240.560'</value>
    </values>
   </item>
   <item>
@@ -5124,15 +5136,15 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
     <value>text: 'layer_area_um2    : 51.600'</value>
-    <value>text: 'ratio_percent     : 0.015'</value>
+    <value>text: 'ratio_percent     : 0.032'</value>
     <value>text: 'limit_percent     : 15.000 (min)'</value>
-    <value>text: 'gap_percent       : 14.985 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 52265.060'</value>
+    <value>text: 'gap_percent       : 14.968 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 24091.724'</value>
    </values>
   </item>
   <item>
@@ -5144,15 +5156,15 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
-    <value>text: 'layer_area_um2    : 639.928'</value>
-    <value>text: 'ratio_percent     : 0.183'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 2911.167'</value>
+    <value>text: 'ratio_percent     : 1.809'</value>
     <value>text: 'limit_percent     : 35.000 (min)'</value>
-    <value>text: 'gap_percent       : 34.817 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 121432.278'</value>
+    <value>text: 'gap_percent       : 33.191 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 53423.257'</value>
    </values>
   </item>
   <item>
@@ -5164,15 +5176,15 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
-    <value>text: 'layer_area_um2    : 1198.343'</value>
-    <value>text: 'ratio_percent     : 0.344'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 2450.232'</value>
+    <value>text: 'ratio_percent     : 1.522'</value>
     <value>text: 'limit_percent     : 35.000 (min)'</value>
-    <value>text: 'gap_percent       : 34.656 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 120873.863'</value>
+    <value>text: 'gap_percent       : 33.478 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 53884.192'</value>
    </values>
   </item>
   <item>
@@ -5184,15 +5196,15 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
-    <value>text: 'layer_area_um2    : 414.593'</value>
-    <value>text: 'ratio_percent     : 0.119'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 2453.683'</value>
+    <value>text: 'ratio_percent     : 1.524'</value>
     <value>text: 'limit_percent     : 35.000 (min)'</value>
-    <value>text: 'gap_percent       : 34.881 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 121657.613'</value>
+    <value>text: 'gap_percent       : 33.476 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 53880.741'</value>
    </values>
   </item>
   <item>
@@ -5204,15 +5216,55 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
-    <value>text: 'layer_area_um2    : 1307.181'</value>
-    <value>text: 'ratio_percent     : 0.375'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 2990.184'</value>
+    <value>text: 'ratio_percent     : 1.858'</value>
     <value>text: 'limit_percent     : 35.000 (min)'</value>
-    <value>text: 'gap_percent       : 34.625 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 120765.025'</value>
+    <value>text: 'gap_percent       : 33.142 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 53344.239'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'M5.k'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 127239.262'</value>
+    <value>text: 'ratio_percent     : 79.052'</value>
+    <value>text: 'limit_percent     : 60.000 (max)'</value>
+    <value>text: 'gap_percent       : 19.052 (above limit)'</value>
+    <value>text: 'area_gap_um2      : 30665.965'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'TM1.d'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
+    <value>text: 'layer_area_um2    : 118663.635'</value>
+    <value>text: 'ratio_percent     : 73.725'</value>
+    <value>text: 'limit_percent     : 70.000 (max)'</value>
+    <value>text: 'gap_percent       : 3.725 (above limit)'</value>
+    <value>text: 'area_gap_um2      : 5994.788'</value>
    </values>
   </item>
   <item>
@@ -5224,15 +5276,15 @@
    <comment />
    <image />
    <values>
-    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>polygon: (-521.85,-96.6;-521.85,118.95;224.87,118.95;224.87,-96.6)</value>
     <value>text: 'Global Density Violation'</value>
-    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
-    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'chip_bbox_um      : (-521.850,-96.600) - (224.870,118.950)'</value>
+    <value>text: 'chip_area_um2     : 160955.496'</value>
     <value>text: 'layer_area_um2    : 0.000'</value>
     <value>text: 'ratio_percent     : 0.000'</value>
     <value>text: 'limit_percent     : 25.000 (min)'</value>
     <value>text: 'gap_percent       : 25.000 (below limit)'</value>
-    <value>text: 'area_gap_um2      : 87194.433'</value>
+    <value>text: 'area_gap_um2      : 40238.874'</value>
    </values>
   </item>
  </items>

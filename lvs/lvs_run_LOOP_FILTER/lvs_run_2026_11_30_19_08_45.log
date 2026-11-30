@@ -1,0 +1,16 @@
+30-Nov-2026 20:08:45 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+30-Nov-2026 20:08:45 | INFO    | Running SG13G2 LVS checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/LOOP_FILTER.gds on cell LOOP_FILTER
+30-Nov-2026 20:08:53 | INFO    | ==============================================================================
+30-Nov-2026 20:08:53 | INFO    | Important Summary
+30-Nov-2026 20:08:53 | INFO    | +------------------+--------------------------------------------------------------+
+30-Nov-2026 20:08:53 | INFO    | | Status           | PASS                                                         |
+30-Nov-2026 20:08:53 | INFO    | | Mode             | COMPARE                                                      |
+30-Nov-2026 20:08:53 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                      |
+30-Nov-2026 20:08:53 | INFO    | | Layout           | LOOP_FILTER.gds                                              |
+30-Nov-2026 20:08:53 | INFO    | | Top Cell         | LOOP_FILTER                                                  |
+30-Nov-2026 20:08:53 | INFO    | | Results Dir      | /tmp/lvsAsk                                                  |
+30-Nov-2026 20:08:53 | INFO    | | Warnings         | 0                                                            |
+30-Nov-2026 20:08:53 | INFO    | | Errors           | 0                                                            |
+30-Nov-2026 20:08:53 | INFO    | | Run Time (s)     | 7.499                                                        |
+30-Nov-2026 20:08:53 | INFO    | +------------------+--------------------------------------------------------------+
+30-Nov-2026 20:08:53 | INFO    | ==============================================================================

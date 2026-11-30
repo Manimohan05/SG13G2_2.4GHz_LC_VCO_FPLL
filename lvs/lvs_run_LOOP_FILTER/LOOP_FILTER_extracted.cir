@@ -1,13 +1,13 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 30/11/2026 12:40
+* Extracted by KLayout with SG13G2 LVS runset on : 30/11/2026 20:08
 
-.SUBCKT LOOP_FILTER GND IN OUT
-R$1 GND \$3 ptap1 A=46.752p P=311.68u
-R$2 GND \$3 ptap1 A=46.752p P=311.68u
-R$12 OUT \$12 \$3 rppd w=2u l=1034.3u ps=0u b=0 m=1
-R$22 \$12 IN \$3 rppd w=2u l=367u ps=0u b=0 m=1
-R$32 \$7 IN \$3 rppd w=2u l=373.9u ps=0u b=0 m=1
-C$33 IN GND cap_cmim w=18.63u l=18.63u A=347.0769p P=74.52u m=4
-C$37 OUT GND cap_cmim w=18.63u l=18.63u A=347.0769p P=74.52u m=1
-C$38 \$12 GND cap_cmim w=18.63u l=18.63u A=347.0769p P=74.52u m=2
-C$40 \$7 GND cap_cmim w=48.34u l=48.34u A=2336.7556p P=193.36u m=48
+.SUBCKT LOOP_FILTER GND IN OUT SUB!
+R$10 OUT \$49 SUB! rppd w=2u l=1034.3u ps=0u b=0 m=1
+R$20 \$12 IN SUB! rppd w=2u l=373.9u ps=0u b=0 m=1
+R$30 IN \$49 SUB! rppd w=2u l=367u ps=0u b=0 m=1
+C$31 \$12 GND cap_cmim w=48.34u l=48.34u A=2336.7556p P=193.36u m=48
+R$79 GND SUB! ptap1 A=46.752p P=311.68u
+R$80 GND SUB! ptap1 A=46.752p P=311.68u
+C$81 IN GND cap_cmim w=18.63u l=18.63u A=347.0769p P=74.52u m=4
+C$84 OUT GND cap_cmim w=18.63u l=18.63u A=347.0769p P=74.52u m=1
+C$85 \$49 GND cap_cmim w=18.63u l=18.63u A=347.0769p P=74.52u m=2
 .ENDS LOOP_FILTER
