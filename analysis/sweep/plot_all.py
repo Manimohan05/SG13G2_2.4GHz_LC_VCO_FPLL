@@ -130,7 +130,9 @@ if len(_k) > 20:
     _e = _ts[_k] + (_thr - _ys[_k]) * (_ts[_k+1] - _ts[_k]) / (_ys[_k+1] - _ys[_k])
     _fosc = (len(_e) - 1) / (_e[-1] - _e[0])
     _fline = (f"oscillation {_fosc/1e9:.5f} GHz at VCTRL = {_vs.mean():.3f} V"
-              f"  (edge count over the settled half)")
+              f"  (edge count over the settled half; this deck runs"
+              f" method=gear at 10 ps, which reads ~17 MHz low -"
+              f" see docs/measurement_methods.md section 3)")
 else:
     _fline = "too few edges to measure the settled frequency"
 

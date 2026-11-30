@@ -145,6 +145,42 @@ Loop gain is set by the **local slope at the operating point**. Quoting the
 full-range fit understates f_c by about 1 %. The paper's 120 MHz/V is 8 %
 low against the netlist.
 
+**Mistake 3 — comparing frequencies measured with different integrators.**
+`simulations/LC_VCO_tb.spice` reports 2.43797 GHz at V_CTRL = 0.80 V while
+`measure_kvco.py` reports 2.45538 GHz at the same voltage. Neither is wrong
+about its own run; they use different solver settings, and an LC oscillator
+is unusually sensitive to that. Holding V_CTRL at 0.80 V and changing only
+the integration method and the step:
+
+| method | step | f_osc | vs trapezoidal at 5 ps |
+|---|---|---:|---:|
+| trapezoidal (ngspice default) | 5 ps | 2.45538 GHz | — |
+| gear | 5 ps | 2.45179 GHz | −3.6 MHz |
+| trapezoidal | 10 ps | 2.45172 GHz | −3.7 MHz |
+| **gear** | **10 ps** | **2.43797 GHz** | **−17.4 MHz** |
+
+Gear is numerically damped — it deliberately loses energy to stay stable on
+stiff circuits — and a resonator answers that damping by shifting frequency.
+A coarse step does the same. Together they cost **17.4 MHz, far more than
+the 7.3 MHz the two cost separately**, so they do not simply add.
+
+That is 0.71 % of the carrier. It is the difference between claiming the VCO
+reaches the top of the band and claiming it does not.
+
+Two practical rules:
+
+- For an **absolute** oscillator frequency — tuning range, whether the band
+  is covered — use the default trapezoidal integrator and at least 80 points
+  per cycle (5 ps at 2.4 GHz). `measure_kvco.py` does.
+- For **K_VCO itself** this matters much less, because the sweep uses one
+  method at every point and a roughly uniform offset largely cancels in the
+  slope. Never mix: do not take f_out from one deck and the slope from
+  another.
+
+`simulations/LC_VCO_tb.spice` keeps `method=gear` because the full closed
+loop needs it to converge. That is the right choice for that deck — just do
+not read a tuning point off it.
+
 ---
 
 ## 4. Reference spur
