@@ -302,7 +302,35 @@ Practical notes for the long run:
 
 ---
 
-## 7. Quick reference
+## 7. Two traps when re-netlisting
+
+**Xschem writes absolute `sch_path` comments.** Commit `d257dfe` made the
+netlists repo-relative on purpose, but a plain re-netlist undoes that: the
+header comes back as
+`** sch_path: /foss/designs/.../xschem/top-pll/LC_VCO_FPLL.sch`. It is only
+a comment, so nothing breaks, but it adds churn to every diff. Before
+committing a regenerated netlist:
+
+```bash
+sed -i 's|^\*\* sch_path: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/|** sch_path: ../|' simulations/*.spice
+```
+
+**Re-netlisting a PEX testbench rewrites its include path and breaks it.**
+`.include ../pex/...` comes back as `.include ../../pex/...`, which points
+outside the repository. Those testbenches are post-layout; if you are
+working pre-layout, do not re-netlist them, and check `git diff` if you did.
+
+**Where netlists land.** `xschemrc` sets `netlist_dir` to `[pwd]/simulations`,
+so Xschem must be started from the repository root and *every* netlist —
+block cells included — is written into `simulations/`, not into `spice/`.
+The golden copies in `spice/` are moved there deliberately. A sync check
+therefore has to compare the freshly generated `simulations/<CELL>.spice`
+against the committed `spice/<CELL>.spice`; comparing `spice/` against
+itself passes trivially and proves nothing.
+
+---
+
+## 8. Quick reference
 
 ```bash
 # three seconds: I_CP, matching, f_c, PM, |F(10 MHz)|
