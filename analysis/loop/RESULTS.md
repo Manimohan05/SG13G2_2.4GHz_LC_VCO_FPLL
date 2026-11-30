@@ -213,10 +213,11 @@ tank is untested.
 
 ## 5. Regressions
 
-Restoring the 196 kHz bandwidth cost three things. They are real trades, not
-measurement scatter.
+Restoring the 194.6 kHz bandwidth cost three things. They are real trades, not
+measurement scatter — but only the first is a regression against the
+**published** design, and that distinction matters.
 
-| | committed | new | |
+| | committed `ad831ea` | new | |
 |---|---:|---:|---|
 | Filter noise at V_CTRL, 1 kHz | 49.2 nV/√Hz | 61.2 nV/√Hz | +1.9 dB |
 | … at 200 kHz | 43.9 nV/√Hz | 58.8 nV/√Hz | +2.5 dB |
@@ -224,11 +225,28 @@ measurement scatter.
 | 2 MHz ΔΣ tone | −20.7 dBc | −16.4 dBc | +4.3 dB |
 | RMS TIE, settled | 51.8 ps | 211.0 ps | 4× |
 
-The filter noise is R5, the 1034 µm / 134 kΩ resistor the 5th order needs. The
-other two are the wider loop passing more first-order ΔΣ quantisation noise:
-with `gcd(102,255) = 51` the pattern repeats every 5 reference cycles, putting
-a tone at 10 MHz / 5 = 2 MHz. The fix is a higher-order MASH, which is what
-rev-3 was for.
+**The filter noise is new, and it is R5** — the 1034 µm / 134 kΩ resistor the
+5th order needs, sitting directly on the control line. This one is worse than
+both the committed and the published filter, and it is the item worth
+attention: §4 shows filter resistors dominating the budget above 100 kHz.
+
+**The last two rows are not degradations against the paper — they are a return
+to it.** The committed revision ran the rev-3 divider, a dithered 12-bit
+MASH 1-1-1; this revision runs rev-1, the first-order modulator driving the
+240/248 dual-modulus divider, because that is what the SMACD 2026 paper
+characterised and the comparison has to be like for like. A first-order
+modulator with a step-8 divider produces exactly this signature: with
+`gcd(102, 255) = 51` the pattern repeats every 5 reference cycles, putting a
+tone at 10 MHz / 5 = 2 MHz, and the instantaneous phase error per cycle runs
+into hundreds of ps (the table in `xschem/dsm/src/dsm_and_freq_divider.v`
+quotes 515 ps at N = 243.98). The wider loop then passes more of it.
+
+So two causes are superimposed in those rows — the divider revision and the
+bandwidth — and this run does not separate them. The clean experiment is to
+re-run the 100 µs transient with `dsm_and_freq_divider_rev3.so` at the new
+loop bandwidth; rev-3 is still built and selectable (see
+`xschem/dsm/src/README_cosim.md`). What rev-3 cannot do is pass LVS: it has
+never been through place-and-route, so no gate netlist of it exists.
 
 ---
 
@@ -245,13 +263,25 @@ inside the container.
 | `match_pump.py` | sizes M9/M5 against the real netlist for matched I_CP | ~3 min |
 | `pulsed_pump.py` | charge per cycle vs pulse width; fits Q_switch and I | ~10 min |
 | `pll_phase_noise.py` | closed-loop noise budget from per-block `.noise` | ~10 s |
+| `vctrl_ripple.py` | residual ripple on V<sub>CTRL</sub> after lock, and the spur it implies | ~2 min |
 | `loopcalc.py` | analytical loop model — for exploring, not for deciding | library |
+| `blocknetlist.py` | extracts one block from the testbench netlist | library |
 | `after_run.sh` | waits for a transient to finish, then post-processes it | — |
 | `open_monitor.sh` | black/green window showing live ngspice output | — |
 
 `loopcalc.py` treats the resistors as ideal. Measured against
 `verify_netlists.py` it is about 3° **optimistic** on phase margin and 4 dB
 **pessimistic** on 10 MHz rejection. Use it to explore, not to decide.
+
+`blocknetlist.py` is shared by `verify_netlists.py`, `match_pump.py`,
+`pulsed_pump.py` and `pll_phase_noise.py`. All four need a single block as a
+standalone subcircuit, and all four used to read `spice/<CELL>.spice` — the
+wrong file. `spice/` holds **LVS-mode** netlists, whose `$SUB=SUB!` and
+`$[rppd]` annotations ngspice cannot parse; `simulations/` holds the
+**simulation-mode** form. The helper pulls each block out of
+`simulations/LC_VCO_FPLL_tb.spice`, which has the further advantage of being
+the exact deck the 100 µs run consumed, and it fails loudly if a re-netlist
+reorders a cell's pins. See `docs/measurement_methods.md` §7.
 
 Outside `analysis/loop/`:
 

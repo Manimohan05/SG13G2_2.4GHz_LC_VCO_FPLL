@@ -151,6 +151,24 @@ def main():
                         - np.polyval(c, vs[good])) / 1e6))
         print("  (paper quotes 120 MHz/V; the full-range fit above is"
               " %.1f MHz/V)" % (s / 1e6))
+
+        # The tuning curve is S-shaped, so where the loop settles decides the
+        # gain it sees. These are the two operating points that matter, plus
+        # the span around them, so the curvature is visible rather than
+        # asserted.
+        print("\n  local slope across the curve")
+        print("  " + "-" * 44)
+        print("  %8s  %12s  %s" % ("V_CTRL", "K_VCO", "note"))
+        marks = [(a.lo, ""), (0.70, ""), (0.7797, "published run settles here"),
+                 (0.80, ""), (a.vop, "this revision settles here"),
+                 (0.90, ""), (a.hi, "")]
+        seen = set()
+        for v, note in sorted(marks):
+            if v < a.lo or v > a.hi or round(v, 4) in seen:
+                continue
+            seen.add(round(v, 4))
+            print("  %7.3f V  %7.1f MHz/V  %s"
+                  % (v, np.polyval(np.polyder(c), v) / 1e6, note))
     for n in ("_kv_run.spice", "_kv_wave.dat", "LC_VCO_tb.spice.cell"):
         try:
             os.remove(os.path.join(SIMS, n))
