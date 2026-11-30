@@ -179,7 +179,10 @@ technological are the same in both and are given once.
 > N = 244.8 = 1224/5 produces a line spectrum with no noise floor between the tones, and
 > because a transient integrates no device noise at all. The current figure is instead
 > the **computed** budget from ngspice `.noise` on the real netlists, with the VCO's own
-> noise as the single assumed input. The two are therefore **not** the same quantity and
+> noise as the single assumed input, anchored at −123.6 dBc/Hz at 1 MHz
+> (`pll_phase_noise.py --lvco -123.6`). At the paper's own −100 dBc/Hz anchor, which is the
+> script's default, the same budget gives −98.5 dBc/Hz — the anchor has to be quoted with
+> the number. The two columns are therefore **not** the same quantity and
 > should not be read as an improvement; the discrete spurs, which are resolution
 > independent, are the like-for-like comparison.
 
@@ -894,12 +897,27 @@ resolution-independent: the 2 MHz fractional tone at −16.4 dBc and the 10 MHz 
 spur at −68.2 dBc ([§9.5](#pex_spur)).
 
 For an actual noise level, [`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py)
-computes the budget from ngspice `.noise` on the real netlists — **−107.3 dBc/Hz at
-1 MHz, −89.3 dBc/Hz at 100 kHz**, with filter resistors dominating above 100 kHz (76 % of
-the noise power) and the charge pump's flicker setting the floor below ~10 kHz. The VCO's
-own noise is the single assumed input there; closing it needs ISF extraction or a
-PSS/pnoise tool. Full detail in
-[`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) §5.
+computes the budget from ngspice `.noise` on the real netlists. The VCO's own noise is the
+single assumed input, so **the budget has to be quoted with its VCO anchor** — the script
+takes it as `--lvco`, and the answer moves with it:
+
+| offset | `--lvco -100` (paper's anchor, the default) | `--lvco -123.6` (a good VCO) |
+|---|---:|---:|
+| 1 kHz | −81.1 | −81.1 |
+| 100 kHz | −84.0 | −89.3 |
+| 1 MHz | −98.5 | **−107.3** |
+
+```bash
+python3 analysis/loop/pll_phase_noise.py                 # -100 anchor
+python3 analysis/loop/pll_phase_noise.py --lvco -123.6   # -123.6 anchor
+```
+
+Two conclusions hold at **either** anchor, because they do not depend on the VCO at all:
+at 1 kHz the charge pump's flicker noise sets the floor at **−81.1 dBc/Hz** (40.9 pA/√Hz,
+multiplied by N² because it enters at the loop input), and if the VCO is good the **filter
+resistors become the limit** — 76 % of the noise power at 100 kHz, which is R5's 134 kΩ on
+the control line. Closing the VCO term needs ISF extraction or a PSS/pnoise tool. Full
+detail in [`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) §5.
 
 The 1 MHz figure is sensitive to the analysis window, because too short a window makes the
 FFT bins wider than the offset being read. Two independent formulations — integrating the
