@@ -35,9 +35,10 @@ import subprocess
 
 import numpy as np
 
+import blocknetlist
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-SPICE = os.path.join(ROOT, "spice")
 SIMS = os.path.join(ROOT, "simulations")
 
 WIDTHS = (0.5, 0.85, 1.0, 1.5, 2.0, 3.0)      # ns
@@ -71,16 +72,8 @@ VDN DN 0 PULSE(0 {dnhi} 100n 50p 50p TW 100n)
 
 
 def cell():
-    body = []
-    for line in open(os.path.join(SPICE, "CHARGE_PUMP.spice")):
-        s = line.rstrip("\n")
-        if (s.startswith("**") or s.startswith("*.") or s.startswith(".GLOBAL")
-                or s.startswith(".end") or not s.strip()):
-            continue
-        body.append(s.replace("SUB!", "SUB_"))
-    open(os.path.join(SIMS, "_pp_cell.spice"), "w").write(
-        ".subckt CHARGE_PUMP UP VDD VCP VBGR GND DN SUB_\n"
-        + "\n".join(body) + "\n.ends\n")
+    """See blocknetlist.py for why this reads simulations/ and not spice/."""
+    blocknetlist.write("CHARGE_PUMP", os.path.join(SIMS, "_pp_cell.spice"))
 
 
 def charge(tw, uplo, dnhi, v):

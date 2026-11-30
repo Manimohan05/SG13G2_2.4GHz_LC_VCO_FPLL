@@ -27,9 +27,10 @@ import os
 import re
 import subprocess
 
+import blocknetlist
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-SPICE = os.path.join(ROOT, "spice")
 SIMS = os.path.join(ROOT, "simulations")
 
 LIBS = """.lib cornerMOSlv.lib mos_tt
@@ -60,14 +61,13 @@ VDN DN 0 {dn}
 
 
 def base_cell():
-    """CHARGE_PUMP as an includable subckt, with M9/M5 widths templated."""
+    """CHARGE_PUMP as an includable subckt, with M9/M5 widths templated.
+
+    See blocknetlist.py for why the device lines come from simulations/
+    and not from spice/CHARGE_PUMP.spice.
+    """
     body = []
-    for line in open(os.path.join(SPICE, "CHARGE_PUMP.spice")):
-        s = line.rstrip("\n")
-        if (s.startswith("**") or s.startswith("*.") or s.startswith(".GLOBAL")
-                or s.startswith(".end") or not s.strip()):
-            continue
-        s = s.replace("SUB!", "SUB_")
+    for s in blocknetlist.body("CHARGE_PUMP"):
         if s.startswith("XM9 "):
             s = re.sub(r"w=[\d.]+u", "w={w9}u", s)
             s = re.sub(r"ng=\d+", "ng={g9}", s)
@@ -75,8 +75,7 @@ def base_cell():
             s = re.sub(r"w=[\d.]+u", "w={w5}u", s)
             s = re.sub(r"ng=\d+", "ng={g5}", s)
         body.append(s)
-    return (".subckt CHARGE_PUMP UP VDD VCP VBGR GND DN SUB_\n"
-            + "\n".join(body) + "\n.ends\n")
+    return blocknetlist.subckt("CHARGE_PUMP", body)
 
 
 TEMPLATE = base_cell()
