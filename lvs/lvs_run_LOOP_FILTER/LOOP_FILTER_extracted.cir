@@ -1,4 +1,4 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 30/11/2026 20:08
+* Extracted by KLayout with SG13G2 LVS runset on : 30/11/2026 21:03
 
 .SUBCKT LOOP_FILTER GND IN OUT SUB!
 R$10 OUT \$49 SUB! rppd w=2u l=1034.3u ps=0u b=0 m=1
