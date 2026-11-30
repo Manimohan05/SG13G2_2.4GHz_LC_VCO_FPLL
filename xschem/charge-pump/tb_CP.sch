@@ -272,8 +272,8 @@ spiceprefix=X
 }
 C {sg13g2_pr/sg13_lv_pmos.sym} 1250 -660 0 0 {name=M9
 l=2u
-w=W_PB
-ng=n_PB
+w=W_PO
+ng=n_PO
 m=1
 model=sg13_lv_pmos
 spiceprefix=X
@@ -298,8 +298,8 @@ spiceprefix=X
 }
 C {sg13g2_pr/sg13_lv_nmos.sym} 1250 -520 0 0 {name=M5
 l=2u
-w=W_NB
-ng=n_NB
+w=W_NO
+ng=n_NO
 m=1
 nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 model=sg13_lv_nmos
@@ -427,6 +427,12 @@ m=24
 spiceprefix=X}
 C {simulator_commands.sym} 520 -1020 0 0 {name=PARAMS1 only_toplevel=true 
 value="
-.param W_PB=98.16u n_PB=12 W_PS=29.6u n_PS=5
-.param W_NB=24.42u n_NB=3 W_NS=6u n_NS=1
+.param W_PB=163.6u n_PB=20 W_PS=29.6u n_PS=5
+.param W_NB=40.7u n_NB=5 W_NS=6u n_NS=1
+* M9 and M5 are the OUTPUT devices. They are deliberately NOT equal to
+* their mirrors: the up/down branches track differently with V_CTRL, so
+* they are sized to match at the settled 0.841 V, not at the 0.60 V where
+* the published -5.8 % mismatch figure was taken.
+.param W_PO=179.96u n_PO=22
+.param W_NO=35.50u n_NO=4
 "}

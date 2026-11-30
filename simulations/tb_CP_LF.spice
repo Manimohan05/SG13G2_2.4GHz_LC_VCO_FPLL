@@ -62,7 +62,7 @@ plot v(CTRL)
 **.ends
 
 * expanding   symbol:  xschem/charge-pump/CHARGE_PUMP.sym # of pins=7
-** sym_path: ../xschem/charge-pump/CHARGE_PUMP.sym
+** sym_path: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/xschem/charge-pump/CHARGE_PUMP.sym
 ** sch_path: ../xschem/charge-pump/CHARGE_PUMP.sch
 .subckt CHARGE_PUMP UP VDD VCP VBGR GND DN SUB!
 *.opin VCP
@@ -78,10 +78,10 @@ XM11 Vbp Vbp net2 NW sg13_lv_pmos w=163.6u l=2u ng=20 m=1 mm_ok=1
 XM3 Vbn Vbp net1 NW sg13_lv_pmos w=163.6u l=2u ng=20 m=1 mm_ok=1
 XM4 net1 GND VDD NW sg13_lv_pmos w=29.6u l=2u ng=5 m=1 mm_ok=1
 XM7 net3 UP VDD NW sg13_lv_pmos w=29.6u l=2u ng=5 m=1 mm_ok=1
-XM9 VCP Vbp net3 NW sg13_lv_pmos w=163.6u l=2u ng=20 m=1 mm_ok=1
+XM9 VCP Vbp net3 NW sg13_lv_pmos w=98.16u l=2u ng=12 m=1 mm_ok=1
 XM10 net5 VDD GND SUB! sg13_lv_nmos w=6u l=2u ng=1 m=1 mm_ok=1
 XM1 net4 DN GND SUB! sg13_lv_nmos w=6u l=2u ng=1 m=1 mm_ok=1
-XM5 VCP Vbn net4 SUB! sg13_lv_nmos w=40.7u l=2u ng=5 m=1 mm_ok=1
+XM5 VCP Vbn net4 SUB! sg13_lv_nmos w=24.42u l=2u ng=3 m=1 mm_ok=1
 XM6 Vbp VBGR GND SUB! sg13_lv_nmos w=3.9u l=2u ng=1 m=1 mm_ok=1
 XR1 VDD NW ntap1 R=1.319 w=51e-6 l=36e-6 rw=0.3e-6
 XR2 VDD NW ntap1 R=2.51 w=30.5e-6 l=15.5e-6 rw=0.3e-6
@@ -92,16 +92,17 @@ XR5 GND SUB! ptap1 R=4.486 w=20e-6 l=6e-6 rw=0.3e-6
 
 
 * expanding   symbol:  xschem/loop-filter/LOOP_FILTER.sym # of pins=4
-** sym_path: ../xschem/loop-filter/LOOP_FILTER.sym
+** sym_path: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/xschem/loop-filter/LOOP_FILTER.sym
 ** sch_path: ../xschem/loop-filter/LOOP_FILTER.sch
 .subckt LOOP_FILTER OUT IN GND SUB!
 *.opin OUT
 *.iopin GND
 *.ipin IN
 *.iopin SUB!
+XCP IN GND cap_cmim w=18.63e-6 l=18.63e-6 m=8 mm_ok=1
 XC2 OUT GND cap_cmim w=18.63e-6 l=18.63e-6 m=4 mm_ok=1
-XC1 net1 GND cap_cmim w=48.34e-6 l=48.34e-6 m=16 mm_ok=1
-XR2 OUT IN SUB! rppd w=2e-6 l=407.2e-6 m=1 b=0 mm_ok=1
+XC1 net1 GND cap_cmim w=48.34e-6 l=48.34e-6 m=24 mm_ok=1
+XR2 OUT IN SUB! rppd w=2e-6 l=814.4e-6 m=1 b=0 mm_ok=1
 XR1 net1 IN SUB! rppd w=2e-6 l=407.2e-6 m=1 b=0 mm_ok=1
 XR3 GND SUB! ptap1 R=1.462 w=46.34e-6 l=32.18e-6 rw=0.3e-6
 XR4 GND SUB! ptap1 R=1.462 w=46.34e-6 l=32.18e-6 rw=0.3e-6

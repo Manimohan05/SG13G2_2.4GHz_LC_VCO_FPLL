@@ -116,7 +116,7 @@ value="
 
 .subckt DSM_N_FREQ_DIV freq_in rst sclk sdata en freq_out VDD GND
 Adsm [d_fi d_rst d_sclk d_sdata d_en] [d_fo] null dsmmod
-.model dsmmod d_cosim simulation=./dsm_and_freq_divider_rev3.so
+.model dsmmod d_cosim simulation=./dsm_and_freq_divider_v1.so
 Aa1 [ freq_in ] [ d_fi ] abr
 Aa2 [ rst ] [ d_rst ] abr
 Aa3 [ sclk ] [ d_sclk ] abr
