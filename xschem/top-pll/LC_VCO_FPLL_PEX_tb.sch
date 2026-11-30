@@ -229,7 +229,7 @@ value="
 .include ../pex/LC_VCO_NOIND__LC_VCO_NOIND/magic_RC/LC_VCO_NOIND.pex_sim.spice
 * layout-extracted netlist straight from the OpenLane run. The PDK standard cells are included first, so the
 * black-box entries at the top of the OpenLane file are ignored (ngspice keeps the first definition).
-.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include sg13g2_stdcell.spice
 .include ../dsm/src/runs/RUN_2026-03-04_15-08-00/final/spice/dsm_and_freq_divider.spice
 .subckt DSM_N_FREQ_DIV_PEX freq_in rst sclk sdata en freq_out VDD GND
 x0 GND VDD en freq_in freq_out rst sclk sdata dsm_and_freq_divider
@@ -265,8 +265,7 @@ value="
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
-.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
-*.include /opt/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include sg13g2_stdcell.spice
 .global VDD GND
 
 "}

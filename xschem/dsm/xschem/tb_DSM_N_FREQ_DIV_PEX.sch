@@ -133,7 +133,7 @@ value="
 * (what the divider sees from the VCO), converges and gives an output period of 103.3 ns (division ratio 248).
 * layout-extracted netlist straight from the OpenLane run. The PDK standard cells are included first, so the
 * black-box entries at the top of the OpenLane file are ignored (ngspice keeps the first definition).
-.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include sg13g2_stdcell.spice
 .include ../src/runs/RUN_2026-03-04_15-08-00/final/spice/dsm_and_freq_divider.spice
 .subckt DSM_N_FREQ_DIV_PEX freq_in rst sclk sdata en freq_out VDD GND
 x0 GND VDD en freq_in freq_out rst sclk sdata dsm_and_freq_divider
@@ -144,7 +144,7 @@ x0 GND VDD en freq_in freq_out rst sclk sdata dsm_and_freq_divider
 .lib cornerCAP.lib cap_typ
 * drives rst/en/sclk/sdata; without it the extracted netlist is never reset
 .include stimuli_test.cir
-.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include sg13g2_stdcell.spice
 
 "}
 C {xschem/dsm/xschem/DSM_N_FREQ_DIV_PEX.sym} 990 -220 0 1 {name=x1}

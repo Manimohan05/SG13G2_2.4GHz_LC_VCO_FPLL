@@ -66,7 +66,7 @@ xpll CLK_IN VDD CLK_OUT GND en rst sdata sclk LC_VCO_FPLL
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
-.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include sg13g2_stdcell.spice
 .global VDD GND
 
 

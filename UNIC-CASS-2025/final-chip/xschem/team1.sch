@@ -195,7 +195,7 @@ C {lab_wire.sym} 2300 -1400 0 0 {name=p5 sig_type=std_logic lab=VSS
 }
 C {lab_wire.sym} 2380 -1270 0 1 {name=p13 sig_type=std_logic lab=rf
 }
-C {xschem/LC_VCO_FPLL.sym} 2220 -1270 0 0 {name=x3}
+C {xschem/top-pll/LC_VCO_FPLL.sym} 2220 -1270 0 0 {name=x3}
 C {user_project_wrapper_team1.sym} 1280 -1060 0 0 {name=x1}
 C {lab_wire.sym} 2370 -1330 0 1 {name=p14 sig_type=std_logic lab=OUTp
 }

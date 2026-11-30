@@ -107,7 +107,7 @@ value=".lib cornerMOSlv.lib mos_tt
 .lib $::SG13G2_MODELS/cornerCAP.lib cap_typ_stat
 .include ./IHP_4nH_Inductor.spice
 "}
-C {/foss/designs/iic_osic_tools/frac-n-pll-vco-unic_cass/schematic/blocks/lc-vco/LC_VCO.sym} 740 -380 0 0 {name=x2}
+C {xschem/top-pll/lc-vco/LC_VCO.sym} 740 -380 0 0 {name=x2}
 C {gnd.sym} 740 -280 0 0 {name=l6 lab=GND}
 C {lab_pin.sym} 570 -390 0 0 {name=p3 sig_type=std_logic lab=VCTRL}
 C {lab_pin.sym} 570 -370 0 0 {name=p7 sig_type=std_logic lab=Ibias}

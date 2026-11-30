@@ -114,4 +114,4 @@ wrdata fft_output(VCTRL=0.7).txt vmag
 
 .endc
 "}
-C {/foss/designs/iic_osic_tools/frac-n-pll-vco-unic_cass/schematic/blocks/top-pll/lc-vco/LC_VCO.sym} -240 -50 0 0 {name=x2}
+C {xschem/top-pll/lc-vco/LC_VCO.sym} -240 -50 0 0 {name=x2}

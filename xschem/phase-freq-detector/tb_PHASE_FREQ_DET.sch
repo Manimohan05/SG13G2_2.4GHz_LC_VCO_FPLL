@@ -135,12 +135,12 @@ C {simulator_commands_shown.sym} 1690 -980 0 0 {
 name=Libs_Ngspice
 simulator=ngspice
 only_toplevel=false
-value="tcleval(
+value="
 .lib cornerMOSlv.lib mos_tt
 .lib cornerMOShv.lib mos_tt
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
-.include $::env(PDKPATH)/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include sg13g2_stdcell.spice
 .global VDD GND
 )"
       }
