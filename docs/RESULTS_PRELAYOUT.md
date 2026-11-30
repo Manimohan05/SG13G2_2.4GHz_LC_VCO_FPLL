@@ -27,10 +27,20 @@ Reproduce any of it with [`REPRODUCING.md`](REPRODUCING.md).
 | Lock time | **12.88 µs** | — | |
 | Settled V<sub>CTRL</sub> | **0.839 V** | — | published run: 0.780 V |
 | Worst fractional spur | −16.4 dBc at 2 MHz | — | published: −17.7 dBc at 5 MHz |
+| L(1 MHz), device noise | **−107.3 dBc/Hz** | — | simulated budget, VCO assumed — see §5 |
+| L(100 kHz), device noise | −89.3 dBc/Hz | — | filter resistors dominate (76 %) |
 
 The two co-author constraints — keep loop bandwidth and phase margin near the
 published values — are met: **PM +0.2°, f<sub>c</sub> −9.2 %**, against the
 committed November revision's −10.6° and −31.7 %.
+
+> **On the phase-noise rows.** They come from the computed device-noise budget,
+> not from the transient. Reading a noise floor off this transient is not
+> possible for this design — the divider is a first-order modulator at
+> N = 244.8 = 1224/5, so its quantisation error is periodic over 5 reference
+> cycles and produces a line spectrum with no floor between the tones. §5 shows
+> the measurement that establishes this, and explains why the figures quoted
+> across revisions span 17 dB.
 
 ---
 
@@ -134,11 +144,61 @@ Two different signals, two methods, agreeing inside 1.4 dB.
 
 ## 5. Phase noise
 
-**No number here is a phase-noise simulation.** An ngspice transient integrates
-no device noise, so the spectrum of its timing error is a line spectrum whose
-level depends on FFT bin width — the figures quoted for this design across
-revisions span 17 dB for that reason. `analysis/loop/pll_phase_noise.py`
-computes the budget instead, from ngspice `.noise` on the real netlists.
+### Why the transient cannot give a noise floor for this design
+
+The figures quoted for this PLL across revisions — −100.8, −104.6, −104.7,
+−109.0, −111.4, −114.6, −117.9 dBc/Hz — span **17 dB**. That spread is method,
+not design, and it has a measurable cause.
+
+`analysis/loop/binwidth_test.py` analyses one run over one window at four FFT
+bin widths. Genuine noise power is **independent** of bin width; a tone
+misreported as noise climbs ~3 dB per halving. Current revision, 30–100 µs:
+
+| offset | 114.3 kHz bin | 57.1 kHz | 28.6 kHz | 14.3 kHz | spread |
+|---:|---:|---:|---:|---:|---:|
+| 10 kHz | −73.5 | −60.8 | −52.7 | −50.5 | **23.0 dB** |
+| 30 kHz | −73.5 | −62.1 | −53.8 | −60.5 | 19.7 dB |
+| 100 kHz | −74.8 | −73.4 | −74.3 | −85.0 | 11.6 dB |
+| 300 kHz | −80.9 | −83.4 | −83.0 | −88.7 | 7.8 dB |
+| 1 MHz | −107.0 | −108.3 | −105.2 | −101.4 | 6.9 dB |
+| 2 MHz | −67.2 | −62.8 | −59.7 | −56.7 | 10.5 dB |
+| 3 MHz | −115.0 | −129.3 | −119.3 | −127.2 | 14.3 dB |
+
+**Not one offset holds still.** The published run is worse — its 300 kHz
+column reads −98.2, −117.6, −44.5, −50.2, a 73 dB spread, because the periodic
+phase slip produces excursions beyond a radian that defeat detrending.
+
+The reason is a property of the design, not of ngspice. The divider is a
+**first-order modulator** at **N = 244.8 = 1224/5**: a rational ratio with
+denominator 5, so the quantisation error sequence is **periodic over 5
+reference cycles**. A periodic error has a **line spectrum** — discrete tones
+at multiples of 2 MHz — and there is no ΔΣ noise floor between them to
+measure. Reading "the level away from the tones" reads Hann-window leakage
+from the 2 MHz tone plus single-periodogram estimator variance, which has
+100 % variance. That is the 17 dB.
+
+A transient also integrates no device noise — no thermal noise in the filter
+resistors, no flicker in the pump, no tank-loss noise in the VCO — so there is
+no device-noise floor in the data either.
+
+The method itself (edge times → TIE → excess phase → PSD) is standard and
+correct. It simply has nothing between the tones to find here. Note that a
+**dithered MASH would break the periodicity** and create a genuine shaped
+noise floor that this same analysis could then measure; revision 3 does
+exactly that, but it has never been through place-and-route.
+
+### What is legitimately measurable
+
+**1. Discrete spurs — resolution independent, trustworthy.**
+
+| offset | level |
+|---:|---:|
+| 2.0057 MHz | **−16.4 dBc** |
+| 0.3603 MHz | −25.6 dBc |
+| 3.9994 MHz | −30.4 dBc |
+| 10.0044 MHz | **−68.2 dBc** (reference) |
+
+**2. The device-noise budget — ngspice `.noise` on the real netlists.**
 
 | offset | total | VCO | filter R | pump |
 |---:|---:|---:|---:|---:|
@@ -146,20 +206,36 @@ computes the budget instead, from ngspice `.noise` on the real netlists.
 | 10 kHz | −89.5 | −116.4 | −97.8 | −90.3 |
 | 100 kHz | −89.3 | −109.1 | **−90.5** | −95.7 |
 | 200 kHz | −90.0 | −109.3 | **−91.0** | −97.2 |
-| 1 MHz | −107.3 | −122.7 | **−107.9** | −117.6 |
+| 1 MHz | **−107.3** | −122.7 | **−107.9** | −117.6 |
 | 3 MHz | −123.5 | −133.6 | −124.1 | −142.3 |
 | 10 MHz | −139.9 | −143.6 | −142.3 | −175.5 |
 
-dBc/Hz, with a realistic VCO anchor of −123.6 dBc/Hz at 1 MHz. **The VCO row is
-the only assumed input**; filter and pump are simulated.
+dBc/Hz, VCO anchored at −123.6 dBc/Hz at 1 MHz. **The VCO row is the only
+assumed input**; filter and pump are simulated from the netlist with PDK
+device models. Filter resistors dominate above 100 kHz — 76 % of the noise
+power at 100 kHz — which is R5's 134 kΩ on the control line. Below ~10 kHz the
+pump's flicker noise sets the floor regardless of the VCO.
 
-- **Filter resistors dominate above 100 kHz** — 76 % of the noise power at
-  100 kHz. That is R5's 134 kΩ sitting on the control line, and it is the one
-  genuine regression of this revision.
-- Below ~10 kHz the charge pump's flicker noise sets the floor regardless of the
-  VCO.
-- With a pessimistic −100 dBc/Hz VCO anchor the totals become −98.5 at 1 MHz and
-  −84.0 at 100 kHz, VCO-dominated.
+So the defensible statement is:
+
+```
+L(1 MHz) = -107.3 dBc/Hz   from simulated device noise
+                           + discrete spurs listed above
+                           + VCO intrinsic noise (assumed, not simulated)
+```
+
+### On the published figure
+
+The paper's −100.8 dBc/Hz is a reading of this same bin-dependent quantity.
+`README.md` §9.4 already states that it is "not a true phase-noise simulation"
+and should be treated as an upper bound on deterministic content, so the
+paper's framing is defensible — but the number is not a noise floor and should
+not be compared against measured hardware or a PSS/pnoise result.
+
+**Closing this properly** needs the VCO's intrinsic noise, which requires
+Hajimiri ISF extraction or a PSS + pnoise tool. The container ships `vacask`,
+which supports autonomous-oscillator PSS and pnoise, and the PDK is already
+converted for it. That is the route to a publishable total L(f).
 
 ---
 

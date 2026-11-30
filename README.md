@@ -167,17 +167,21 @@ technological are the same in both and are given once.
 | Charge-pump current | 50.2 µA | 50.79 µA (pre-layout) |
 | Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** (pre-layout) |
 | Worst fractional spur | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz — see [§9.5](#pex_spur) |
-| Phase noise @ 1 MHz offset † | −100.8 dBc/Hz | −104.6 dBc/Hz (pre-layout) |
+| L(1 MHz) † | −100.8 dBc/Hz (transient reading) | **−107.3 dBc/Hz** (simulated device-noise budget) |
 | Total DC power | 12.73 mW | — |
 | Die area | 930 µm × 666 µm ≈ 0.619 mm² | — |
 | Varactor capacitance swing | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> | — |
 | VCO startup | reliable down to ≈ 0.7 V tail bias | — |
 
-> **†** Both phase-noise figures are levels read off the spectrum of the output's timing
-> error, not phase-noise simulations — an ngspice transient integrates no device noise.
-> They are bin-width dependent and are **not** a like-for-like comparison with measured
-> or PSS-derived phase noise. [§9.4](#pex_pn) explains this and gives the computed
-> noise budget instead. Treat the row as indicative only.
+> **†** The published figure is a level read off the spectrum of the output's timing
+> error. That reading is bin-width dependent — [§9.4](#pex_pn) shows it moving by up to
+> 23 dB as the FFT bin changes — because this divider's first-order modulator at
+> N = 244.8 = 1224/5 produces a line spectrum with no noise floor between the tones, and
+> because a transient integrates no device noise at all. The current figure is instead
+> the **computed** budget from ngspice `.noise` on the real netlists, with the VCO's own
+> noise as the single assumed input. The two are therefore **not** the same quantity and
+> should not be read as an improvement; the discrete spurs, which are resolution
+> independent, are the like-for-like comparison.
 
 A dash means the row is unchanged from the published value.
 
@@ -863,9 +867,39 @@ inside 1.4 dB.
 > there is no random jitter in the run. Treat L(f) here as an upper bound on the
 > deterministic contribution, not as a predicted phase-noise floor.
 
-Read the noise level **away from the tones**: −111.4 dBc/Hz at 1 MHz, −125.0 dBc/Hz at
-3 MHz. The rise below 300 kHz is the loop-bandwidth edge, and the analysis bin is 91.5 kHz
-wide, so the 100 kHz offset cannot be resolved from this window and is not quoted.
+> **Measured update — there is no noise floor in this transient to read.** Analysing one
+> run over one window at four FFT bin widths settles it. Real noise power does not move
+> with bin width; a tone misreported as noise climbs ~3 dB per halving. Current revision,
+> 30–100 µs:
+>
+> | offset | 114.3 kHz bin | 57.1 kHz | 28.6 kHz | 14.3 kHz | spread |
+> |---:|---:|---:|---:|---:|---:|
+> | 10 kHz | −73.5 | −60.8 | −52.7 | −50.5 | **23.0 dB** |
+> | 100 kHz | −74.8 | −73.4 | −74.3 | −85.0 | 11.6 dB |
+> | 1 MHz | −107.0 | −108.3 | −105.2 | −101.4 | 6.9 dB |
+> | 2 MHz | −67.2 | −62.8 | −59.7 | −56.7 | 10.5 dB |
+>
+> Not one offset holds still, and the published run's 300 kHz column spans 73 dB. The
+> cause is a property of the design: the divider is a first-order modulator at
+> N = 244.8 = **1224/5**, so its quantisation error is periodic over 5 reference cycles
+> and produces a **line spectrum** — tones at multiples of 2 MHz with no floor between
+> them. "The level away from the tones" is window leakage plus estimator variance, which
+> is why the figures quoted for this design span 17 dB. A dithered MASH would break the
+> periodicity and create a real shaped floor; revision 3 does, but has no gate netlist.
+>
+> Reproduce with `python3 analysis/loop/binwidth_test.py`.
+
+What **is** measurable from the transient is the discrete spurs, which are
+resolution-independent: the 2 MHz fractional tone at −16.4 dBc and the 10 MHz reference
+spur at −68.2 dBc ([§9.5](#pex_spur)).
+
+For an actual noise level, [`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py)
+computes the budget from ngspice `.noise` on the real netlists — **−107.3 dBc/Hz at
+1 MHz, −89.3 dBc/Hz at 100 kHz**, with filter resistors dominating above 100 kHz (76 % of
+the noise power) and the charge pump's flicker setting the floor below ~10 kHz. The VCO's
+own noise is the single assumed input there; closing it needs ISF extraction or a
+PSS/pnoise tool. Full detail in
+[`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) §5.
 
 The 1 MHz figure is sensitive to the analysis window, because too short a window makes the
 FFT bins wider than the offset being read. Two independent formulations — integrating the
@@ -879,8 +913,12 @@ once the bins are narrow enough:
 | 20 – 100 µs | 100 kHz | −110.6 dBc/Hz | −110.5 dBc/Hz | 0.1 dB |
 
 An earlier revision of this README quoted −104.7 dBc/Hz, which is the top row: a
-resolution artefact of a 20 µs window, not a measurement. The converged value is about
-−111 dBc/Hz.
+resolution artefact of a 20 µs window.
+
+**That convergence study is superseded by the bin-width measurement above.** Two
+formulations agreeing with each other does not establish that either is measuring noise —
+both read the same leakage, so they converge on the same artefact. The −111 dBc/Hz figure
+should not be quoted as a phase-noise floor.
 
 <a name="pex_spur"></a>
 ### 9.5 Reference Spur
