@@ -1,0 +1,67 @@
+
+========================================================================
+  100 us integrated PLL run - automatic post-processing
+  finished  : 2026-11-30 03:13:28 CET
+  deck      : simulations/LC_VCO_FPLL_tb.spice   (tran 10p 100u)
+  divider   : dsm_and_freq_divider_v1.so, N = 244.8
+  pump      : M9 179.96u/ng22, M5 35.50u/ng4   I_CP 50.79 uA, +0.36 %
+  filter    : 5th order, R5 = 1034.3 um rppd, C3 present
+  pre-run   : f_c 194.6 kHz, PM 59.4 deg, |F(10 MHz)| 314.4 ohm
+              (K_VCO 130.8 MHz/V, the measured local slope at the
+               settled V_CTRL; an earlier header quoted 196.4 kHz /
+               59.3 deg from an FFT-peak K_VCO of 132.1 MHz/V)
+========================================================================
+
+  simulated time reached : 1.00000e-04 s  (target 100e-6)
+  rawfile : simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw  1313 MB
+
+  ---- decimating for the Xschem graph panels -------------------------
+  simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw  1312 MB, 12,283,670 pts
+  -> simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2_view.raw  131 MB, 1,228,367 pts (every 10)
+
+  ---- plot_pll_results.py --------------------------------------------
+  file      : tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw
+  span      : 0.0 - 100.0 us, 12,283,665 points
+  lock      : 12.88 us,  settled 0.83870 V
+  analysed  : 16.7 - 100.0 us
+  carrier   : 2.448020 GHz, 203,830 edges
+  TIE rms   : 210.99 ps  (absolute, over the analysed window)
+  period jit: 0.10 ps rms  (cycle-to-cycle, window independent)
+  bin width : 12.0 kHz  (periodogram; 2-segment cross-check at 24.0 kHz)
+
+  deterministic content at each offset - NOT phase noise:
+  a transient integrates no device noise, so this is a LINE
+  spectrum: these values move with bin width. Use the
+  integrated tones below, and the noise budget for L(f).
+
+      offset           S_phi/2
+     100 kHz      -86.3 dBc/Hz   <- 2-seg says -74.4
+     300 kHz      -99.3 dBc/Hz   <- 2-seg says -84.3
+       1 MHz     -104.6 dBc/Hz   <- 2-seg says -106.6
+       3 MHz     -129.0 dBc/Hz   <- 2-seg says -123.1
+      10 MHz     -110.8 dBc/Hz
+
+  reference spur : -68.2 dBc at 10.0044 MHz
+
+  dominant discrete tones (integrated, resolution independent)
+     frequency       level
+     2.0057 MHz    -16.4 dBc
+     0.3603 MHz    -25.6 dBc
+     3.9994 MHz    -30.4 dBc
+     0.2642 MHz    -31.8 dBc
+     0.4324 MHz    -32.1 dBc
+     0.2042 MHz    -33.2 dBc
+     0.1441 MHz    -34.6 dBc
+     0.4924 MHz    -38.2 dBc
+
+  wrote 3 figures (png + pdf) to xschem/top-pll/plots/figures
+
+  ---- reminder --------------------------------------------------------
+  The reference spur above is a real measurement: it is a deterministic
+  tone at f_ref = 10 MHz and the transient resolves it. Target -60 dBc.
+
+  Any L(f) / phase-noise number above is NOT simulated phase noise.
+  This transient contains no device noise. ngspice cannot do closed-loop
+  PLL phase noise; the -106.4 dBc/Hz figure rests on a Leeson estimate
+  for the VCO, which is still unverified.
+========================================================================

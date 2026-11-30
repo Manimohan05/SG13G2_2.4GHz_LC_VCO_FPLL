@@ -488,6 +488,11 @@ Full details in [`em/README.md`](em/README.md).
 <a name="sim"></a>
 ## 6. Simulation Results (Pre-Layout)
 
+> **All pre-layout results in one place:**
+> [`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) — loop, closed-loop transient,
+> control-line ripple, noise budget, per-block and VCO tuning, with what is unchanged
+> from the published design and what is still open.
+>
 > **Reproducing any of this:** [`docs/REPRODUCING.md`](docs/REPRODUCING.md) takes you
 > from a clone to these numbers — container setup, the one build step a fresh clone
 > needs, what each testbench produces and how long it takes. Every schematic is

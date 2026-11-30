@@ -1,0 +1,260 @@
+# Pre-layout simulation results — final
+
+2.4 GHz type-II ΔΣ fractional-N PLL with a cross-coupled LC-VCO, IHP SG13G2
+130 nm BiCMOS. Every number below is **schematic-level**, from ngspice on
+netlists exported from Xschem. Typical corner, V<sub>DD</sub> = 1.2 V, 27 °C,
+f<sub>REF</sub> = 10 MHz, N = 244.8.
+
+**These are not the paper's numbers.** The SMACD 2026 results are post-layout
+with parasitic extraction and are unchanged; see `README.md` §3.1 for the two
+side by side. The layout has not been re-extracted since the loop filter gained
+R5 and C3, so `gds/`, `pex/`, `drc/` and `lvs/` are stale against this revision.
+
+Reproduce any of it with [`REPRODUCING.md`](REPRODUCING.md).
+
+---
+
+## 1. Headline
+
+| Parameter | Result | Target | |
+|---|---:|---:|---|
+| Charge-pump current | **50.79 µA** | ≥ 50 µA | pass |
+| UP/DN DC mismatch | **+0.36 %** | — | published design: −5.8 % |
+| Loop bandwidth f<sub>c</sub> | **194.6 kHz** | near published | −9.2 % vs published |
+| Phase margin | **59.4°** | near published | +0.2° vs published |
+| Reference spur (10 MHz) | **−68.2 dBc** | −60 dBc | pass |
+| Carrier | **2.448020 GHz** | 2.4480 GHz | +8.2 ppm |
+| Lock time | **12.88 µs** | — | |
+| Settled V<sub>CTRL</sub> | **0.839 V** | — | published run: 0.780 V |
+| Worst fractional spur | −16.4 dBc at 2 MHz | — | published: −17.7 dBc at 5 MHz |
+
+The two co-author constraints — keep loop bandwidth and phase margin near the
+published values — are met: **PM +0.2°, f<sub>c</sub> −9.2 %**, against the
+committed November revision's −10.6° and −31.7 %.
+
+---
+
+## 2. Loop
+
+`analysis/loop/verify_netlists.py`, `compare_designs.py` — ngspice AC on the
+real netlist with PDK `rppd` and `cap_cmim` models.
+
+```
+T(s) = I_CP · K_VCO · F(s) / (N · s)
+```
+
+| | I_CP | f<sub>c</sub> | PM | \|F(2 MHz)\| | \|F(10 MHz)\| |
+|---|---:|---:|---:|---:|---:|
+| published, SMACD 2026 | 50.22 µA | 214.4 kHz | 59.3° | 17 309 Ω | 3621.7 Ω |
+| committed `ad831ea` | 36.93 µA | 146.5 kHz | 48.7° | 5 121 Ω | 250.6 Ω |
+| **this revision** | **50.79 µA** | **194.6 kHz** | **59.4°** | **9 664 Ω** | **314.4 Ω** |
+
+All three measured on **one basis** — same AC sweep, same measured
+K<sub>VCO</sub> = 130.8 MHz/V — so differences are differences in the design,
+not in the assumption. Feeding the paper's own 120 MHz/V back in returns
+198.7 kHz / 59.4° against its stated 199.7 kHz / 60.0°, which validates the
+chain.
+
+**Filter**, 5th order, 2 µm `rppd` at 129.65 Ω/µm and `cap_cmim` units:
+
+| | value | geometry |
+|---|---:|---|
+| C_CP at IN | 2.094 pF | 4 × 18.63 µm |
+| R1 | 48.49 kΩ | 373.9 µm |
+| C1 | 168.6 pF | 48 × 48.34 µm |
+| R2 | 47.58 kΩ | 367.0 µm |
+| C2 | 1.047 pF | 2 × 18.63 µm |
+| R5 | 134.1 kΩ | 1034.3 µm |
+| C3 | 0.524 pF | 1 × 18.63 µm |
+
+---
+
+## 3. Closed loop, 100 µs transient
+
+`simulations/LC_VCO_FPLL_tb.spice`, `tran 10p 100u`, 12 283 665 points,
+1313 MB. Analysed over 16.7–100 µs.
+
+| | |
+|---|---:|
+| Carrier | 2.448020 GHz (203 830 edges) |
+| Lock | 12.88 µs |
+| Settled V<sub>CTRL</sub> | 0.83870 V |
+| **Reference spur** | **−68.2 dBc at 10.0044 MHz** |
+| Period jitter (cycle-to-cycle) | 0.10 ps rms |
+| TIE rms (absolute) | 210.99 ps |
+
+**Dominant discrete tones** — integrated, resolution independent:
+
+| offset | level | origin |
+|---:|---:|---|
+| 2.0057 MHz | **−16.4 dBc** | ΔΣ limit cycle, f<sub>REF</sub>/5 |
+| 0.3603 MHz | −25.6 dBc | loop-bandwidth edge |
+| 3.9994 MHz | −30.4 dBc | 2nd harmonic of the 2 MHz tone |
+| 0.2642 MHz | −31.8 dBc | |
+| 10.0044 MHz | −68.2 dBc | reference |
+
+The 2 MHz tone is the first-order modulator driving the 240/248 dual-modulus
+divider — the published configuration. It is not a regression: the published
+design had the same mechanism one octave up at −17.7 dBc. Removing it needs a
+higher-order or dithered modulator (revision 3 exists and is selectable, but has
+never been through place-and-route so it cannot be LVS-checked).
+
+---
+
+## 4. Control-line ripple
+
+`analysis/loop/vctrl_ripple.py`, settled window 80–100 µs. Ripple on
+V<sub>CTRL</sub> is frequency-modulating the VCO, so it gives the spur a second
+way: `L = 20·log₁₀(K_VCO·V_pk / 2f_m)`.
+
+| component | published run | **this revision** |
+|---|---:|---:|
+| mean level | 0.780 V | **0.839 V** |
+| 10 MHz reference | 1.626 mV → −39.5 dBc | **0.070 mV → −66.8 dBc** |
+| 2 MHz fractional | 0.001 mV → −87.4 dBc | 4.437 mV → −16.8 dBc |
+| below 500 kHz | 0.083 mV @ 50 kHz → −19.3 dBc | **0.148 mV @ 350 kHz → −31.2 dBc** |
+| drift over the window | −0.64 mV | −1.34 mV |
+| peak-to-peak | 27.3 mV | 29.2 mV |
+
+Three readings:
+
+- **Reference ripple is down 27 dB** — the loop filter doing its job.
+- **The periodic slip fix holds.** The published run still shows the
+  first-order limit cycle at 50 kHz, *inside* the loop bandwidth, which the loop
+  tracked as a slip every 25.5 µs. Here it has moved out to 350 kHz and dropped
+  12 dB.
+- The 29 mV peak-to-peak is almost entirely the 2 MHz tone. The 10 MHz
+  component within it is 0.070 mV.
+
+**Cross-check:** ripple→sideband gives −66.8 dBc where the output spectrum gives
+−68.2 dBc, and −39.5 dBc for the published run against the paper's −40.2 dBc.
+Two different signals, two methods, agreeing inside 1.4 dB.
+
+---
+
+## 5. Phase noise
+
+**No number here is a phase-noise simulation.** An ngspice transient integrates
+no device noise, so the spectrum of its timing error is a line spectrum whose
+level depends on FFT bin width — the figures quoted for this design across
+revisions span 17 dB for that reason. `analysis/loop/pll_phase_noise.py`
+computes the budget instead, from ngspice `.noise` on the real netlists.
+
+| offset | total | VCO | filter R | pump |
+|---:|---:|---:|---:|---:|
+| 1 kHz | −81.1 | −135.6 | −117.0 | **−81.1** |
+| 10 kHz | −89.5 | −116.4 | −97.8 | −90.3 |
+| 100 kHz | −89.3 | −109.1 | **−90.5** | −95.7 |
+| 200 kHz | −90.0 | −109.3 | **−91.0** | −97.2 |
+| 1 MHz | −107.3 | −122.7 | **−107.9** | −117.6 |
+| 3 MHz | −123.5 | −133.6 | −124.1 | −142.3 |
+| 10 MHz | −139.9 | −143.6 | −142.3 | −175.5 |
+
+dBc/Hz, with a realistic VCO anchor of −123.6 dBc/Hz at 1 MHz. **The VCO row is
+the only assumed input**; filter and pump are simulated.
+
+- **Filter resistors dominate above 100 kHz** — 76 % of the noise power at
+  100 kHz. That is R5's 134 kΩ sitting on the control line, and it is the one
+  genuine regression of this revision.
+- Below ~10 kHz the charge pump's flicker noise sets the floor regardless of the
+  VCO.
+- With a pessimistic −100 dBc/Hz VCO anchor the totals become −98.5 at 1 MHz and
+  −84.0 at 100 kHz, VCO-dominated.
+
+---
+
+## 6. Blocks
+
+`analysis/sweep/plot_all.py` → `analysis/sweep/plots/`
+
+| Block | Result |
+|---|---|
+| **BANDGAP_REF** | 602.35 mV settled; 600.32–602.51 mV over temperature (2.20 mV spread, **24.4 ppm/°C**) |
+| **CHARGE_PUMP** | VCP stays inside the rails at −0.0006 … 1.2078 V |
+| **CP + LOOP_FILTER** | VCP peak 1.1952 V (baseline 1.283 V); V_CTRL peak 1.1383 V |
+| **PHASE_FREQ_DET** | UP −0.0220 … +1.2228 V, DN −0.0328 … +1.2856 V |
+| **DSM_N_FREQ_DIV** | mean period 101.919 ns → **mean N = 244.6047**, instantaneous N 242 … 248 |
+| **LC_VCO** | 2.43797 GHz at V_CTRL 0.800 V, OUTp swing 778.5 mVpp |
+
+The VCP range matters: in the published filter there was no capacitor on the
+pump output, and VCP swung 83 mV above VDD and 55 mV below ground every
+reference cycle, pushing the current sources out of saturation. It now stays
+inside both rails.
+
+> The LC_VCO frequency above comes from a deck running `method=gear` at 10 ps,
+> which reads about **17 MHz low** — see §7.
+
+---
+
+## 7. VCO tuning
+
+`analysis/loop/measure_kvco.py` — edge counting, cubic fit, local slope.
+
+| V_CTRL | f_out | local K<sub>VCO</sub> | |
+|---:|---:|---:|---|
+| 0.600 V | 2.4329 GHz | 94.2 MHz/V | |
+| 0.700 V | 2.4434 GHz | 113.0 MHz/V | |
+| **0.780 V** | 2.4529 GHz | **124.3 MHz/V** | published run settles here |
+| 0.800 V | 2.4554 GHz | 126.7 MHz/V | |
+| **0.839 V** | 2.4603 GHz | **130.6 MHz/V** | this revision settles here |
+| 0.900 V | 2.4685 GHz | 135.2 MHz/V | |
+| 1.000 V | 2.4822 GHz | 138.5 MHz/V | |
+
+Straight-line fit over 0.60–1.00 V: 124.1 MHz/V. **Local slope at the settled
+point: 130.8 MHz/V** — that is the one the loop gain sees, and the one used
+throughout.
+
+The slope varies **47 %** across the range because the varactor C(V) flattens at
+both ends, so a K<sub>VCO</sub> figure is only meaningful with the V_CTRL it was
+taken at. The 120 → 130.8 MHz/V change against the paper splits into
+**+4.3 MHz/V** (the paper's 120 was an estimate; measured at its own operating
+point it is 124.3) and **+6.3 MHz/V** (the loop now settles 59 mV further up a
+rising curve). The oscillator itself is unchanged — every device identical to
+the published schematic.
+
+**Solver sensitivity.** At a fixed V_CTRL = 0.80 V:
+
+| method | step | f_osc |
+|---|---:|---:|
+| trapezoidal (default) | 5 ps | 2.45538 GHz |
+| gear | 5 ps | 2.45179 GHz |
+| trapezoidal | 10 ps | 2.45172 GHz |
+| gear | 10 ps | 2.43797 GHz |
+
+Gear is numerically damped and a resonator answers with a frequency shift; a
+coarse step does the same, and together the error compounds to 17.4 MHz against
+the 7.3 MHz they cost separately. Use trapezoidal at ≥ 80 points per cycle for
+absolute frequency. K<sub>VCO</sub> is barely affected because the sweep uses
+one method at every point.
+
+---
+
+## 8. What is unchanged from the published design
+
+Verified device by device:
+
+- **LC_VCO** — every transistor identical (M1–M11, same W/L/ng), same
+  `cap_rfcmim`, same two `sg13_svaricap`, same 4 nH EM-extracted inductor. Only
+  substrate/well tap rings and explicit bulk connections were added, which are
+  LVS structures.
+- **PHASE_FREQ_DET** — same three cells, same wiring; only a symbol path and
+  `VSS`→`GND` net naming differ.
+- **BANDGAP_REF** — byte-identical netlist.
+
+Changed: `CHARGE_PUMP` (M9 98.16→179.96 µm, M5 24.42→35.50 µm), `LOOP_FILTER`
+(4th→5th order), and the top level's divider model selection.
+
+---
+
+## 9. Open
+
+- **Filter noise.** R5's 134 kΩ raised noise at V_CTRL from 43.9 to
+  58.8 nV/√Hz at 200 kHz and now dominates above 100 kHz. The only genuine
+  regression of this revision.
+- **2 MHz fractional spur** at −16.4 dBc needs a higher-order or dithered
+  modulator. Revision 3 is built and selectable but has no gate netlist.
+- **VCO phase noise is assumed, not simulated.** Closing it needs Hajimiri ISF
+  extraction or a PSS/pnoise tool.
+- **Only the typical corner** is covered here.
+- **The layout is stale** against this filter and must be updated before DRC,
+  LVS and PEX can be re-run.
