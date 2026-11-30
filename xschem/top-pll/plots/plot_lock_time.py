@@ -13,7 +13,10 @@ Method
   4. Compute reference frequency f_ref from clk_in crossings (stable mean)
   5. Compute frequency error:
        err(t) = |f_inst(t) − f_target| / f_target × 1e6   [ppm]
-     where f_target = f_ref × N_divider  (auto-detected from settled region)
+     where f_target is the MEASURED settled output frequency, auto-detected
+     from the settled region.  It is deliberately not f_ref × round(N): this
+     is a fractional-N PLL at N = 244.8, so rounding would set a 2.450 GHz
+     target that the loop is not trying to reach.
   6. Lock time = first time err(t) enters and stays within ±LOCK_PPM_TOL
 
 Two lock criteria are reported:
@@ -39,7 +42,6 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.ticker as ticker
 import scienceplots                          # noqa: F401
 
 # ── Colours ──────────────────────────────────────────────────────────────────
@@ -52,8 +54,35 @@ C_FINE   = "#1DB954"   # bright green – fine lock band
 
 # ── Defaults ─────────────────────────────────────────────────────────────────
 LOCK_PPM_TOL  = 200    # coarse lock tolerance  (±200 ppm)
-FINE_PPM_TOL  =  10    # fine   lock tolerance  (±10  ppm)
-WIN_CYCLES    =  16    # cycles in sliding-window frequency estimator
+# Fine lock tolerance.  +-10 ppm is NOT reachable on this output and "NOT
+# achieved" against it is not a loop failure: the delta-sigma modulation leaves
+# a residual of about +-110 ppm at a 1224-cycle window and +-79 ppm at 2448, so
+# the floor of the estimator itself is several times 10 ppm.  Reading a genuine
+# +-10 ppm would need a window of order 10^5 cycles, which is most of the run.
+# Kept at 10 so the number is not quietly redefined; use --fine-tol 100 for a
+# figure this method can actually resolve.
+FINE_PPM_TOL  =  10
+# Cycles in the sliding-window frequency estimator.
+#
+# 16 was the original value and it makes frequency lock IMPOSSIBLE to declare
+# on a fractional-N output.  The divider here runs N = 244.8 = 1224/5, so the
+# instantaneous output frequency is modulated by the delta-sigma sequence and
+# only returns to its mean once every 5 reference periods.  Measured on the
+# settled 30-100 us region of the rev2 run, the spread of f_inst about its own
+# median is:
+#
+#     window        spread          vs the +-200 ppm coarse tolerance
+#     16 cycles     +-5399 ppm      27x too wide - lock never declared
+#     64            +-1685 ppm      8x too wide
+#     256           +- 634 ppm      3x too wide
+#     1224          +- 110 ppm      fits
+#     2448          +-  79 ppm      fits comfortably
+#
+# 1224 cycles is exactly 5 reference periods at this N, so the window spans a
+# whole delta-sigma repeat and averages the modulation out instead of
+# measuring it.  That is why the default is 1224 and not a round number: the
+# right window is set by the modulator, not by taste.  Override with --win.
+WIN_CYCLES    = 1224
 LOCK_HOLD_NS  = 500    # must stay locked for this long to confirm (ns)
 
 
@@ -306,7 +335,6 @@ def plot_lock_time(t_out, v_out, t_in, v_in,
         ax_err.set_xlabel("Time (µs)", fontsize=8)
 
         # ── Overall title ──────────────────────────────────────────────────
-        t_lk = t_lock_fine if t_lock_fine is not None else t_lock_coarse
         title = (f"PLL Lock Time  —  $f_{{ref}}$ = {f_ref/1e6:.1f} MHz  "
                  f"→  $f_{{out}}$ = {f_target/1e9:.4f} GHz")
         fig.suptitle(title, fontsize=8, y=1.01)
@@ -378,18 +406,22 @@ def main():
 
     # ── Target output frequency: mean of SETTLED region (last 20%) ───────────
     settle_idx = int(len(xc_out) * 0.80)
-    f_settled  = np.mean(WIN_CYCLES / np.diff(
-        xc_out[settle_idx : settle_idx + WIN_CYCLES + 1]
-    ))
-    # Use a sliding-window average over the last 20% for robustness
+    # A single-window mean over the first WIN_CYCLES of the settled region was
+    # computed here and then discarded; the sliding-window median below is the
+    # value actually used, and is robust to a residual cycle slip.
     t_settled_cross = xc_out[settle_idx:]
     _, f_settled_arr = inst_frequency(t_settled_cross, win=min(WIN_CYCLES, len(t_settled_cross)//2))
     f_target = np.median(f_settled_arr)
 
-    N_divider = round(f_target / f_ref)
+    # This is a FRACTIONAL-N PLL, so do not round the ratio - rounding 244.8
+    # to 245 implies a 2.450 GHz target that the loop is not trying to reach.
+    # The lock test below uses the measured f_target, never f_ref x N.
+    N_frac    = f_target / f_ref
+    N_divider = round(N_frac)
     print(f"  Target output    f_out  = {f_target/1e9:.6f} GHz")
-    print(f"  Division ratio   N      = {N_divider}  "
-          f"(f_ref × {N_divider} = {f_ref*N_divider/1e9:.6f} GHz)")
+    print(f"  Division ratio   N      = {N_frac:.3f}  (fractional; "
+          f"nearest integer {N_divider} would be "
+          f"{f_ref*N_divider/1e9:.6f} GHz)")
 
     # ── Instantaneous frequency of clk_out (full transient) ──────────────────
     print(f"  Computing instantaneous frequency (window = {args.win} cycles) ...")
@@ -403,7 +435,7 @@ def main():
     print(f"\n  ┌──────────────────────────────────────────────────────┐")
     print(f"  │  f_ref                : {f_ref/1e6:.4f} MHz                  │")
     print(f"  │  f_target (settled)   : {f_target/1e9:.6f} GHz            │")
-    print(f"  │  Division ratio N     : {N_divider}                          │")
+    print(f"  │  Division ratio N     : {N_frac:.3f} (fractional)        │")
     if t_lock_coarse is not None:
         print(f"  │  Coarse lock (±{args.tol:.0f} ppm) : {t_lock_coarse*1e6:.3f} µs               │")
     else:

@@ -18,7 +18,6 @@ Usage:
 
 import argparse
 import os
-import struct
 import sys
 
 import numpy as np

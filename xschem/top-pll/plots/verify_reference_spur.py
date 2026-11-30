@@ -29,7 +29,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
-from scipy.signal import welch, get_window
+from scipy.signal import welch
 
 # ── Default parameters (must match plot_reference_spur.py) ────────────────────
 F_REF     = 10e6

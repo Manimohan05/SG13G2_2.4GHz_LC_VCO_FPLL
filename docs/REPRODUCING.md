@@ -265,13 +265,36 @@ sed -i "s|^\*\* sch_path: $(pwd)/|** sch_path: ../|" simulations/*.spice
 ## 7. Two things that will not reproduce
 
 **Post-layout numbers.** `gds/`, `pex/`, `drc/` and `lvs/` are from the
-published design. The loop filter has since gained R5 and C3, so the layout is
-stale against the current schematic and the archived extractions no longer
-correspond to it. Re-running them needs a layout update that has not been done.
+published design, and the layouts are stale against the current schematics by
+more than the R5/C3 addition. Comparing the archived extractions against the
+present netlists:
+
+| | layout, extracted 25 Sep 2026 | current schematic |
+|---|---|---|
+| `LOOP_FILTER` resistors | 2, both 407.2 µm, both from IN | 3 — 373.9, 367.0, 1034.3 µm |
+| `LOOP_FILTER` 48.34 µm MIM | m=16 | m=48 |
+| `LOOP_FILTER` small caps | 1 (m=4, on OUT) | 4 (m=4 IN, m=2 net2, m=1 OUT) |
+| `CHARGE_PUMP` devices | 11 MOS + 2 R | 11 MOS + 5 R, changed widths |
+
+Those are topology changes, so re-verifying either block means redrawing it,
+not editing it. See `lvs/lvs_run_LOOP_FILTER/LOOP_FILTER_extracted.cir` for
+the extraction quoted above. A layout update has not been done, and is
+outside the pre-layout scope of this work.
 
 **Phase noise as a number.** An ngspice transient integrates no device noise, so
 the spectrum of its output timing error is a line spectrum of deterministic
 content, and the level you read off it depends on the FFT bin width. The figures
 quoted for this design across revisions span 17 dB for exactly that reason.
 `analysis/loop/pll_phase_noise.py` gives the computed noise budget instead, from
-ngspice `.noise` on the real netlists. See `docs/measurement_methods.md` §5.
+ngspice `.noise` on the real netlists — but **its answer depends on the VCO
+anchor you pass**, because ngspice cannot simulate oscillator noise:
+
+```bash
+python3 analysis/loop/pll_phase_noise.py                 # -100 anchor -> L(1 MHz) = -98.5 dBc/Hz
+python3 analysis/loop/pll_phase_noise.py --lvco -123.6   # -123.6     -> L(1 MHz) = -107.3 dBc/Hz
+```
+
+Quote the anchor with the number or it means nothing. Two conclusions hold at
+either anchor: the charge pump's flicker noise sets −81.1 dBc/Hz at 1 kHz, and
+above ~100 kHz the filter resistors are the limit, not the VCO. See
+`docs/measurement_methods.md` §5.

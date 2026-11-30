@@ -15,7 +15,6 @@ def margins(Cp):
     i=np.argmin(np.abs(mag-1.0))
     fc=f[i]; pm=180+ph[i]
     # ripple rejection of the filter at 10 MHz, VCP->VCTRL and Zx
-    k=np.argmin(np.abs(f-10e6))
     return fc,pm,np.abs(1/(1+2j*np.pi*10e6*R2*C2)),np.abs(1/ (1/(R1+1/(2j*np.pi*10e6*C1))+1/(R2+1/(2j*np.pi*10e6*C2))+(2j*np.pi*10e6*Cp if Cp>0 else 0)))
 
 print(f"{'Cp':>9} {'f_c':>10} {'phase margin':>13} {'|Zx| @10MHz':>13}")

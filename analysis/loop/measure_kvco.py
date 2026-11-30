@@ -33,7 +33,6 @@ Run inside the container, from anywhere.
 """
 import argparse
 import os
-import re
 import subprocess
 
 import numpy as np

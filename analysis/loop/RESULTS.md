@@ -6,7 +6,10 @@ The goal was to meet five targets at once, which no previous revision did:
 I_CP ≈ 50 µA **and matched**, loop bandwidth ≈ 199 kHz, phase margin 60°,
 reference spur < −60 dBc, phase noise better than −105 dBc/Hz at 1 MHz.
 
-**Four are met. The fifth — phase noise — is not resolved**; see §4.
+**Four are met. The fifth — phase noise — cannot be settled by this flow**: ngspice
+has no oscillator noise analysis, so the VCO term is assumed, and the computed
+budget straddles the −105 dBc/Hz target (−98.5 dBc/Hz at the paper's −100 dBc/Hz
+VCO anchor, −107.3 at a −123.6 one). See §4.
 
 ---
 
@@ -326,18 +329,52 @@ python3 analysis/loop/pll_phase_noise.py
 python3 analysis/loop/pll_phase_noise.py --lvco -123.6
 ```
 
-Do **not** use `plot_lock_time.py` on this design — it is an integer-N script,
-rounds the ratio to 245, tests lock against 2.450 GHz and therefore always
-reports "lock NOT achieved". The correct lock time comes from
-`plot_pll_results.py`.
+`plot_lock_time.py` used to report "lock NOT achieved" on this design. **The
+reason given here previously was wrong** — it said the script rounded the ratio
+to 245 and tested lock against 2.450 GHz. It did not: the rounded `N` was only
+ever printed, and the lock test always used the *measured* settled frequency.
+
+The real cause was the estimator window. At N = 244.8 = 1224/5 the output
+frequency is modulated by the ΔΣ sequence and only returns to its mean once
+every 5 reference periods, so a short window measures the modulation instead of
+averaging it out. Measured on the settled 30–100 µs region of the rev2 run:
+
+| window | spread of f_inst about its median | vs ±200 ppm |
+|---:|---:|---|
+| 16 cycles (old default) | ±5399 ppm | 27× too wide |
+| 64 | ±1685 ppm | 8× too wide |
+| 256 | ±634 ppm | 3× too wide |
+| **1224** (5 reference periods) | **±110 ppm** | fits |
+| 2448 | ±79 ppm | fits comfortably |
+
+The default is now 1224 cycles — one whole ΔΣ repeat — and the script reports
+**coarse lock (±200 ppm) at 18.753 µs** and `N = 244.806`. The ±10 ppm "fine
+lock" is still reported as not achieved, and that is honest rather than a loop
+failure: the estimator's own ΔΣ residual is ±79 ppm even at 2448 cycles, so
+±10 ppm is below the measurement floor.
+
+Note that 18.753 µs is a *different definition* from the 12.88 µs quoted by
+`plot_pll_results.py` — ±200 ppm held continuously, against that script's own
+settling criterion. Quote the criterion with the number.
 
 ---
 
 ## 8. Open
 
-1. Phase noise — the VCO term is assumed; the target is unresolved.
-2. The 2 MHz fractional spur at −16.4 dBc wants a higher-order MASH.
-3. README §9.2–§9.5 still carries the old numbers, including −111.4 dBc/Hz.
-4. Only the typical corner has been run.
-5. The layout is now stale — LOOP_FILTER gained R5 and C3 — but that is
-   outside the pre-layout scope of this work.
+1. Phase noise — the VCO term is assumed, so the −105 dBc/Hz target is
+   straddled rather than settled: −98.5 dBc/Hz at the paper's −100 dBc/Hz VCO
+   anchor, −107.3 at a −123.6 one. Closing it needs ISF extraction or vacask
+   PSS+pnoise. Note that above ~100 kHz the design is already limited by the
+   filter resistors, not the VCO, so a VCO better than about −124 dBc/Hz at
+   1 MHz buys nothing.
+2. The 2 MHz fractional spur at −16.4 dBc wants a higher-order MASH. It is
+   ~90 dB above the computed noise floor at that offset, so it, and not the
+   noise, is what limits this PLL.
+3. Only the typical corner has been run.
+4. The layout is stale against the current schematics — more so than the
+   R5/C3 addition alone. As extracted on 25 Sep the LOOP_FILTER layout has
+   two 407.2 µm resistors where the schematic now has three (373.9, 367.0,
+   1034.3 µm), and its 48.34 µm MIM cap is m=16 against m=48. The CHARGE_PUMP
+   layout has 11 M + 2 R against 11 M + 5 R, with changed device widths.
+   Re-verifying either means redrawing the block, not editing it. Outside the
+   pre-layout scope of this work.

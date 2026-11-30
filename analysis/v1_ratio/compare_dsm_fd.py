@@ -83,7 +83,6 @@ def phase_stats(Ninst, Navg, label):
     e = Ninst - Navg
     acc = np.cumsum(e)
     acc -= acc.mean()
-    dt = acc / FVCO
     phi = 2 * np.pi * acc
     return dict(label=label, e=e, acc=acc,
                 e_min=e.min(), e_max=e.max(),

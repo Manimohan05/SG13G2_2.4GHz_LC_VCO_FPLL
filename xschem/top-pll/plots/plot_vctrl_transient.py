@@ -115,7 +115,6 @@ def find_lock_time(t, v, tol_frac=0.01, hold_s=500e-9):
     tol          = abs(settled_mean) * tol_frac
     in_band      = np.abs(v - settled_mean) <= tol
 
-    hold_pts = max(1, int(hold_s / np.mean(np.diff(t[:1000]))))
     for i in range(len(t)):
         if not in_band[i]:
             continue

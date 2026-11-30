@@ -1,4 +1,4 @@
-import numpy as np, os
+import numpy as np
 TREF=100e-9; MEAS=-40.2
 def rip(fn):
     d=np.loadtxt(fn); t,vcp,vctrl=d[:,0],d[:,1],d[:,3]

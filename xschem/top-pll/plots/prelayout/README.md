@@ -30,7 +30,7 @@ not: it ends inside the one that starts at 76.6 µs).
 | Phase lock time | within ±500 ps of the final phase error from 7.4 µs, ±200 ps from 9.2 µs, ±100 ps from 11.0 µs | per reference period |
 | Recurring disturbance | peak 2905 ppm, back within ±500 ppm after about 2 µs, phase error returns to the same value (no permanent cycle slip) | 25.6, 51.1, 76.6 µs |
 | Supply current (V<sub>DD</sub> source) | 0.872 mA average | 60–100 µs |
-| Phase noise @ 1 MHz, tones kept | −109.0 dBc/Hz (30–50 µs), −117.9 dBc/Hz (60–76 µs) | `plot_phase_noise.py` |
+| TIE-spectrum level @ 1 MHz, tones kept ◊ | −109.0 dBc/Hz (30–50 µs), −117.9 dBc/Hz (60–76 µs) | `plot_phase_noise.py` |
 | Phase noise @ 10 MHz, tones kept | −98.6 dBc/Hz (30–50 µs), −99.3 dBc/Hz (60–76 µs); this is the 10 MHz tone, not the noise floor | same |
 | Phase noise @ 1 MHz, tones removed | −109.0 dBc/Hz (30–50 µs), −117.9 dBc/Hz (60–76 µs) | `plot_phase_noise.py --remove-tones` |
 | Phase noise @ 10 MHz, tones removed | −121.9 dBc/Hz (30–50 µs), −122.1 dBc/Hz (60–76 µs) | same |
@@ -38,6 +38,16 @@ not: it ends inside the one that starts at 76.6 µs).
 | Tone at 5 MHz (f<sub>REF</sub>/2) | −17.7 dBc phase sideband (0.26 rad peak), same in both windows | same |
 | **Reference spur @ 10 MHz** | **−40.7 dBc** (30–50 µs), **−40.6 dBc** (60–76 µs) | `plot_reference_spur.py` (fixed, see below) |
 | Sideband @ 15 MHz | −38.4 dBc | same |
+
+> **◊ None of the four "phase noise" rows above is a phase-noise figure.** They are levels
+> read off the spectrum of the output's timing error, and an ngspice transient integrates no
+> device noise, so that spectrum is a line spectrum with nothing between the tones. The
+> levels therefore move with FFT bin width and analysis window — which is why the same run
+> gives −109.0 and −117.9 dBc/Hz on two windows, and why the "other estimator" row differs
+> by a further 5–9 dB. `analysis/loop/binwidth_test.py` demonstrates this on this very raw
+> file. For an actual noise level use `analysis/loop/pll_phase_noise.py`, which computes the
+> budget from ngspice `.noise` on the real netlists. The spur rows in this table *are*
+> resolution-independent and can be quoted as they stand.
 
 ## Reference-spur script bug (fixed)
 

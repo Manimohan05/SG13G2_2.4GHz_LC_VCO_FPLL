@@ -28,7 +28,7 @@ Options (all optional; the defaults reproduce the original figure)
   --name NAME        file name without extension             [default: phase_noise]
 """
 
-import os, sys, struct
+import os, sys
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -226,7 +226,6 @@ def plot_phase_noise(f_off, L_dBc, f0, f_std, save_path):
         # ── y/x limits from actual data ────────────────────────────────────
         y_lo = min(np.percentile(L_dBc, 5) - 10, -160)
         y_hi = max(np.percentile(L_dBc, 95) + 15, -30)
-        y_span = y_hi - y_lo
         ax.set_ylim(y_lo, y_hi)
         ax.set_xlim(f_off.min(), f_off.max())
 

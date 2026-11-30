@@ -33,7 +33,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
-import matplotlib.patches as mpatches
 import scienceplots  # noqa: F401
 
 # ── Main time window ──────────────────────────────────────────────────────────

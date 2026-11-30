@@ -746,7 +746,7 @@ that follows it restores both while keeping — and improving on — the spur re
 | Phase margin | 60.0° | 50.3° | **59.4°** |
 | Reference spur (10 MHz) | −40.2 dBc | −62.2 dBc | **−68.2 dBc** |
 | Worst fractional spur ‡ | −17.7 dBc (5 MHz) | −20.8 dBc (2 MHz) | −16.4 dBc (2 MHz) |
-| Phase noise @ 1 MHz † | −100.8 dBc/Hz | −111.4 dBc/Hz | −104.6 dBc/Hz |
+| TIE-spectrum level @ 1 MHz † | −100.8 dBc/Hz | −111.4 dBc/Hz | −104.6 dBc/Hz |
 | RMS TIE, settled ‡ | not reported | 51.8 ps | 211.0 ps |
 | Lock time | ≈ 8 µs | 9.7 µs | 12.88 µs |
 | Carrier | — | 2.448003 GHz | 2.448020 GHz |
@@ -778,16 +778,21 @@ measurement chain reproduces the published numbers.
 > the committed column that is the outlier. Both revisions are still built and selectable:
 > [`xschem/dsm/src/README_cosim.md`](xschem/dsm/src/README_cosim.md).
 
-> **† The phase-noise row is not a phase-noise simulation.** It is a level read off the
-> spectrum of CLK\_OUT's timing error. An ngspice transient integrates no device noise, so
-> that spectrum is a line spectrum of deterministic content and its level depends on FFT
-> bin width: the same raw file gives −86.3 dBc/Hz at 100 kHz with 12 kHz bins and
-> −74.4 dBc/Hz with 24 kHz bins. The figures quoted for this design across revisions
-> (−100.8, −104.7, −109.0, −111.4, −114.6, −117.9) span 17 dB for that reason.
+> **† That row is not phase noise, and the three numbers are not comparable with each
+> other.** It is a level read off the spectrum of CLK\_OUT's timing error. An ngspice
+> transient integrates no device noise, so that spectrum is a line spectrum of
+> deterministic content and its level depends on FFT bin width: the same raw file gives
+> −86.3 dBc/Hz at 100 kHz with 12 kHz bins and −74.4 dBc/Hz with 24 kHz bins, and
+> [`analysis/loop/binwidth_test.py`](analysis/loop/binwidth_test.py) shows no offset in any
+> of the three runs holding still across an 8× change in bin width. The figures quoted for
+> this design across revisions (−100.8, −104.7, −109.0, −111.4, −114.6, −117.9) span 17 dB
+> for that reason. The row is kept only because the paper quotes one of these numbers;
+> **do not read the committed column's −111.4 dBc/Hz as the best of the three.**
 > [`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) computes the real
 > budget — filter and charge-pump noise from ngspice `.noise` on the actual netlists —
-> and puts L(1 MHz) between **−98.5 and −107.2 dBc/Hz**, the spread being the VCO term,
-> which ngspice cannot simulate. See [`docs/measurement_methods.md`](docs/measurement_methods.md) §5.
+> and puts L(1 MHz) at **−98.5 dBc/Hz** with the paper's −100 dBc/Hz VCO anchor or
+> **−107.3 dBc/Hz** with a −123.6 dBc/Hz one, the spread being the VCO term, which ngspice
+> cannot simulate. See [`docs/measurement_methods.md`](docs/measurement_methods.md) §5.
 
 Measured from a 100 µs closed-loop transient with
 [`xschem/top-pll/plots/plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py),
@@ -856,7 +861,7 @@ inside 1.4 dB.
 ### 9.4 Phase Noise
 
 <center><img src="./xschem/top-pll/plots/figures/pll_phase_noise.png" width="1000"></center>
-<p align="center"><em>Figure 15: Steady-state closed-loop phase noise (closed-loop run at schematic level, settled 12.6 – 100 µs window of a 100 µs transient). L(1 MHz) = −111.4 dBc/Hz. The peaks at 2, 4, 6 MHz are discrete ΔΣ tones, not noise</em></p>
+<p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 – 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor — see the bin-width table below — so the −111.4 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
 
 > ngspice has no closed-loop PLL phase-noise analysis, so phase noise is derived by
 > post-processing a long transient. The spectrum is taken from the **settled** portion
@@ -988,10 +993,11 @@ charge-pump up/down mismatch is unchanged at −5.9 %; it was never the limiting
 <center><img src="./images/results_summary_collage.png" width="1000"></center>
 <p align="center"><em>Figure 16a: Phase noise, reference spur, and LC-VCO tuning (pre- vs post-layout) side by side, for a single at-a-glance view of §9.4, §9.5 and §9.8</em></p>
 
-Panels (a) and (b) are the two views of the same settled window: (a) plots it as a noise
-density, (b) as discrete tone levels. The 1 MHz marker in (a) sits in the dip just before
-the 2 MHz ΔΣ tone, which is why the quoted −111.4 dBc/Hz is a noise-floor reading and the
-2 MHz peak beside it is not. Rebuild this figure with
+Panels (a) and (b) are the two views of the same settled window: (a) plots it as if it were
+a noise density, (b) as discrete tone levels. **Panel (b) is the trustworthy one.** The
+1 MHz marker in (a) sits in the dip just before the 2 MHz ΔΣ tone, and that dip is window
+leakage between two tones rather than a floor — which is exactly why −111.4 dBc/Hz moves
+with bin width and must not be quoted as phase noise ([§9.4](#pex_pn)). Rebuild this figure with
 [`make_collage.py`](xschem/top-pll/plots/make_collage.py) after re-running the plotting
 script. For the tuning panel: the post-layout curve needs V<sub>CTRL</sub> ≈ 0.99 V to
 reach 2.40 GHz, which lands almost exactly on the K<sub>VCO</sub> curve's peak (≈126 MHz/V), not the
@@ -1010,11 +1016,19 @@ design assumed — relevant to loop-filter phase margin, not just tuning range.
 | CMOS LC-PLL | CMOS LC VCO | 65 nm | 10.3 | −95.12 (@1 MHz) | 6.8 | — |
 | Fractional-N PLL | Multi-Core VCO | 130 nm | 0.125–8.4 | −152.9 (@10 MHz) | — | — |
 | Fractional-N Oversampling PLL | CMOS LC VCO | 65 nm | 2.4 | −217.8 (FOM) | 4.97 | 0.58 |
-| **Our Design [Fractional-N PLL]** | **CMOS LC VCO** | **130 nm** | **2.4** | **−100.8 (@1 MHz)** | **12.73** | **0.619** |
+| **Our Design [Fractional-N PLL]** | **CMOS LC VCO** | **130 nm** | **2.4** | **−100.8 (@1 MHz)** ◊ | **12.73** | **0.619** |
 
 Most entries are published silicon; this work is post-layout simulation. The contribution
 here is not a phase-noise record — it is that an LC tank with a real, EM-characterised
 on-chip inductor can be built at all in a fully open-source flow.
+
+> **◊ This column is not like-for-like and the −100.8 dBc/Hz should not be read as a
+> measured noise floor.** Every other row is a device-noise figure from silicon or from a
+> PSS/pnoise simulator. Ours is a level read off a transient's timing-error spectrum, which
+> [§9.4](#pex_pn) shows to be bin-width dependent. The comparable quantities for this
+> design are the resolution-independent spurs (−68.2 dBc reference, −16.4 dBc at 2 MHz) and
+> the computed device-noise budget (−98.5 to −107.3 dBc/Hz at 1 MHz depending on the VCO
+> anchor). Closing this properly needs ISF extraction or `vacask` PSS+pnoise.
 
 **Future work.** Reference-spur suppression via charge-pump current matching and loop
 filter optimisation; higher-order ∆Σ modulators and fast-locking techniques to reduce

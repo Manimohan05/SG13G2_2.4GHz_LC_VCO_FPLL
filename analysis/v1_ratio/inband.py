@@ -44,7 +44,6 @@ def bands(Ninst, nfft=8192):
     f, S = welch_S(phi_of(Ninst), nfft)
     t = loop(np.maximum(f, 1.0)); H2 = np.abs(t/(1+t))**2; H2[0] = 1.0
     So = S*H2
-    df = f[1]-f[0]
     ib = f <= FC
     return (np.sqrt(np.trapz(So[ib], f[ib])),      # in-band rms, rad
             np.sqrt(np.trapz(So, f)),              # total rms, rad
