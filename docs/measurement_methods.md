@@ -186,6 +186,49 @@ rose 270 → 314 Ω and I_CP rose 36.9 → 50.8 µA, together worth roughly 4 dB
 of degradation, yet the spur improved 6 dB. **Both levers matter**, and
 matching saturates against the switching-charge floor from §1.
 
+### Measuring it the other way: ripple on V_CTRL
+
+**Script:** `analysis/loop/vctrl_ripple.py`
+
+The method above counts the spur in the *output* spectrum. You can also read
+it off the *input* to the VCO. Whatever ripple survives on the control line
+is frequency-modulating the oscillator, and for small deviations
+
+```
+L_sideband = 20*log10( K_VCO * V_ripple_pk / (2 * f_ripple) )     [dBc]
+```
+
+Take the settled window, interpolate V_CTRL onto a uniform grid, window it,
+FFT it, and read the amplitude at 10 MHz. The two routes share no
+intermediate step — one uses CLK_OUT edge times, the other the analogue node
+voltage — so agreement between them is a real check rather than a
+restatement.
+
+On this design they agree inside 1.4 dB:
+
+| run | from V_CTRL ripple | from the output spectrum |
+|---|---:|---:|
+| published | −39.5 dBc | −40.2 dBc (paper) |
+| this revision | −66.8 dBc | −68.2 dBc |
+
+Three traps:
+
+- **The transient is non-uniformly stepped.** ngspice chooses its own time
+  points, so an FFT straight off the raw columns smears everything. Resample
+  onto a uniform grid first; the script does this with `np.interp`.
+- **Read the settled window only**, and check the drift it reports. If the
+  loop is still creeping, the low-frequency bins are settling, not ripple.
+- **Peak-to-peak is not the spur.** This design shows ~29 mV p-p on V_CTRL,
+  which sounds alarming, but almost all of it is the 2 MHz ΔΣ tone. The
+  10 MHz component inside that is 0.07 mV. Always decompose before judging.
+
+The low-frequency bins are worth reading on their own. The published run
+shows 0.083 mV at 50 kHz — that is the first-order modulator's limit cycle
+sitting *inside* the loop bandwidth, which the loop tracked as a periodic
+phase slip every 25.5 µs. After the control word was changed the same
+measurement shows the content moved out to 350 kHz and 12 dB down. That is
+how to confirm the slip fix is still holding rather than assuming it.
+
 ---
 
 ## 5. Phase noise — the part that is most often misreported
@@ -302,7 +345,66 @@ Practical notes for the long run:
 
 ---
 
-## 7. Two traps when re-netlisting
+## 7. Traps when re-netlisting
+
+**`spice/` and `simulations/` are two different netlisting modes, and a plain
+re-netlist silently writes the wrong one.** This is the trap that cost the
+most, so it comes first.
+
+Xschem emits the same schematic two ways, selected by the `lvs_netlist`
+variable (menu: *Simulation → LVS → LVS netlist + Top level is a .subckt*):
+
+| | `spice/` — LVS mode | `simulations/` — simulation mode |
+|---|---|---|
+| top cell | `.subckt LOOP_FILTER OUT IN GND SUB!` | `**.subckt …` — commented out |
+| pins | `*.PININFO OUT:O IN:I GND:B` | `*.opin OUT` / `*.ipin IN` / `*.iopin GND` |
+| transistor | `MM9 VCP Vbp net3 NW sg13_lv_pmos w=179.96u l=2u ng=22` | `XM9 … sg13_lv_pmos w=179.96u l=2u ng=22 m=1 mm_ok=1` |
+| resistor | `RR2 net2 IN 47.6k $SUB=SUB! $[rppd] w=2e-6 l=367.0e-6 b=0` | `XR2 net2 IN SUB! rppd w=2e-6 l=367.0e-6 m=1 b=0 mm_ok=1` |
+| substrate taps | present | present |
+| reads it | KLayout LVS | ngspice |
+
+Neither file works in the other's tool. `$SUB=` and `$[rppd]` are Xschem
+annotations that ngspice cannot parse, and a commented-out `.subckt` gives LVS
+no top cell to compare. **Default-mode netlisting produces the simulation
+form**, so regenerating a `spice/` file without setting `lvs_netlist` quietly
+replaces an LVS reference with something LVS cannot read. Nothing errors — the
+file looks plausible, and the device values in it are correct.
+
+Regenerate a `spice/` cell like this:
+
+```bash
+xschem --preinit "set lvs_netlist 1; set lvs_ignore 1" \
+       -n -q xschem/loop-filter/LOOP_FILTER.sch
+# lands in simulations/ (see "Where netlists land" below) - move it across
+sed "1s|^\*\* sch_path: $(pwd)/|** sch_path: |" simulations/LOOP_FILTER.spice \
+  > spice/LOOP_FILTER.spice
+rm simulations/LOOP_FILTER.spice
+```
+
+`lvs_ignore=1` additionally enables the code blocks gated on it — the inlined
+standard-cell library that the top-level LVS netlist needs. Verify the mode
+took by checking that line 2 is a real `.subckt`, not `**.subckt`.
+
+Because the two modes are not comparable line by line, **a schematic↔netlist
+sync check has to compare like with like**: netlist in the same mode as the
+file you are checking, then diff. The only legitimate difference is the
+`** sch_path:` header comment.
+
+Two corollaries worth knowing:
+
+- The analysis scripts in `analysis/loop/` therefore read block netlists out
+  of `simulations/LC_VCO_FPLL_tb.spice`, never out of `spice/`. One helper,
+  `analysis/loop/blocknetlist.py`, does the extraction and checks the port
+  order, so a re-netlist that reorders pins fails loudly instead of miswiring
+  a deck.
+- `spice/LC_VCO_FPLL.spice` is deliberately **not** regenerated from the
+  current top-level schematic. That schematic drives the divider from a
+  `d_cosim` behavioural model, which cannot be LVS-checked at all, so
+  regenerating it would produce a file that looks like an LVS reference and
+  can never pass. It is kept as the gate-level netlist the archived
+  `lvs/lvs_run_LC_VCO_FPLL/` run used.
+
+### Two smaller ones
 
 **Xschem writes absolute `sch_path` comments.** Commit `d257dfe` made the
 netlists repo-relative on purpose, but a plain re-netlist undoes that: the
@@ -323,10 +425,14 @@ working pre-layout, do not re-netlist them, and check `git diff` if you did.
 **Where netlists land.** `xschemrc` sets `netlist_dir` to `[pwd]/simulations`,
 so Xschem must be started from the repository root and *every* netlist —
 block cells included — is written into `simulations/`, not into `spice/`.
-The golden copies in `spice/` are moved there deliberately. A sync check
-therefore has to compare the freshly generated `simulations/<CELL>.spice`
-against the committed `spice/<CELL>.spice`; comparing `spice/` against
-itself passes trivially and proves nothing.
+Anything destined for `spice/` has to be moved across by hand. A sync check
+that compares `spice/<CELL>.spice` against a copy of itself passes trivially
+and proves nothing; generate into `simulations/` and diff from there.
+
+(There is also a `.xschemrc` in the repository root, left from the IHP
+reference flow, which sets a *different* `netlist_dir`. Xschem reads
+`xschemrc`, not `.xschemrc`, so the dotted file has no effect — do not edit
+it expecting a change.)
 
 ---
 

@@ -104,14 +104,25 @@ C {gnd.sym} 440 -80 0 0 {name=l11 lab=VSS}
 C {code.sym} -400 300 0 0 {name=FREQ_DIV only_toplevel=false 
 value="
 * ----------------------------------------------------------------------
-* Revision-3 divider: dithered 12-bit MASH 1-1-1 + step-2 phase-switching
-* MMD, run through Verilator co-simulation.
+* Revision-1 divider: first-order modulator driving the 240/248
+* dual-modulus MMD, run through Verilator co-simulation. This is the
+* divider the SMACD 2026 paper characterised, which is why the loop
+* results from this testbench can be compared against the published ones.
 *
-* This replaces 542 standard-cell instances that were pasted in here from
-* the RUN_2026-03-04 place-and-route of the REVISION-1 divider. Revision 3
-* has not been through place-and-route yet, so no gate netlist of it
-* exists; the compiled RTL is the only available model. The revision-1
-* block is preserved in v1_original/LC_VCO_FPLL.sch.
+* The co-simulated block stands in for the 542 standard-cell instances
+* that were pasted in here from the RUN_2026-03-04 place-and-route of
+* this same revision-1 divider. That gate netlist is preserved in
+* v1_original/LC_VCO_FPLL.sch, and it is what spice/LC_VCO_FPLL.spice -
+* the LVS reference - still carries.
+*
+* Revision 3 - dithered 12-bit MASH 1-1-1 driving a step-2
+* phase-switching divider - is built as dsm_and_freq_divider_rev3.so and
+* gives a markedly cleaner in-band fractional spectrum. It has never
+* been through place-and-route, so no gate netlist of it exists and the
+* top level cannot be LVS-checked while it is selected. Swap the .so
+* filename below to compare the two.
+*
+* Build either object from tracked sources: xschem/dsm/src/README_cosim.md
 * ----------------------------------------------------------------------
 
 .subckt DSM_N_FREQ_DIV freq_in rst sclk sdata en freq_out VDD GND
