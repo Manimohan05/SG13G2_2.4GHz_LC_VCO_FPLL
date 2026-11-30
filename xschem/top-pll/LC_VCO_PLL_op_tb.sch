@@ -80,14 +80,13 @@ C {simulator_commands.sym} 1420 -970 0 0 {
 name=Libs_Ngspice1
 simulator=ngspice
 only_toplevel=false
-value="
+value="tcleval(
 .lib cornerMOSlv.lib mos_tt
 .lib cornerMOShv.lib mos_tt
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
-*.include /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
-.include /opt/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+.include $::env(PDKPATH)/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
 .global VDD GND
 
 
@@ -97,4 +96,4 @@ value="
 .param CP_P_L = 1u
 .param CP_P_W = 10u
 .param CP_N_M = 1
-"}
+)"}

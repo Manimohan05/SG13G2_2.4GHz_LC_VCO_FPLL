@@ -6,6 +6,6 @@ append XSCHEM_LIBRARY_PATH :[pwd]/xschem/charge-pump
 append XSCHEM_LIBRARY_PATH :[pwd]/xschem/current_source
 append XSCHEM_LIBRARY_PATH :[pwd]/xschem/dsm/xschem
 append XSCHEM_LIBRARY_PATH :[pwd]/xschem/freq_divider/xschem
-append XSCHEM_LIBRARY_PATH :/foss/pdks/ihp-sg13g2/libs.tech/xschem
-append XSCHEM_LIBRARY_PATH :/foss/pdks/ihp-sg13g2/libs.tech/xschem/sg13g2_stdcells
+append XSCHEM_LIBRARY_PATH :$env(PDKPATH)/libs.tech/xschem
+append XSCHEM_LIBRARY_PATH :$env(PDKPATH)/libs.tech/xschem/sg13g2_stdcells
 set netlist_dir [pwd]/simulations

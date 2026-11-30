@@ -49,7 +49,6 @@ plot v(UP) v(DN)
 .global VDD GND
 
 
-
 **** end user architecture code
 **.ends
 
