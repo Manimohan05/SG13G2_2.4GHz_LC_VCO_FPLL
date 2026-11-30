@@ -7,3 +7,11 @@
 2026-09-25 16:56:57 +0200: Memory Usage (456116K) : Klayout will use 12 thread(s)
 2026-09-25 16:56:57 +0200: Memory Usage (456116K) : deep mode is enabled for sg13g2_maximal runset.
 2026-09-25 16:57:02 +0200: Memory Usage (503120K) : KLayout DRC run for maximum ruleSet completed in 5.1 seconds
+2026-11-30 12:39:57 +0100: Memory Usage (454444K) : Starting running IHP-SG13G2 Klayout DRC maximum runset on /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/LOOP_FILTER.gds
+2026-11-30 12:39:57 +0100: Memory Usage (454444K) : Ruby Version for klayout: 3.2.3
+2026-11-30 12:39:57 +0100: Memory Usage (455340K) : Loading database to memory is complete.
+2026-11-30 12:39:57 +0100: Memory Usage (455340K) : IHP-SG13G2 Klayout DRC maximum runset output at: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/drc/drc_run_LOOP_FILTER/LOOP_FILTER_LOOP_FILTER_sg13g2_maximal.lyrdb
+2026-11-30 12:39:57 +0100: Memory Usage (455468K) : Evaluate switches.
+2026-11-30 12:39:57 +0100: Memory Usage (455468K) : Klayout will use 8 thread(s)
+2026-11-30 12:39:57 +0100: Memory Usage (455468K) : deep mode is enabled for sg13g2_maximal runset.
+2026-11-30 12:40:01 +0100: Memory Usage (487940K) : KLayout DRC run for maximum ruleSet completed in 4.17 seconds

@@ -333,13 +333,13 @@
   </category>
   <category>
    <name>M1.e</name>
-   <description>5.16. M1.e Min. space of Metal1 lines if, at least one line is wider than 0.15 µm and the parallel run is more than 1.0 µm is 0.22 um</description>
+   <description>5.16. M1.e Min. space of Metal1 lines if, at least one line is wider than 0.3 µm and the parallel run is more than 1.0 µm is 0.22 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M1.f</name>
-   <description>5.16. M1.f Min. space of Metal1 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.16. M1.f Min. space of Metal1 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -369,13 +369,13 @@
   </category>
   <category>
    <name>M2.e</name>
-   <description>5.17. M2.e Min. space of Metal2 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M2.e Min. space of Metal2 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M2.f</name>
-   <description>5.17. M2.f Min. space of Metal2 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M2.f Min. space of Metal2 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -405,13 +405,13 @@
   </category>
   <category>
    <name>M3.e</name>
-   <description>5.17. M3.e Min. space of Metal3 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M3.e Min. space of Metal3 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M3.f</name>
-   <description>5.17. M3.f Min. space of Metal3 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M3.f Min. space of Metal3 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -441,13 +441,13 @@
   </category>
   <category>
    <name>M4.e</name>
-   <description>5.17. M4.e Min. space of Metal4 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M4.e Min. space of Metal4 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M4.f</name>
-   <description>5.17. M4.f Min. space of Metal4 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M4.f Min. space of Metal4 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -477,13 +477,13 @@
   </category>
   <category>
    <name>M5.e</name>
-   <description>5.17. M5.e Min. space of Metal5 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M5.e Min. space of Metal5 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M5.f</name>
-   <description>5.17. M5.f Min. space of Metal5 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M5.f Min. space of Metal5 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -717,7 +717,7 @@
   </category>
   <category>
    <name>TM2.bR</name>
-   <description>5.25. TM2.bR : Min. space of TopMetal2 lines if, at least one line is wider than 2.5 µm
+   <description>5.25. TM2.bR : Min. space of TopMetal2 lines if, at least one line is wider than 5.0 µm
                     and the parallel run is more than 50.0 µm is 5.0 um</description>
    <categories>
    </categories>
@@ -736,7 +736,7 @@
   </category>
   <category>
    <name>Pas.a</name>
-   <description>5.27. Pas.a:Min. Passiv width: 2.1 µm</description>
+   <description>5.27. Pas.a: Min. Passiv width: 2.1 µm</description>
    <categories>
    </categories>
   </category>
@@ -771,7 +771,7 @@
    </categories>
   </category>
   <category>
-   <name>padc.f</name>
+   <name>Padc.f</name>
    <description>6.9.2. Padc.f: Allowed passivation opening shape Circle</description>
    <categories>
    </categories>
@@ -849,7 +849,7 @@
    </categories>
   </category>
   <category>
-   <name>padb.f</name>
+   <name>Padb.f</name>
    <description>6.9. Padb.f: Allowed passivation opening shape Octagon , Circle</description>
    <categories>
    </categories>
@@ -862,7 +862,7 @@
   </category>
   <category>
    <name>Seal.n</name>
-   <description>6.10. seal.n : Sealring must be enclosed by an unbroken Passiv ring</description>
+   <description>6.10. Seal.n : Sealring must be enclosed by an unbroken Passiv ring</description>
    <categories>
    </categories>
   </category>
@@ -3369,6 +3369,90 @@
    </categories>
   </category>
  <category>
+   <name>AFil.g</name>
+   <description>5.6. AFil.g: Min. global Activ density [%]: 35.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>GFil.g</name>
+   <description>5.9. GFil.g: Min. global GatPoly density [%]: 15.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M1.j</name>
+   <description>5.16. M1.j: Min. global Metal1 density [%]: 35.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M2.j</name>
+   <description>5.17. M2.j: Min. global Metal2 density [%]: 35.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M3.j</name>
+   <description>5.17. M3.j: Min. global Metal3 density [%]: 35.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M4.j</name>
+   <description>5.17. M4.j: Min. global Metal4 density [%]: 35.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TM2.c</name>
+   <description>5.25. TM2.c: Min. global TopMetal2 density [%]: 25.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M1</name>
+   <description>Min. metal1:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M2</name>
+   <description>Min. metal2:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M3</name>
+   <description>Min. metal3:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M4</name>
+   <description>Min. metal4:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_M5</name>
+   <description>Min. metal5:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_TM1</name>
+   <description>Min. topmetal1:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>Slt.i_TM2</name>
+   <description>Min. topmetal2:slit density for any Metal plate bigger than 35µm x 35µm [%] is 6.00.</description>
+   <categories>
+   </categories>
+  </category>
+ <category>
    <name>NW.a</name>
    <description>Min. NWell width = 0.62</description>
    <categories>
@@ -5011,5 +5095,145 @@
   </cell>
  </cells>
  <items>
+ <item>
+   <tags />
+   <category>'AFil.g'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 93.504'</value>
+    <value>text: 'ratio_percent     : 0.027'</value>
+    <value>text: 'limit_percent     : 35.000 (min)'</value>
+    <value>text: 'gap_percent       : 34.973 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 121978.702'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'GFil.g'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 51.600'</value>
+    <value>text: 'ratio_percent     : 0.015'</value>
+    <value>text: 'limit_percent     : 15.000 (min)'</value>
+    <value>text: 'gap_percent       : 14.985 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 52265.060'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'M1.j'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 639.928'</value>
+    <value>text: 'ratio_percent     : 0.183'</value>
+    <value>text: 'limit_percent     : 35.000 (min)'</value>
+    <value>text: 'gap_percent       : 34.817 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 121432.278'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'M2.j'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 1198.343'</value>
+    <value>text: 'ratio_percent     : 0.344'</value>
+    <value>text: 'limit_percent     : 35.000 (min)'</value>
+    <value>text: 'gap_percent       : 34.656 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 120873.863'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'M3.j'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 414.593'</value>
+    <value>text: 'ratio_percent     : 0.119'</value>
+    <value>text: 'limit_percent     : 35.000 (min)'</value>
+    <value>text: 'gap_percent       : 34.881 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 121657.613'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'M4.j'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 1307.181'</value>
+    <value>text: 'ratio_percent     : 0.375'</value>
+    <value>text: 'limit_percent     : 35.000 (min)'</value>
+    <value>text: 'gap_percent       : 34.625 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 120765.025'</value>
+   </values>
+  </item>
+  <item>
+   <tags />
+   <category>'TM2.c'</category>
+   <cell>LOOP_FILTER</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment />
+   <image />
+   <values>
+    <value>polygon: (-90.6,-236.12;-90.6,308.99;549.23,308.99;549.23,-236.12)</value>
+    <value>text: 'Global Density Violation'</value>
+    <value>text: 'chip_bbox_um      : (-90.600,-236.120) - (549.230,308.990)'</value>
+    <value>text: 'chip_area_um2     : 348777.731'</value>
+    <value>text: 'layer_area_um2    : 0.000'</value>
+    <value>text: 'ratio_percent     : 0.000'</value>
+    <value>text: 'limit_percent     : 25.000 (min)'</value>
+    <value>text: 'gap_percent       : 25.000 (below limit)'</value>
+    <value>text: 'area_gap_um2      : 87194.433'</value>
+   </values>
+  </item>
  </items>
 </report-database>
