@@ -1,4 +1,4 @@
-** sch_path: /home/designer/shared/frac-n-pll-vco-unic_cass/xschem/lc-vco/LC_VCO_parametric.sch
+** sch_path: ../xschem/lc-vco/LC_VCO_parametric.sch
 **.subckt LC_VCO_parametric OUTp OUTn
 *.opin OUTp
 *.opin OUTn

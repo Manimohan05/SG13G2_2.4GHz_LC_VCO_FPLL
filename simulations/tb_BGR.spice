@@ -52,7 +52,7 @@ write tb_BGR_transient.raw
 **.ends
 
 * expanding   symbol:  xschem/bgr/BANDGAP_REF.sym # of pins=4
-** sym_path: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/xschem/bgr/BANDGAP_REF.sym
+** sym_path: ../xschem/bgr/BANDGAP_REF.sym
 ** sch_path: ../xschem/bgr/BANDGAP_REF.sch
 .subckt BANDGAP_REF VDD GND VBGR SUB!
 *.opin VBGR

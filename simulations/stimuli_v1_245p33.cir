@@ -1,0 +1,14 @@
+* 15-bit configuration stimulus, word = 0x01d5 = 000000111010101
+*   NOTE: this word is for the REVISION-1 divider, not rev-3. The header
+*   generator assumes rev-3 encoding; ignore its "N = 240.229" line. Under v1:
+*     low 9 bits = 111010101 = 469 -> signed DI = -43
+*     p = (DI+128)/255 = 85/255 = 1/3 exactly
+*     N = 248 - 8p = 245.333333   ->  f_out = 2.453333 GHz
+*   gcd(85,255) = 85, so the limit cycle is 255/85 = 3 reference cycles and
+*   the delta-sigma tone sits at 10 MHz/3 = 3.333 MHz. That is 17x the loop
+*   bandwidth, against 10x for the 2 MHz tone of word 0x01e6, which is why
+*   this word gives a markedly smaller fractional spur.
+Vrst   rst   0 PWL 0n 0 5n 0 6n 1.2 20n 1.2 21n 0 1e+05n 0
+Ven    en    0 PWL 0n 0 30n 0 31n 1.2 360n 1.2 361n 0 1e+05n 0
+Vsclk  sclk  0 PWL 0n 0 49n 0 50n 1.2 59n 1.2 60n 0 69n 0 70n 1.2 79n 1.2 80n 0 89n 0 90n 1.2 99n 1.2 100n 0 109n 0 110n 1.2 119n 1.2 120n 0 129n 0 130n 1.2 139n 1.2 140n 0 149n 0 150n 1.2 159n 1.2 160n 0 169n 0 170n 1.2 179n 1.2 180n 0 189n 0 190n 1.2 199n 1.2 200n 0 209n 0 210n 1.2 219n 1.2 220n 0 229n 0 230n 1.2 239n 1.2 240n 0 249n 0 250n 1.2 259n 1.2 260n 0 269n 0 270n 1.2 279n 1.2 280n 0 289n 0 290n 1.2 299n 1.2 300n 0 309n 0 310n 1.2 319n 1.2 320n 0 329n 0 330n 1.2 339n 1.2 340n 0 1e+05n 0
+Vsdata sdata 0 PWL 0n 0 46n 0 47n 0.0 66n 0.0 66n 0.0 67n 0.0 86n 0.0 86n 0.0 87n 0.0 106n 0.0 106n 0.0 107n 0.0 126n 0.0 126n 0.0 127n 0.0 146n 0.0 146n 0.0 147n 0.0 166n 0.0 166n 0.0 167n 1.2 186n 1.2 186n 1.2 187n 1.2 206n 1.2 206n 1.2 207n 1.2 226n 1.2 226n 1.2 227n 0.0 246n 0.0 246n 0.0 247n 1.2 266n 1.2 266n 1.2 267n 0.0 286n 0.0 286n 0.0 287n 1.2 306n 1.2 306n 1.2 307n 0.0 326n 0.0 326n 0.0 327n 1.2 346n 1.2 1e+05n 0

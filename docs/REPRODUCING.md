@@ -228,6 +228,23 @@ So the same netlist works whether the PDK is at `/foss/pdks` or `/opt/pdks`.
 CI enforces this: a pull request that reintroduces an absolute path into a
 schematic fails the `checks` workflow.
 
+Two places still contain an absolute path, both deliberately:
+
+- **`spice/*.spice`** carry `** sch_path:` and `** sym_path:` provenance
+  comments pointing at the original author's directory. These are `**`
+  comments — ngspice ignores them and there is not one functional `.include`
+  or `.lib` among them. They sit in the LVS golden netlists that `lvs/`
+  compares layouts against, so they are left untouched rather than edited
+  for cosmetics.
+- **`simulations/tb_*_PEX.spice`** still include the standard-cell library by
+  absolute path. Their *schematics* are fixed, but regenerating a post-layout
+  netlist is outside the pre-layout scope of this work, so the committed
+  netlists are stale against them. Re-netlist those two from Xschem if you
+  need them on a different PDK location.
+
+Neither affects anything in this guide: **no pre-layout schematic and no
+pre-layout simulation netlist contains an absolute path of any kind.**
+
 **Launch Xschem from the repository root**, not from a block folder — schematics
 reference symbols by repo-relative paths such as `xschem/lc-vco/LC_VCO.sym`:
 
