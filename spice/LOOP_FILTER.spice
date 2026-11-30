@@ -1,18 +1,14 @@
-** sch_path: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/xschem/loop-filter/LOOP_FILTER.sch
-**.subckt LOOP_FILTER OUT IN GND SUB!
-*.opin OUT
-*.iopin GND
-*.ipin IN
-*.iopin SUB!
-XCP IN GND cap_cmim w=18.63e-6 l=18.63e-6 m=4 mm_ok=1
-XC2 net2 GND cap_cmim w=18.63e-6 l=18.63e-6 m=2 mm_ok=1
-XC3 OUT GND cap_cmim w=18.63e-6 l=18.63e-6 m=1 mm_ok=1
-XC1 net1 GND cap_cmim w=48.34e-6 l=48.34e-6 m=48 mm_ok=1
-XR2 net2 IN SUB! rppd w=2e-6 l=367.0e-6 m=1 b=0 mm_ok=1
-XR5 OUT net2 SUB! rppd w=2e-6 l=1034.3e-6 m=1 b=0 mm_ok=1
-XR1 net1 IN SUB! rppd w=2e-6 l=373.9e-6 m=1 b=0 mm_ok=1
-XR3 GND SUB! ptap1 R=1.462 w=46.34e-6 l=32.18e-6 rw=0.3e-6
-XR4 GND SUB! ptap1 R=1.462 w=46.34e-6 l=32.18e-6 rw=0.3e-6
-**.ends
+** sch_path: xschem/loop-filter/LOOP_FILTER.sch
+.subckt LOOP_FILTER OUT IN GND SUB!
+*.PININFO OUT:O GND:B IN:I SUB!:B
+CCP IN GND cap_cmim w=18.63e-6 l=18.63e-6 m=4
+CC2 net2 GND cap_cmim w=18.63e-6 l=18.63e-6 m=2
+CC3 OUT GND cap_cmim w=18.63e-6 l=18.63e-6
+CC1 net1 GND cap_cmim w=48.34e-6 l=48.34e-6 m=48
+RR2 net2 IN 47.6k $SUB=SUB! $[rppd] w=2e-6 l=367.0e-6 b=0
+RR5 OUT net2 134.1k $SUB=SUB! $[rppd] w=2e-6 l=1034.3e-6 b=0
+RR1 net1 IN 48.5k $SUB=SUB! $[rppd] w=2e-6 l=373.9e-6 b=0
+RR3 GND SUB! ptap1 A=4.6752e-11 P=0.00031168
+RR4 GND SUB! ptap1 A=4.6752e-11 P=0.00031168
+.ends
 .GLOBAL GND
-.end
