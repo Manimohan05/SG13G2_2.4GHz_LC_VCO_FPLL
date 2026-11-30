@@ -1,5 +1,5 @@
 import numpy as np
-exec(open("fracsweep.py").read().split("print(\"Worst")[0])
+from fracsweep import *         # noqa: F401,F403
 def detail(seq,p):
     Navg=seq.mean(); Tv=1/(Navg*FREF)
     dt=np.cumsum(seq-Navg)*Tv; dt-=dt.mean()

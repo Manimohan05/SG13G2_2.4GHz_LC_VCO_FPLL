@@ -1,5 +1,5 @@
 import numpy as np
-exec(open("dither.py").read().split("CH=(1,")[0])
+from dither import *            # noqa: F401,F403
 f2=np.logspace(3,7,4001); lf=np.log(f2)
 def pm_fc(p,sc):
     T=Tol(f2,p,244.0,sc); lm=np.log(np.abs(T)); ph=np.unwrap(np.angle(T))*180/np.pi

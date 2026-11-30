@@ -29,16 +29,20 @@ def worst(seq,p):
     T=Tol(f,p,Navg); G=np.abs(Navg*T/(1+T))
     o=PH*G; k=(f>20e3)&(f<5.2e6)
     i=np.argmax(o[k]); return 20*np.log10(o[k][i]/2), f[k][i]
-print("Worst fractional spur vs channel (9-bit frac word)\n")
-print(f"{'frac':>6}{'':3}{'v1 as-built':>14}{'v1 new':>12}{'':4}{'MASH as-built':>15}{'MASH new':>12}")
-rows=[]
-for fr in (1,16,64,128,171,256,299,384,448,511):
-    a,_=worst(mod_v1(fr,N),FILT["as-built"]); b,_=worst(mod_v1(fr,N),FILT["new"])
-    c,_=worst(mod_mash(fr,N),FILT["as-built"]); d,_=worst(mod_mash(fr,N),FILT["new"])
-    rows.append((fr,a,b,c,d))
-    tag="  <- the channel the paper shows" if fr==256 else ""
-    print(f"{fr:6d}{'':3}{a:11.1f}dBc{b:9.1f}dBc{'':4}{c:12.1f}dBc{d:9.1f}dBc{tag}")
-r=np.array([x[1:] for x in rows])
-print(f"\n{'':9}{'worst over channels:':>22}")
-for j,n in enumerate(["v1 as-built","v1 new","MASH as-built","MASH new"]):
-    print(f"   {n:16}{r[:,j].max():7.1f} dBc")
+
+# Only run the sweep when invoked directly, so the definitions above can
+# be imported by the other scripts in this directory.
+if __name__ == "__main__":
+    print("Worst fractional spur vs channel (9-bit frac word)\n")
+    print(f"{'frac':>6}{'':3}{'v1 as-built':>14}{'v1 new':>12}{'':4}{'MASH as-built':>15}{'MASH new':>12}")
+    rows=[]
+    for fr in (1,16,64,128,171,256,299,384,448,511):
+        a,_=worst(mod_v1(fr,N),FILT["as-built"]); b,_=worst(mod_v1(fr,N),FILT["new"])
+        c,_=worst(mod_mash(fr,N),FILT["as-built"]); d,_=worst(mod_mash(fr,N),FILT["new"])
+        rows.append((fr,a,b,c,d))
+        tag="  <- the channel the paper shows" if fr==256 else ""
+        print(f"{fr:6d}{'':3}{a:11.1f}dBc{b:9.1f}dBc{'':4}{c:12.1f}dBc{d:9.1f}dBc{tag}")
+    r=np.array([x[1:] for x in rows])
+    print(f"\n{'':9}{'worst over channels:':>22}")
+    for j,n in enumerate(["v1 as-built","v1 new","MASH as-built","MASH new"]):
+        print(f"   {n:16}{r[:,j].max():7.1f} dBc")

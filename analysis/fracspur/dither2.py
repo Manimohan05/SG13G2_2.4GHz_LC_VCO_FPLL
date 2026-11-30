@@ -1,5 +1,5 @@
 import numpy as np
-exec(open("dither.py").read().split("CH=(1,")[0])
+from dither import *            # noqa: F401,F403
 d1=lfsr_seq(N); d2=lfsr_seq(N,seed=0x1234)
 dit2=d1+d2                      # 0..2, i.e. ~2-LSB dither
 # 48 channels spread across the word, including the nasty simple fractions

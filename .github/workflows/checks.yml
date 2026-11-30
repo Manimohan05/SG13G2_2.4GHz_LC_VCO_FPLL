@@ -1,0 +1,112 @@
+# Repository checks.
+#
+# This is a hardware design repository, not a Python package: there is no
+# importable module, no test suite, and the analysis scripts need ngspice, the
+# SG13G2 PDK and Xschem, none of which exist on a GitHub runner. So this
+# workflow does not try to simulate anything. It checks the things that can be
+# checked from the files alone, and that actually break for people who clone
+# the repository:
+#
+#   1. the analysis scripts are syntactically valid Python
+#   2. no tracked schematic hardcodes a PDK or home-directory path
+#   3. every symbol a schematic references actually exists in the tree
+#   4. documentation links point at files that are present
+#
+# It replaces the generated "Python application" workflow, which ran flake8
+# over the whole tree and then `pytest`. Both failed by construction: the
+# exploration scripts under analysis/ shared definitions through exec() so
+# flake8 reported undefined names, and pytest exits 5 when it collects no
+# tests, which Actions treats as a failure.
+
+name: checks
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install linters
+      run: python -m pip install --upgrade pip flake8
+
+    - name: Python syntax errors and undefined names
+      run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+    - name: Python style (advisory, never fails the build)
+      run: flake8 . --count --exit-zero --max-complexity=15 --max-line-length=127 --statistics
+
+    - name: Every tracked Python file compiles
+      run: |
+        fail=0
+        while IFS= read -r f; do
+          python -m py_compile "$f" || { echo "::error file=$f::does not compile"; fail=1; }
+        done < <(git ls-files '*.py')
+        exit $fail
+
+    - name: No hardcoded PDK or home paths in schematics
+      run: |
+        # Schematics must resolve the PDK through $env(PDKPATH) at netlist
+        # time, otherwise the repository only works on the machine it was
+        # authored on. See docs/measurement_methods.md section 7.
+        hits=$(git ls-files '*.sch' '*.sym' \
+          | xargs -r grep -nE '(/foss/|/opt/pdks|/home/[A-Za-z0-9_]+/)' || true)
+        if [ -n "$hits" ]; then
+          echo "$hits" | while IFS= read -r l; do echo "::error::$l"; done
+          echo "Use tcleval(... \$::env(PDKPATH) ...) instead of a literal path."
+          exit 1
+        fi
+        echo "no hardcoded paths in $(git ls-files '*.sch' '*.sym' | wc -l) schematics and symbols"
+
+    - name: Every schematic symbol reference resolves
+      run: |
+        fail=0
+        while IFS= read -r f; do
+          grep -oE '^C \{[^}]+\}' "$f" 2>/dev/null \
+            | sed 's/^C {//;s/}$//' \
+            | grep -E '^(/|xschem/)' \
+            | while IFS= read -r p; do
+                [ -f "$p" ] || { echo "::error file=$f::missing symbol $p"; exit 1; }
+              done || fail=1
+        done < <(git ls-files '*.sch')
+        exit $fail
+
+    - name: Documentation links resolve
+      run: |
+        python - <<'EOF'
+        import os, re, subprocess, sys
+        docs = subprocess.run(["git", "ls-files", "*.md"],
+                              capture_output=True, text=True).stdout.split()
+        bad = 0
+        for md in docs:
+            base = os.path.dirname(md)
+            with open(md, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            for m in re.finditer(r"\]\(([^)\s]+)\)", text):
+                target = m.group(1)
+                if target.startswith(("http", "#", "mailto")):
+                    continue
+                path = target.split("#")[0]
+                if not path:
+                    continue
+                if not any(os.path.exists(c) for c in
+                           (path, os.path.join(base, path))):
+                    print(f"::error file={md}::broken link -> {path}")
+                    bad += 1
+        print(f"checked {len(docs)} markdown files, {bad} broken links")
+        sys.exit(1 if bad else 0)
+        EOF

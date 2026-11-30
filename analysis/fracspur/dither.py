@@ -39,18 +39,22 @@ def worst(seq,p,sc=1.0):
     k=(f>20e3)&(f<5.2e6)
     return 20*np.log10(o[k].max()/2)
 
-CH=(1,16,64,128,171,256,299,384,448,511)
-d=lfsr_seq(N)
-print("Worst fractional spur over 10 channels, new filter\n")
-print(f"{'modulator':42}{'worst':>10}{'vs plain MASH':>16}")
-base=None
-for lbl,kw in [("MASH 1-1-1, 9-bit (current rev-2)",dict()),
-               ("MASH 1-1-1, 9-bit + 1-LSB LFSR dither",dict(dith=d)),
-               ("MASH 1-1-1, 12-bit word",dict(W=12)),
-               ("MASH 1-1-1, 12-bit + dither",dict(W=12,dith=d)),
-               ("MASH 1-1-1, 16-bit word",dict(W=16)),
-               ("MASH 1-1-1, 16-bit + dither",dict(W=16,dith=d))]:
-    W=kw.get("W",9)
-    w=max(worst(mash(fr*(1<<(W-9)) if W>9 else fr, N, **kw), FILT["new"]) for fr in CH)
-    if base is None: base=w
-    print(f"{lbl:42}{w:7.1f}dBc{w-base:13.1f} dB")
+
+# Only run the sweep when invoked directly, so the definitions above can
+# be imported by the other scripts in this directory.
+if __name__ == "__main__":
+    CH=(1,16,64,128,171,256,299,384,448,511)
+    d=lfsr_seq(N)
+    print("Worst fractional spur over 10 channels, new filter\n")
+    print(f"{'modulator':42}{'worst':>10}{'vs plain MASH':>16}")
+    base=None
+    for lbl,kw in [("MASH 1-1-1, 9-bit (current rev-2)",dict()),
+                   ("MASH 1-1-1, 9-bit + 1-LSB LFSR dither",dict(dith=d)),
+                   ("MASH 1-1-1, 12-bit word",dict(W=12)),
+                   ("MASH 1-1-1, 12-bit + dither",dict(W=12,dith=d)),
+                   ("MASH 1-1-1, 16-bit word",dict(W=16)),
+                   ("MASH 1-1-1, 16-bit + dither",dict(W=16,dith=d))]:
+        W=kw.get("W",9)
+        w=max(worst(mash(fr*(1<<(W-9)) if W>9 else fr, N, **kw), FILT["new"]) for fr in CH)
+        if base is None: base=w
+        print(f"{lbl:42}{w:7.1f}dBc{w-base:13.1f} dB")

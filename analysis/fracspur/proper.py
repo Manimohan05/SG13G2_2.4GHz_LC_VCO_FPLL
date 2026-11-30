@@ -1,5 +1,5 @@
 import numpy as np
-exec(open("dither.py").read().split("CH=(1,")[0])
+from dither import *            # noqa: F401,F403
 d=lfsr_seq(1<<17)
 CH=sorted(set([1,2,3,8,16,32,64,128,171,256,299,341,384,448,511,512,1024,1365,
                2048,2731,3072,3413,4095]+list(np.linspace(5,4090,25).astype(int))))

@@ -1,5 +1,5 @@
 import numpy as np
-exec(open("dither.py").read().split("CH=(1,")[0])
+from dither import *            # noqa: F401,F403
 d1=lfsr_seq(N)
 def chans(W,n=40):
     base=[1,2,3,8,16,32,64,128,171,256,299,341,384,448,511]
