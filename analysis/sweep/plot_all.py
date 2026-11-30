@@ -114,8 +114,29 @@ ax[1].annotate(f"{f[pk]/1e9:.5f} GHz\n{p[pk]:.2f} dB", (f[pk]/1e9, p[pk]),
                arrowprops=dict(arrowstyle="->", lw=.8))
 c = {k: i for i, k in enumerate(n)}
 op = d[:, c["v(x1.outp)"]]
-res["LC_VCO"] = [f"oscillation {f[pk]/1e9:.5f} GHz at VCTRL = "
-                 f"{d[-1,c['v(vctrl)']]:.2f} V",
+
+# The FFT peak above is read off LC_VCO_fft.raw, whose window includes the
+# 0.4 -> 0.8 V VCTRL ramp this testbench applies, and its bin width is far
+# wider than the number deserves. Quoting it "at VCTRL = 0.80 V" is wrong on
+# both counts. Measure the settled frequency the way measure_kvco.py does
+# instead - count interpolated rising edges over the last part of the run,
+# after VCTRL has reached its final value.
+_vc = d[:, c["v(vctrl)"]]
+_set = t >= t[0] + 0.5 * (t[-1] - t[0])
+_ts, _ys, _vs = t[_set], op[_set], _vc[_set]
+_thr = 0.5 * (_ys.min() + _ys.max())
+_k = np.flatnonzero(np.diff((_ys > _thr).astype(np.int8)) == 1)
+if len(_k) > 20:
+    _e = _ts[_k] + (_thr - _ys[_k]) * (_ts[_k+1] - _ts[_k]) / (_ys[_k+1] - _ys[_k])
+    _fosc = (len(_e) - 1) / (_e[-1] - _e[0])
+    _fline = (f"oscillation {_fosc/1e9:.5f} GHz at VCTRL = {_vs.mean():.3f} V"
+              f"  (edge count over the settled half)")
+else:
+    _fline = "too few edges to measure the settled frequency"
+
+res["LC_VCO"] = [_fline,
+                 f"FFT peak {f[pk]/1e9:.5f} GHz - bin-limited, and its window "
+                 f"includes the VCTRL ramp; do not quote it as a tuning point",
                  f"OUTp swing {(op.max()-op.min())*1e3:.1f} mVpp "
                  f"(README baseline 769 mVpp at a different VCTRL)"]
 plt.tight_layout(); plt.savefig(f"{OUT}/06_LC_VCO.png", dpi=135); plt.close()
