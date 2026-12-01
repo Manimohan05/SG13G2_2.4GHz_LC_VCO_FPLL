@@ -1,0 +1,4 @@
+01-Dec-2026 05:50:54 | INFO    | KLayout version detected: 0.30.12 (required >= 0.30.5)
+01-Dec-2026 05:50:54 | INFO    | Using DRC JSON file: /foss/pdks/ihp-sg13g2/libs.tech/klayout/python/sg13g2_pycell_lib/sg13g2_tech_mod.json
+01-Dec-2026 05:50:54 | INFO    | Running IHP-SG13G2 main checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/CHARGE_PUMP_V2.gds, topcell: CHARGE_PUMP
+01-Dec-2026 05:51:11 | INFO    | Running IHP-SG13G2 sg13g2_maximal checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/CHARGE_PUMP_V2.gds, topcell: CHARGE_PUMP

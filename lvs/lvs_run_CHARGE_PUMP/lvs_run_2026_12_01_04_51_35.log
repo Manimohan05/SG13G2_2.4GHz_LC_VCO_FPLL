@@ -1,0 +1,18 @@
+01-Dec-2026 05:51:36 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+01-Dec-2026 05:51:36 | INFO    | Running SG13G2 LVS checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/CHARGE_PUMP_V2.gds on cell CHARGE_PUMP
+01-Dec-2026 05:51:45 | INFO    | ==============================================================================
+01-Dec-2026 05:51:45 | INFO    | Important Summary
+01-Dec-2026 05:51:45 | INFO    | +------------------+--------------------------------------------------------------+
+01-Dec-2026 05:51:45 | INFO    | | Status           | FAIL                                                         |
+01-Dec-2026 05:51:45 | INFO    | | Mode             | COMPARE                                                      |
+01-Dec-2026 05:51:45 | INFO    | | Outcome          | Comparison mode: FAIL (netlists do not match).               |
+01-Dec-2026 05:51:45 | INFO    | | Layout           | CHARGE_PUMP_V2.gds                                           |
+01-Dec-2026 05:51:45 | INFO    | | Top Cell         | CHARGE_PUMP                                                  |
+01-Dec-2026 05:51:45 | INFO    | | Results Dir      | /tmp/sweep2/lvs_CHARGE_PUMP_V2                               |
+01-Dec-2026 05:51:45 | INFO    | | Warnings         | 0                                                            |
+01-Dec-2026 05:51:45 | INFO    | | Errors           | 1                                                            |
+01-Dec-2026 05:51:45 | INFO    | | Run Time (s)     | 9.317                                                        |
+01-Dec-2026 05:51:45 | INFO    | +------------------+--------------------------------------------------------------+
+01-Dec-2026 05:51:45 | ERROR   | Key errors:
+01-Dec-2026 05:51:45 | ERROR   |   - 2026-12-01 05:51:44 +0100: Memory Usage (479292K) : ERROR : Netlists don't match
+01-Dec-2026 05:51:45 | INFO    | ==============================================================================
