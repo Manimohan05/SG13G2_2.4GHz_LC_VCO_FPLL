@@ -1,4 +1,4 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 10/09/2026 11:56
+* Extracted by KLayout with SG13G2 LVS runset on : 01/12/2026 05:59
 
 .SUBCKT PHASE_FREQ_DET DN FDIV FREF UP VDD VSS
 X$10 VSS \$8 \$I27 DN VDD FDIV VDD sg13g2_dfrbp_2

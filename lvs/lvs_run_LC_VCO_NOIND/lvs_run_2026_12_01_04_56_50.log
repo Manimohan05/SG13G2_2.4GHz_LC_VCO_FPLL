@@ -1,0 +1,16 @@
+01-Dec-2026 05:56:50 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+01-Dec-2026 05:56:50 | INFO    | Running SG13G2 LVS checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/LC_VCO_NOIND.gds on cell LC_VCO_NOIND
+01-Dec-2026 05:56:59 | INFO    | ==============================================================================
+01-Dec-2026 05:56:59 | INFO    | Important Summary
+01-Dec-2026 05:56:59 | INFO    | +------------------+--------------------------------------------------------------+
+01-Dec-2026 05:56:59 | INFO    | | Status           | PASS                                                         |
+01-Dec-2026 05:56:59 | INFO    | | Mode             | COMPARE                                                      |
+01-Dec-2026 05:56:59 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                      |
+01-Dec-2026 05:56:59 | INFO    | | Layout           | LC_VCO_NOIND.gds                                             |
+01-Dec-2026 05:56:59 | INFO    | | Top Cell         | LC_VCO_NOIND                                                 |
+01-Dec-2026 05:56:59 | INFO    | | Results Dir      | /tmp/sweep2/lvs_LC_VCO_NOIND                                 |
+01-Dec-2026 05:56:59 | INFO    | | Warnings         | 0                                                            |
+01-Dec-2026 05:56:59 | INFO    | | Errors           | 0                                                            |
+01-Dec-2026 05:56:59 | INFO    | | Run Time (s)     | 9.001                                                        |
+01-Dec-2026 05:56:59 | INFO    | +------------------+--------------------------------------------------------------+
+01-Dec-2026 05:56:59 | INFO    | ==============================================================================

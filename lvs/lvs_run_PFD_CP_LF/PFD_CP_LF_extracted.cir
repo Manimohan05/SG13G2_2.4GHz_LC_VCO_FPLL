@@ -1,4 +1,4 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 10/09/2026 12:03
+* Extracted by KLayout with SG13G2 LVS runset on : 01/12/2026 05:58
 
 .SUBCKT PFD_CP_LF CLK_FB CLK_IN VBGR VCTRL VDD VSS
 X$1 VSS VSS VCTRL \$39 LOOP_FILTER
@@ -7,16 +7,19 @@ X$5 VSS VDD VSS \$7 \$39 \$8 VBGR CHARGE_PUMP
 .ENDS PFD_CP_LF
 
 .SUBCKT CHARGE_PUMP \$1 VDD VSS DN VCP UP VBGR
-R$1 VSS \$1 ptap1 A=47.808p P=318.72u
+R$1 VSS \$1 ptap1 A=7.404p P=49.36u
 M$2 VSS VBGR \$107 \$1 sg13_lv_nmos L=2u W=3.9u AS=1.326p AD=1.326p PS=8.48u
 + PD=8.48u rfmode=0
 M$3 VDD VSS \$132 \$I361 sg13_lv_pmos L=2u W=29.6u AS=6.512p AD=6.512p
 + PS=37.72u PD=37.72u rfmode=0
-R$8 VDD \$I361 ntap1 A=79.08p P=527.2u
+R$8 VDD \$I361 ntap1 A=27.24p P=181.6u
 M$9 VDD UP \$134 \$I361 sg13_lv_pmos L=2u W=29.6u AS=6.512p AD=6.512p PS=37.72u
 + PD=37.72u rfmode=0
 M$14 VDD VSS \$130 \$I361 sg13_lv_pmos L=2u W=29.6u AS=6.512p AD=6.512p
 + PS=37.72u PD=37.72u rfmode=0
+R$19 VSS \$1 ptap1 A=15.24p P=101.6u
+R$20 VSS \$1 ptap1 A=25.164p P=167.76u
+R$21 VDD \$I361 ntap1 A=51.84p P=345.6u
 M$22 \$43 \$107 \$132 \$I361 sg13_lv_pmos L=2u W=163.6u AS=32.311p AD=32.311p
 + PS=179.68u PD=179.68u rfmode=0
 M$42 \$44 VDD VSS \$1 sg13_lv_nmos L=2u W=6u AS=2.04p AD=2.04p PS=12.68u
@@ -34,7 +37,8 @@ M$74 \$107 \$107 \$130 \$I361 sg13_lv_pmos L=2u W=163.6u AS=32.311p AD=32.311p
 .ENDS CHARGE_PUMP
 
 .SUBCKT LOOP_FILTER \$1 VSS OUT IN
-R$1 VSS \$1 ptap1 A=93.504p P=623.36u
+R$1 VSS \$1 ptap1 A=46.752p P=311.68u
+R$2 VSS \$1 ptap1 A=46.752p P=311.68u
 R$12 IN OUT \$1 rppd w=2u l=407.2u ps=0u b=0 m=1
 R$22 IN \$9 \$1 rppd w=2u l=407.2u ps=0u b=0 m=1
 C$23 \$9 VSS cap_cmim w=48.34u l=48.34u A=2336.7556p P=193.36u m=16

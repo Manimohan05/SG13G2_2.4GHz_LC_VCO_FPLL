@@ -333,13 +333,13 @@
   </category>
   <category>
    <name>M1.e</name>
-   <description>5.16. M1.e Min. space of Metal1 lines if, at least one line is wider than 0.15 µm and the parallel run is more than 1.0 µm is 0.22 um</description>
+   <description>5.16. M1.e Min. space of Metal1 lines if, at least one line is wider than 0.3 µm and the parallel run is more than 1.0 µm is 0.22 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M1.f</name>
-   <description>5.16. M1.f Min. space of Metal1 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.16. M1.f Min. space of Metal1 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -369,13 +369,13 @@
   </category>
   <category>
    <name>M2.e</name>
-   <description>5.17. M2.e Min. space of Metal2 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M2.e Min. space of Metal2 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M2.f</name>
-   <description>5.17. M2.f Min. space of Metal2 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M2.f Min. space of Metal2 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -405,13 +405,13 @@
   </category>
   <category>
    <name>M3.e</name>
-   <description>5.17. M3.e Min. space of Metal3 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M3.e Min. space of Metal3 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M3.f</name>
-   <description>5.17. M3.f Min. space of Metal3 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M3.f Min. space of Metal3 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -441,13 +441,13 @@
   </category>
   <category>
    <name>M4.e</name>
-   <description>5.17. M4.e Min. space of Metal4 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M4.e Min. space of Metal4 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M4.f</name>
-   <description>5.17. M4.f Min. space of Metal4 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M4.f Min. space of Metal4 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -477,13 +477,13 @@
   </category>
   <category>
    <name>M5.e</name>
-   <description>5.17. M5.e Min. space of Metal5 lines if, at least one line is wider than 0.195 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
+   <description>5.17. M5.e Min. space of Metal5 lines if, at least one line is wider than 0.39 µm and the parallel run is more than 1.0 µm is 0.24 um</description>
    <categories>
    </categories>
   </category>
   <category>
    <name>M5.f</name>
-   <description>5.17. M5.f Min. space of Metal5 lines if, at least one line is wider than 5.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
+   <description>5.17. M5.f Min. space of Metal5 lines if, at least one line is wider than 10.0 µm and the parallel run is more than 10.0 µm is 0.6 um</description>
    <categories>
    </categories>
   </category>
@@ -717,7 +717,7 @@
   </category>
   <category>
    <name>TM2.bR</name>
-   <description>5.25. TM2.bR : Min. space of TopMetal2 lines if, at least one line is wider than 2.5 µm
+   <description>5.25. TM2.bR : Min. space of TopMetal2 lines if, at least one line is wider than 5.0 µm
                     and the parallel run is more than 50.0 µm is 5.0 um</description>
    <categories>
    </categories>
@@ -736,7 +736,7 @@
   </category>
   <category>
    <name>Pas.a</name>
-   <description>5.27. Pas.a:Min. Passiv width: 2.1 µm</description>
+   <description>5.27. Pas.a: Min. Passiv width: 2.1 µm</description>
    <categories>
    </categories>
   </category>
@@ -771,7 +771,7 @@
    </categories>
   </category>
   <category>
-   <name>padc.f</name>
+   <name>Padc.f</name>
    <description>6.9.2. Padc.f: Allowed passivation opening shape Circle</description>
    <categories>
    </categories>
@@ -849,7 +849,7 @@
    </categories>
   </category>
   <category>
-   <name>padb.f</name>
+   <name>Padb.f</name>
    <description>6.9. Padb.f: Allowed passivation opening shape Octagon , Circle</description>
    <categories>
    </categories>
@@ -862,7 +862,7 @@
   </category>
   <category>
    <name>Seal.n</name>
-   <description>6.10. seal.n : Sealring must be enclosed by an unbroken Passiv ring</description>
+   <description>6.10. Seal.n : Sealring must be enclosed by an unbroken Passiv ring</description>
    <categories>
    </categories>
   </category>

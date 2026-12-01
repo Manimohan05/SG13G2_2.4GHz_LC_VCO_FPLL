@@ -1,0 +1,16 @@
+01-Dec-2026 05:58:56 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+01-Dec-2026 05:58:56 | INFO    | Running SG13G2 LVS checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/PHASE_FREQ_DET.gds on cell PHASE_FREQ_DET
+01-Dec-2026 05:59:04 | INFO    | ==============================================================================
+01-Dec-2026 05:59:04 | INFO    | Important Summary
+01-Dec-2026 05:59:04 | INFO    | +------------------+--------------------------------------------------------------+
+01-Dec-2026 05:59:04 | INFO    | | Status           | PASS                                                         |
+01-Dec-2026 05:59:04 | INFO    | | Mode             | COMPARE                                                      |
+01-Dec-2026 05:59:04 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                      |
+01-Dec-2026 05:59:04 | INFO    | | Layout           | PHASE_FREQ_DET.gds                                           |
+01-Dec-2026 05:59:04 | INFO    | | Top Cell         | PHASE_FREQ_DET                                               |
+01-Dec-2026 05:59:04 | INFO    | | Results Dir      | /tmp/sweep2/lvs_PHASE_FREQ_DET                               |
+01-Dec-2026 05:59:04 | INFO    | | Warnings         | 0                                                            |
+01-Dec-2026 05:59:04 | INFO    | | Errors           | 0                                                            |
+01-Dec-2026 05:59:04 | INFO    | | Run Time (s)     | 8.656                                                        |
+01-Dec-2026 05:59:04 | INFO    | +------------------+--------------------------------------------------------------+
+01-Dec-2026 05:59:04 | INFO    | ==============================================================================

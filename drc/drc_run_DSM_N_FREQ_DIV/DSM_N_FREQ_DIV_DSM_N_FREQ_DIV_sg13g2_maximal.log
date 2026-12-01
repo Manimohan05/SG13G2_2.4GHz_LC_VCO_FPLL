@@ -1,9 +1,9 @@
-# Logfile created on 2026-09-25 16:58:00 +0200 by logger.rb/v1.5.3
-2026-09-25 16:58:00 +0200: Memory Usage (455332K) : Starting running IHP-SG13G2 Klayout DRC maximum runset on /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/DSM_N_FREQ_DIV.gds
-2026-09-25 16:58:00 +0200: Memory Usage (455332K) : Ruby Version for klayout: 3.2.3
-2026-09-25 16:58:00 +0200: Memory Usage (456356K) : Loading database to memory is complete.
-2026-09-25 16:58:00 +0200: Memory Usage (456356K) : IHP-SG13G2 Klayout DRC maximum runset output at: /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/drc/drc_run_DSM_N_FREQ_DIV/DSM_N_FREQ_DIV_DSM_N_FREQ_DIV_sg13g2_maximal.lyrdb
-2026-09-25 16:58:00 +0200: Memory Usage (456484K) : Evaluate switches.
-2026-09-25 16:58:00 +0200: Memory Usage (456484K) : Klayout will use 12 thread(s)
-2026-09-25 16:58:00 +0200: Memory Usage (456484K) : deep mode is enabled for sg13g2_maximal runset.
-2026-09-25 16:58:19 +0200: Memory Usage (517988K) : KLayout DRC run for maximum ruleSet completed in 18.53 seconds
+# Logfile created on 2026-12-01 05:52:12 +0100 by logger.rb/v1.5.3
+2026-12-01 05:52:12 +0100: Memory Usage (454660K) : Starting running IHP-SG13G2 Klayout DRC maximum runset on /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/DSM_N_FREQ_DIV.gds
+2026-12-01 05:52:12 +0100: Memory Usage (454660K) : Ruby Version for klayout: 3.2.3
+2026-12-01 05:52:12 +0100: Memory Usage (455940K) : Loading database to memory is complete.
+2026-12-01 05:52:12 +0100: Memory Usage (455940K) : IHP-SG13G2 Klayout DRC maximum runset output at: /tmp/sweep2/drc_DSM_N_FREQ_DIV/DSM_N_FREQ_DIV_DSM_N_FREQ_DIV_sg13g2_maximal.lyrdb
+2026-12-01 05:52:12 +0100: Memory Usage (455940K) : Evaluate switches.
+2026-12-01 05:52:12 +0100: Memory Usage (455940K) : Klayout will use 8 thread(s)
+2026-12-01 05:52:12 +0100: Memory Usage (455940K) : deep mode is enabled for sg13g2_maximal runset.
+2026-12-01 05:52:49 +0100: Memory Usage (510008K) : KLayout DRC run for maximum ruleSet completed in 36.63 seconds
