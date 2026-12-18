@@ -19,12 +19,24 @@ re-extracted since the loop filter gained R5 and C3. Detail in
 | Charge-pump current | 50.2 µA | 50.79 µA | ≈ unchanged |
 | Loop bandwidth / phase margin ‡ | 214.4 kHz / 59.3° | 194.6 kHz / 59.4° | ≈ f<sub>c</sub> −9.2 %, PM +0.2° |
 | K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | **130.8 MHz/V (measured)** | now measured, not assumed |
-| Worst fractional spur | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz | ▼ 1.3 dB — the weakest result |
+| Fractional spur, measured channel ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz | ▼ 1.3 dB — the weakest result |
 | Lock time | ≈ 8 µs | 12.88 µs | ▼ still inside the 40 µs budget |
 
 > **‡** Both columns re-measured under one ngspice AC sweep at the **measured**
 > K<sub>VCO</sub>, so they are like for like; the paper's own 199.7 kHz / 60.0° was
 > computed at its assumed 120 MHz/V, which the same chain reproduces as 198.7 kHz / 59.4°.
+
+> **※ That spur figure is one channel, not the worst case, and the distinction matters.**
+> Both columns are `frac = 256`, where the first-order modulator alternates N between 240
+> and 248 on *every* reference cycle, so the dither tone lands at f<sub>REF</sub>/2 = 5 MHz
+> — far outside the loop, where the filter removes most of it. It is the benign channel.
+> A behavioural sweep across channels
+> ([`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md)) puts the shipped
+> divider's worst channel at **+15.0 dBc**: every other `frac` places tones *inside* the
+> loop bandwidth, where they get the full N ≈ 244 gain. This is a property of the
+> first-order modulator driving a step-8 dual-modulus divider, not of the loop filter —
+> the as-built and revised filters differ by 0.2 dB on those channels. See
+> [§9.5](#pex_spur).
 
 **L(1 MHz) is reported separately, below the table, because the two published and repo
 figures are not the same quantity.** The paper's −100.8 dBc/Hz is a bin-width-dependent
@@ -224,7 +236,7 @@ technological are the same in both and are given once.
 | Phase margin | 60.0° | 59.4° (pre-layout) |
 | Charge-pump current | 50.2 µA | 50.79 µA (pre-layout) |
 | Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** (pre-layout) |
-| Worst fractional spur | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz — see [§9.5](#pex_spur) |
+| Fractional spur at `frac = 256` ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz — see [§9.5](#pex_spur) |
 | L(1 MHz) † | −100.8 dBc/Hz (transient reading) | **−107.3 dBc/Hz** (simulated device-noise budget) |
 | Total DC power | 12.73 mW | — |
 | Die area | 930 µm × 666 µm ≈ 0.619 mm² | — |
@@ -253,6 +265,13 @@ technological are the same in both and are given once.
 > the number. The two columns are therefore **not** the same quantity and
 > should not be read as an improvement; the discrete spurs, which are resolution
 > independent, are the like-for-like comparison.
+
+> **※** Both fractional-spur figures are the `frac = 256` channel, which is the benign
+> one — the tone lands at f<sub>REF</sub>/2, outside the loop. Across channels the shipped
+> divider's worst case is **+15.0 dBc**, because every other `frac` puts dither tones
+> inside the loop bandwidth. That is set by the first-order modulator and the step-8
+> divider, not by the filter. Details and the per-channel table:
+> [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md).
 
 A dash means the row is unchanged from the published value.
 
@@ -1083,6 +1102,36 @@ a shaped noise floor instead of concentrating it in one tone; a MASH 1-1 impleme
 already in [`xschem/dsm/src/mash111.v`](xschem/dsm/src/mash111.v) and is selectable by the
 `ORDER` parameter, but it is not the configuration measured here. This is the main item
 remaining on the spur work.
+
+> **Every spur figure on this page is one channel, and it is the benign one.** All the
+> levels above — and the −17.7 / −16.4 dBc quoted in [§3.1](#specs_achieved) — are
+> `frac = 256`, where N alternates 240/248 on every reference cycle so the dither tone
+> sits at f<sub>REF</sub>/2, well outside the loop. A behavioural sweep across channels
+> ([`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md); 65536 reference
+> cycles per channel, modulators reimplemented with the same integer arithmetic as the
+> RTL) gives the worst tone per channel as:
+>
+> | configuration | worst channel |
+> |---|---:|
+> | v1 modulator + as-built filter — **what was fabricated** | **+15.0 dBc** |
+> | v1 modulator + revised filter | +15.2 dBc |
+> | MASH 1-1-1 + as-built filter | −22.1 dBc |
+> | MASH 1-1-1 + revised filter | **−30.1 dBc** |
+>
+> The first two rows differ by 0.2 dB, which is the point: **no loop filter fixes this.**
+> A first-order modulator driving a step-8 dual-modulus divider moves the feedback edge by
+> up to 8 VCO periods per decision, and on every `frac` except 256 the resulting tones
+> land *inside* the loop bandwidth, where they are passed with the full N ≈ 244 gain. At
+> `frac = 299` the peak phase deviation reaches 1.6 rad, above which the narrowband-FM
+> formula understates the spur — so those levels are approximate, but the conclusion is
+> not: as fabricated, the part is a usable fractional-N synthesiser at one channel only.
+> Fixing it needs the step-2 phase-switching divider with MASH 1-1-1, which has never been
+> through place-and-route, so no gate netlist of it exists.
+
+> **Which revision this section describes.** The levels above are the committed
+> `ad831ea` change set — reference spur −62.2 dBc, 2 MHz tone −20.8 dBc — which is what
+> Figure 16 plots. The current pre-layout revision gives −68.2 dBc and −16.4 dBc
+> respectively; see [§9.2](#pex_perf).
 
 The original 10 MHz figure was dominated by a single defect: the loop filter had **no capacitor
 on the charge-pump output**. Only R1+C1 and R2+C2 hung off that node, so nothing absorbed
