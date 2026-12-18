@@ -985,7 +985,7 @@ inside 1.4 dB.
 ### 9.4 Phase Noise
 
 <center><img src="./xschem/top-pll/plots/figures/pll_phase_noise.png" width="1000"></center>
-<p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 – 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor — see the bin-width table below — so the −111.4 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
+<p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 – 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor — see the bin-width table below — so the −104.6 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
 
 > ngspice has no closed-loop PLL phase-noise analysis, so phase noise is derived by
 > post-processing a long transient. The spectrum is taken from the **settled** portion
@@ -1071,9 +1071,9 @@ should not be quoted as a phase-noise floor.
 ### 9.5 Reference Spur
 
 <center><img src="./xschem/top-pll/plots/figures/pll_reference_spur.png" width="1000"></center>
-<p align="center"><em>Figure 16: Settled output spectrum. The reference spur at f<sub>out</sub> ± 10 MHz is −62.2 dBc with the revised loop filter; the larger peaks at 2, 4 and 6 MHz are ΔΣ fractional tones</em></p>
+<p align="center"><em>Figure 16: Settled output spectrum of the current pre-layout revision. The reference spur at f<sub>out</sub> ± 10 MHz is −68.2 dBc; the larger peaks at 2 and 4 MHz are ΔΣ fractional tones</em></p>
 
-At **−62.2 dBc** the reference spur now meets the −60 dBc target, improved from the
+At **−68.2 dBc** the reference spur now meets the −60 dBc target, improved from the
 −40.2 dBc reported in the paper.
 
 **The reference spur is no longer the dominant spur.** Measured over the settled window,
@@ -1081,11 +1081,17 @@ the strongest discrete tones at the output are:
 
 | offset | level | origin |
 |---:|---:|---|
-| 2.00 MHz | **−20.8 dBc** | ΔΣ limit cycle, f<sub>REF</sub>/5 |
-| 4.00 MHz | −32.8 dBc | its 2nd harmonic |
-| 0.32 MHz | −37.2 dBc | loop-bandwidth edge |
-| 6.00 MHz | −42.8 dBc | its 3rd harmonic |
-| 10.00 MHz | −62.2 dBc | reference spur |
+| 2.0057 MHz | **−16.4 dBc** | ΔΣ limit cycle, f<sub>REF</sub>/5 |
+| 0.3603 MHz | −25.6 dBc | loop-bandwidth edge |
+| 3.9994 MHz | −30.4 dBc | 2nd harmonic of the limit cycle |
+| 0.2642 MHz | −31.8 dBc | loop-bandwidth edge |
+| 0.4324 MHz | −32.1 dBc | loop-bandwidth edge |
+| 10.0044 MHz | −68.2 dBc | reference spur |
+
+Measured over the settled window of
+[`tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw`](simulations/) and recorded in
+[`analysis/loop/RESULTS_100u_rev2.txt`](analysis/loop/RESULTS_100u_rev2.txt), which is
+also what wrote the three figures on this page.
 
 The 2 MHz tone is the direct consequence of the control word chosen to stop the periodic
 slips described in [§9.3](#pex_lock). A first-order modulator driving a dual-modulus
@@ -1094,7 +1100,7 @@ previous word gave a 255-cycle period — a 39.2 kHz tone inside the 137 kHz loo
 which the loop tracked. The present word gives a 5-cycle period, moving the tone to 2 MHz.
 That is outside the loop bandwidth, so the loop no longer tracks it and the control line is
 flat, but 2 MHz is only ~15× the loop bandwidth, so the filter attenuates it by a limited
-amount and it survives at −20.8 dBc. The published design had the same problem one octave
+amount and it survives at −16.4 dBc. The published design had the same problem one octave
 up (−17.7 dBc at 5 MHz), so this is not a regression — but neither is it fixed.
 
 Removing it needs a higher-order or dithered modulator, which spreads the limit cycle into
@@ -1128,18 +1134,14 @@ remaining on the spur work.
 > Fixing it needs the step-2 phase-switching divider with MASH 1-1-1, which has never been
 > through place-and-route, so no gate netlist of it exists.
 
-> **Which revision this section describes.** The levels above are the committed
-> `ad831ea` change set — reference spur −62.2 dBc, 2 MHz tone −20.8 dBc — which is what
-> Figure 16 plots. The current pre-layout revision gives −68.2 dBc and −16.4 dBc
-> respectively; see [§9.2](#pex_perf).
-
 The original 10 MHz figure was dominated by a single defect: the loop filter had **no capacitor
 on the charge-pump output**. Only R1+C1 and R2+C2 hung off that node, so nothing absorbed
 the pump's current pulses and VCP swung 83 mV above VDD and 55 mV below ground every
 reference cycle, pushing the current sources out of saturation. Adding an 8-unit shunt
 capacitor there, with C1 raised to 24 units and R2 doubled to hold the phase margin,
-gives **22.9 dB more rejection at 10 MHz** and keeps VCP inside both rails. The
-charge-pump up/down mismatch is unchanged at −5.9 %; it was never the limiting mechanism.
+gives **21.2 dB more rejection at 10 MHz** and keeps VCP inside both rails. The
+charge-pump up/down mismatch was never the limiting mechanism — it is +0.36 % in this
+revision, against −5.8 % in the published design.
 
 <a name="pex_summary"></a>
 ### 9.5a Combined Results
@@ -1150,7 +1152,7 @@ charge-pump up/down mismatch is unchanged at −5.9 %; it was never the limiting
 Panels (a) and (b) are the two views of the same settled window: (a) plots it as if it were
 a noise density, (b) as discrete tone levels. **Panel (b) is the trustworthy one.** The
 1 MHz marker in (a) sits in the dip just before the 2 MHz ΔΣ tone, and that dip is window
-leakage between two tones rather than a floor — which is exactly why −111.4 dBc/Hz moves
+leakage between two tones rather than a floor — which is exactly why that marker moves
 with bin width and must not be quoted as phase noise ([§9.4](#pex_pn)). Rebuild this figure with
 [`make_collage.py`](xschem/top-pll/plots/make_collage.py) after re-running the plotting
 script. For the tuning panel: the post-layout curve needs V<sub>CTRL</sub> ≈ 0.99 V to
