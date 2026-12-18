@@ -114,15 +114,24 @@ def stage_deembed(cfg):
         fo, So, _, _ = read_touchstone(_p(cfg, op))
         fs, Ss, _, _ = read_touchstone(_p(cfg, sh))
         S = lq.deembed_open_short(S, So, Ss, z0)
+        note = "de-embedded: two-step open-short"
         print("applied two-step open-short de-embedding")
     elif op:
         fo, So, _, _ = read_touchstone(_p(cfg, op))
         S = lq.deembed_open(S, So, z0)
+        note = "de-embedded: open only"
         print("applied open de-embedding only")
     else:
-        print("no open/short structures configured - passing raw S through")
+        # Label this honestly. The file keeps its name so the rest of the
+        # pipeline is unchanged, but calling raw solver output "de-embedded"
+        # hides that the feed lines and pads are still in the result - and pad
+        # capacitance alone moves the apparent SRF substantially.
+        note = ("NOT de-embedded - no open/short structures were configured, "
+                "so this is raw solver S with feed and pad parasitics included")
+        print("WARNING: no open/short structures configured; passing raw S "
+              "through. The result is NOT de-embedded.")
     dst = os.path.join(out, cfg["output"].get("deembedded_s2p", "inductor.s2p"))
-    write_touchstone(dst, f, S, z0=z0, comments=["de-embedded"])
+    write_touchstone(dst, f, S, z0=z0, comments=[note])
     print(f"wrote {dst}")
 
 
@@ -208,7 +217,12 @@ def main():
 
     cfg = load_cfg(a.config)
     cfg["_dir"] = os.path.dirname(os.path.abspath(a.config))
-    stages = a.stage or ["geom", "deembed", "extract", "fit", "check"]
+    # Default to the whole pipeline, em included. Leaving em out of the
+    # default meant the documented "full run" command never invoked the solver:
+    # it silently reused whatever inductor_raw.s2p happened to be in the output
+    # directory and reported a complete, passing run off stale data. If the
+    # openEMS bindings are missing, stage_em exits with instructions.
+    stages = a.stage or list(STAGES)
     rc = 0
     for s in stages:
         print(f"\n== {s} ==")
