@@ -64,6 +64,9 @@ the −107.3 dBc/Hz closed-loop budget is the better-supported number. F remains
 input that is not simulated; pinning it down needs a Hajimiri ISF extraction or
 vacask PSS+pnoise.
 
+**Full method, and which of the four "phase noise" numbers to quote:**
+[§9.4.0](#pex_pn).
+
 **Also note:** the figures above simulate the *revised* charge pump; the fabricated chip
 carries the pre-revision one. See [§8](#pv).
 
@@ -105,6 +108,7 @@ carries the pre-revision one. See [§8](#pv).
     - [Parasitic Extraction (RC) with Magic](#pex_flow)
     - [Post-Layout Performance](#pex_results)
     - [Lock Behaviour](#pex_lock)
+    - [How phase noise is calculated here](#pex_pn)
     - [Phase Noise](#pex_pn)
     - [Reference Spur](#pex_spur)
     - [Combined Results](#pex_summary)
@@ -985,6 +989,70 @@ inside 1.4 dB.
 
 <a name="pex_pn"></a>
 ### 9.4 Phase Noise
+
+#### 9.4.0 How phase noise is calculated here — read this before quoting a number
+
+Four different quantities in this repository have at some point been called "phase
+noise". They are **not the same thing**, and only three of them should be quoted.
+
+| # | Quantity | Produced by | Safe to quote? | Current value |
+|---|---|---|---|---|
+| 1 | Continuum of the timing-error spectrum | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | **No** — moves with FFT bin width | −104.6 dBc/Hz at 1 MHz |
+| 2 | Discrete tone levels | the same script's `tones()` | **Yes** — resolution independent | −16.4 dBc at 2 MHz, −68.2 dBc at 10 MHz |
+| 3 | Computed device-noise budget | [`pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) | **Yes**, with its VCO anchor stated | −107.3 dBc/Hz at 1 MHz |
+| 4 | Leeson bound on the VCO term | [`vco_leeson.py`](analysis/loop/vco_leeson.py) | **Yes**, as a bound | −119.5 … −125.5 dBc/Hz at 1 MHz |
+
+**1 — why the transient spectrum is not phase noise.** The chain is: find the settled
+window from the data, take CLK_OUT's rising-edge times, convert to timing error, then
+to phase φ = 2π·f<sub>0</sub>·TIE, then a Welch PSD, then `L = 10·log10(S/2)`. The method
+is right — it is what a phase-noise analyser does — but **an ngspice `.tran` integrates
+no device noise at all.** What gets spectrumed is therefore a *line* spectrum of
+deterministic ΔΣ content sitting on a leakage floor, and the level between the tones is
+total deterministic power divided among however many FFT bins you happened to choose.
+
+The one-line test is to change the bin width and see whether the answer moves. On the
+100 µs run, 100 kHz reads **−86.3 dBc/Hz with 12 kHz bins and −74.4 dBc/Hz with 24 kHz
+bins**. A real noise density cannot do that. It is why the figure quoted for this design
+has ranged over 17 dB across revisions — −100.8, −104.7, −109.0, −111.4, −114.6, −117.9
+— all from the same kind of file, differing only in window and estimator.
+
+> **The paper's −100.8 dBc/Hz is one of these readings.** That is the single most
+> important thing to understand about the published phase-noise figure: it is not a
+> measurement of this VCO's noise, and the repo's −107.3 dBc/Hz is **not an improvement
+> on it** — the two are different quantities. See the comparison at the top of this file.
+
+**2 — what the transient *does* give reliably.** Discrete tones, integrated over ±2 bins
+rather than read as a density. Those are resolution independent, and they are where the
+real results are: the reference spur at −68.2 dBc and the ΔΣ fractional tone at
+−16.4 dBc. Spur numbers in this repository are always this quantity.
+
+**3 — the actual noise budget.** Simulate every source where it lives and push it through
+its own transfer function:
+
+| source | how it is obtained | transfer to output phase |
+|---|---|---|
+| filter resistors | ngspice `.noise` on the real filter — linear, so `.noise` is exactly valid | v<sub>n</sub>·2πK<sub>VCO</sub>/(s(1+T)) |
+| charge pump | ngspice `.noise` at the settled operating point, scaled by duty t<sub>on</sub>/T<sub>REF</sub> | i<sub>n</sub>·F(s)·2πK<sub>VCO</sub>/(s(1+T)) |
+| divider / reference | input-referred | φ<sub>in</sub>·N·T/(1+T) |
+| **VCO** | **cannot be done in ngspice** | φ<sub>vco</sub>/(1+T) |
+
+ngspice cannot do oscillator noise because `.noise` linearises about a DC operating
+point, and an oscillator's DC point is an unstable equilibrium rather than its limit
+cycle. So the VCO is passed in by hand, and **at 1 MHz it is 87 % of the total** — which
+means the headline number is essentially that assumption restated. Always quote the
+anchor with the result: at the paper's −100 dBc/Hz anchor the same budget gives
+−98.5 dBc/Hz; at −123.6 it gives −107.3.
+
+**4 — bounding the assumption.** The VCO term is not arbitrary: the tank it sits in is
+measurable. Q = 16.91 and R<sub>p</sub> = 989 Ω from an AC sweep of the tank as netlisted,
+0.7785 V differential amplitude and 595.6 µA tail current from the transient raw, giving
+306.4 µW of tank power. Leeson then puts a **thermal floor of −128.5 dBc/Hz** on this
+tank, and the normal F = 2…8 for a current-biased cross-coupled pair brackets it at
+−119.5 … −125.5 dBc/Hz. The −123.6 anchor needs F = 3.1 and is plausible; the paper's
+−100.8 would need F ≈ 700 and a FOM of −169 dBc/Hz, which no 130 nm LC-VCO reports.
+
+**Which number to quote.** Spurs → #2. Loop phase noise → #3, with its anchor. VCO
+phase noise → #4, as a bound. Never #1.
 
 <center><img src="./xschem/top-pll/plots/figures/pll_phase_noise.png" width="1000"></center>
 <p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 – 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor — see the bin-width table below — so the −104.6 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
