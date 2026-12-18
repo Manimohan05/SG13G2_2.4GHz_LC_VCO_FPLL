@@ -9,8 +9,25 @@ times the finger width - there is no PCell to re-parameterise.
 
 For MM9 the revision is purely a finger count: the golden netlist asks for
 w=179.96u with ng=22, and 179.96/22 = 8.18 um, which is exactly the finger
-width already drawn.  So the cell needs two more periods of the same pattern
-and nothing else.
+width already drawn.
+
+That makes the stretch necessary but NOT sufficient, and an earlier version of
+this note claiming "nothing else" was wrong.  Two things defeat a scripted MM9
+fix, both verified 2026-12-18:
+
+  * Cell `pmos$2` is instantiated twice - `$15` is MM9, `$16` is MM11, which is
+    correctly ng=20.  Stretching the cell changes both devices.  Duplicate it
+    first and re-point only the MM9 instance.
+
+  * The source/drain rails are connected by *top-level* Metal1 aligned to the
+    array's present edges.  There is only 0.94 um of room above (guard-ring
+    Activ) and 17.5 um below, so the array has to grow downward - and shifting
+    it down leaves that routing behind.  Doing exactly that took CHARGE_PUMP_V2
+    from one LVS issue to thirteen, including a GND|VCP short, and the periodic
+    copy also produced a malformed L=1.828u device.
+
+  So: this script can open the gap, but the connecting metal has to be extended
+  by hand in KLayout afterwards.  Budget interactive time, not a one-liner.
 
 How it works
 ------------

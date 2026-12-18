@@ -174,6 +174,16 @@ technological are the same in both and are given once.
 | Varactor capacitance swing | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> | — |
 | VCO startup | reliable down to ≈ 0.7 V tail bias | — |
 
+> **The simulated charge pump is not the fabricated charge pump.** Every pre-layout figure
+> in the "Current repo result" column comes from
+> [`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice), which runs the
+> revised pump — `XM9 … w=179.96u … ng=22` on line 172. The chip submitted to UNIC-CASS
+> measures **163.6 µm, ng = 20** for that device (checked directly in
+> `UNIC-CASS-2025/final-chip/MPC0388.gds.gz`). The output device width sets I<sub>CP</sub>,
+> and through it the loop bandwidth and the up/down current matching, so the charge-pump
+> current, loop bandwidth and phase-margin rows above describe a pump roughly 10 % wider
+> than the one that was manufactured. See [§8](#pv) for the full revision state.
+
 > **†** The published figure is a level read off the spectrum of the output's timing
 > error. That reading is bin-width dependent — [§9.4](#pex_pn) shows it moving by up to
 > 23 dB as the FFT bin changes — because this divider's first-order modulator at
@@ -639,12 +649,26 @@ names and pin count on the layout must equal those of the schematic netlist.
 | `LC_VCO` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `4nH_INDUCTOR` | ✅ 0 items | ℹ️ extraction only | 2026-12-01 |
 
-> **`CHARGE_PUMP_V2` does not currently pass LVS.** The difference is a single device:
-> MM9 (`VCP`/`Vbp`/`net3`) is drawn 163.6 µm wide where the schematic asks for 179.96 µm.
-> Device counts agree on both sides, and MM5 — the other stale width — is already
-> corrected to 35.50 µm. Only `ng = 22 × 8.18 µm` lands on the 5 nm manufacturing grid, so
-> the array has to gain two fingers, and the block is packed tightly enough that `pmos$5`
-> has to move first. This is open work.
+> **`CHARGE_PUMP_V2` does not currently pass LVS, and the mismatch is deliberate rather
+> than a defect.** The November 2026 charge-pump revision changed two devices —
+> MM5 from 40.7 µm/ng5 to 35.50 µm/ng4, and MM9 (`VCP`/`Vbp`/`net3`) from 163.6 µm/ng20
+> to 179.96 µm/ng22 — and it has only been applied to some artifacts:
+>
+> | Artifact | MM5 | MM9 |
+> |---|---|---|
+> | `CHARGE_PUMP.sch`, `spice/CHARGE_PUMP.spice` | revised | revised |
+> | `simulations/LC_VCO_FPLL_tb.spice` | revised | revised |
+> | `gds/blocks/CHARGE_PUMP_V2.gds` | revised | **ng = 20** |
+> | `spice/PFD_CP_LF.spice`, `spice/LC_VCO_FPLL.spice` | pre-revision | pre-revision |
+> | `gds/blocks/PFD_CP_LF.gds`, `gds/LC_VCO_FPLL.gds` | pre-revision | pre-revision |
+> | `UNIC-CASS-2025` final chip | pre-revision | pre-revision |
+>
+> The block layout is the only artifact carrying one half of the revision, which is why it
+> is the only block that fails. **The fabricated chip is the pre-revision design**, so
+> `gds/blocks/CHARGE_PUMP_V2.gds` should not be read as what was manufactured. Completing
+> the revision means changing the block, both parent layouts and both parent netlists
+> together; doing the block alone would leave it disagreeing with the charge pump embedded
+> in its own parents. Open work, tracked deliberately.
 
 > **The integrated top level was verified on the older KLayout.** `LC_VCO_FPLL` is the one
 > cell not repeated in the December sweep, and the two versions do not always agree: the
