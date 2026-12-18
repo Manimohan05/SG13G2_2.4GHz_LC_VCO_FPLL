@@ -46,6 +46,7 @@
 11. [Repository Structure](#repo)
 12. [Publication](#paper)
 13. [References](#ref)
+14. [License](#license)
 
 ---
 
@@ -1297,5 +1298,29 @@ Cited in the paper:
 12. J. S. Gaggatur *et al.*, "A digitally programmable 9.1–11.2 GHz CMOS LC-PLL with integrated power management for X-Band FMCW radar systems," in *IEEE SPACE*, 2025.
 13. H. Shi *et al.*, "An ultra-wideband 125-MHz-to-8.4-GHz fractional-N PLL featuring an isolated multi-core VCO and an active-feedback doubler," *IEEE Microw. Wireless Technol. Lett.*, 2026.
 14. J. Qiu *et al.*, "A 32-kHz-reference 2.4-GHz Fractional-N oversampling PLL with 200-kHz loop bandwidth," *IEEE J. Solid-State Circuits*, 2021.
+
+
+---
+
+<a name="license"></a>
+
+## 14. License
+
+Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](LICENSE).
+You may obtain a copy at <http://www.apache.org/licenses/LICENSE-2.0>.
+
+Apache-2.0 matches the licence of the IHP SG13G2 PDK this design is built on, so
+the design files, scripts and documentation here can be reused and redistributed
+without a compatibility question.
+
+Third-party content included in this repository keeps its own terms:
+
+| Path | Content | Terms |
+|---|---|---|
+| `archive/hfss/` | Ansys HFSS project, exported netlists and result CSVs, kept for cross-reference | Result data is the authors'; the exports were produced with a proprietary tool and the two `*IHP*XML*` stackup files are PDK-derived |
+| `UNIC-CASS-2025/` | Mock-tapeout wrapper and final-chip submission data | Vendored from [unic-cass](https://github.com/unic-cass); upstream terms apply |
+| `xschem/sg13g2_stdcells/`, `em/stackup/` | PDK-derived symbols and stackup definition | IHP SG13G2 PDK, Apache-2.0 |
+
+Unless stated otherwise in a file's own header, everything else is Apache-2.0.
 
 [Return to top](#toc)
