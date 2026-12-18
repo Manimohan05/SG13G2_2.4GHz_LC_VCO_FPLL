@@ -71,3 +71,11 @@ gds/blocks/backups/
 
 # derived phase-noise caches written next to the comparison figure
 images/*.npz
+
+# LibreLane intermediate build steps (CLAUDE.md rule 6). The final/ deliverables
+# -- netlist, GDS, LEF, .lib, .sdf -- are tracked; the per-step output is not.
+xschem/dsm/src/runs/*/[0-9]*/
+xschem/dsm/src/runs/*/tmp/
+xschem/dsm/src/runs/*/*.log
+xschem/dsm/src/runs/*/*.json
+xschem/dsm/src/runs/*/*.yaml
