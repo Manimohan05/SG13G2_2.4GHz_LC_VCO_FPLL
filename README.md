@@ -33,7 +33,7 @@
     - [Layout Information](#layout_info)
 8. [Physical Verification (DRC, LVS)](#pv)
 9. [Post-Layout Results after PEX](#pex)
-    - [Parasitic Extraction (RC) with Kpex](#pex_flow)
+    - [Parasitic Extraction (RC) with Magic](#pex_flow)
     - [Post-Layout Performance](#pex_results)
     - [Lock Behaviour](#pex_lock)
     - [Phase Noise](#pex_pn)
@@ -621,26 +621,40 @@ TopMetal1 underpass is clearly separated from the rest of the circuitry below.
 <a name="pv"></a>
 ## 8. Physical Verification (DRC, LVS)
 
-All runs used **KLayout 0.30.11** and IHP-Open-PDK `7e53c77` against the IHP SG13G2 rule
-decks (`main` and `sg13g2_maximal` tables for DRC, density rules off). **LVS was run with
-strict port checking** — no `--ignore_top_ports_mismatch` — so pin names and pin count on
-the layout must equal those of the schematic netlist.
+Every block was re-verified on **KLayout 0.30.12** against IHP-Open-PDK `7e53c77` and the
+IHP SG13G2 rule decks (`main` and `sg13g2_maximal` tables for DRC, density rules off).
+**LVS was run with strict port checking** — no `--ignore_top_ports_mismatch` — so pin
+names and pin count on the layout must equal those of the schematic netlist.
 
-| Cell | DRC | LVS |
-|------|-----|-----|
-| `LC_VCO_FPLL` (integrated top level) | ✅ clean | ✅ match |
-| `PFD_CP_LF` | ✅ clean | ✅ match |
-| `PHASE_FREQ_DET` | ✅ clean | ✅ match |
-| `CHARGE_PUMP` | ✅ clean | ✅ match |
-| `LOOP_FILTER` | ✅ clean | ✅ match |
-| `BANDGAP_REF` | ✅ clean | ✅ match |
-| `DSM_N_FREQ_DIV` | ✅ clean | ✅ match |
-| `LC_VCO_NOIND` | ✅ clean | ✅ match |
-| `LC_VCO` | ✅ clean | ✅ match |
-| `4nH_INDUCTOR` | ✅ clean | ℹ️ extraction only |
+| Cell | DRC | LVS | Archived run |
+|------|-----|-----|--------------|
+| `LC_VCO_FPLL` (integrated top level) | ✅ 0 items | ✅ match | 2026-09-10, KLayout **0.30.11** |
+| `PFD_CP_LF` | ✅ 0 items | ✅ match | 2026-12-01 |
+| `PHASE_FREQ_DET` | ✅ 0 items | ✅ match | 2026-12-01 |
+| `CHARGE_PUMP_V2` | ✅ 0 items | ❌ **mismatch** | 2026-12-01 |
+| `LOOP_FILTER` | ✅ 0 items | ✅ match | 2026-11-30 |
+| `BANDGAP_REF` | ✅ 0 items | ✅ match | 2026-12-01 |
+| `DSM_N_FREQ_DIV` | ✅ 0 items | ✅ match | 2026-12-01 |
+| `LC_VCO_NOIND` | ✅ 0 items | ✅ match | 2026-12-01 |
+| `LC_VCO` | ✅ 0 items | ✅ match | 2026-12-01 |
+| `4nH_INDUCTOR` | ✅ 0 items | ℹ️ extraction only | 2026-12-01 |
 
-**The integrated top level `LC_VCO_FPLL` is DRC clean and LVS matching** — the result
-that gates tapeout.
+> **`CHARGE_PUMP_V2` does not currently pass LVS.** The difference is a single device:
+> MM9 (`VCP`/`Vbp`/`net3`) is drawn 163.6 µm wide where the schematic asks for 179.96 µm.
+> Device counts agree on both sides, and MM5 — the other stale width — is already
+> corrected to 35.50 µm. Only `ng = 22 × 8.18 µm` lands on the 5 nm manufacturing grid, so
+> the array has to gain two fingers, and the block is packed tightly enough that `pmos$5`
+> has to move first. This is open work.
+
+> **The integrated top level was verified on the older KLayout.** `LC_VCO_FPLL` is the one
+> cell not repeated in the December sweep, and the two versions do not always agree: the
+> pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11 and 43 on 0.30.12 — same
+> file, same command, cause not established. The top-level result should be re-run on
+> 0.30.12 before it is relied on.
+
+> **The DRC counts above exclude the density rules.** Those are global fill checks over
+> the whole chip area, so an isolated block can never satisfy them; the full deck reports
+> 9 such items on an otherwise clean block, and they clear in chip context.
 
 > **Block pin names.** The standalone block layouts carry the same pin names as their
 > schematics: ground is `GND` (`LOOP_FILTER`, `CHARGE_PUMP`), the supplies of
@@ -680,32 +694,40 @@ Nominal conditions: V<sub>DD</sub> = 1.2 V, 27 °C, typical corner, f<sub>REF</s
 > for the same comparison.
 
 <a name="pex_flow"></a>
-### 9.1 Parasitic Extraction (RC) with Kpex
+### 9.1 Parasitic Extraction (RC) with Magic
 
-RC extraction is run with Magic through `kpex`. Results are archived per cell in
-[`pex/`](pex/):
+RC extraction is performed by Magic. Results are archived per cell in [`pex/`](pex/):
 
 ```
 pex/<CELL>__<TOPCELL>/
-  kpex.log
+  kpex.log                               ← only for the cells driven through kpex
   magic_RC/<CELL>.pex.spice              ← the extracted netlist used in PEX simulation
   magic_RC/<CELL>.ext
   magic_RC/<CELL>_MAGIC_RC_Script.tcl
 ```
 
+PEX is archived for six cells: `BANDGAP_REF`, `CHARGE_PUMP_V2`, `LOOP_FILTER`,
+`PHASE_FREQ_DET`, `PFD_CP_LF` and `LC_VCO_NOIND`. Four of them were driven through `kpex`
+and carry a `kpex.log`; **`LC_VCO_NOIND` and `PFD_CP_LF` were extracted by invoking Magic
+directly** and have none. kpex 0.6.8 cannot extract a cell containing Verilog-A devices —
+it aborts with `ValueError: 'veriloga' is not a valid DeviceType` while parsing for LVS,
+which kills `LC_VCO_NOIND` (two `sg13_hv_svaricap` varactors and an `rfcmim`), and
+`--blackbox` does not help because the abort happens first. The archived extraction was
+originally produced with kpex 0.3.15, which handled it; the direct Magic invocation
+reproduces those settings so the netlists stay comparable.
+
 Extracted netlists feed the `*_PEX` testbenches in [`simulations/`](simulations/), for
-example `tb_CP_LF_PEX.spice` and `tb_PHASE_FREQ_DET_PEX.spice`. PEX is archived for
-`BANDGAP_REF`, `CHARGE_PUMP_V2`, `LOOP_FILTER`, `PHASE_FREQ_DET` and `LC_VCO_NOIND`. The archived `<CELL>.pex.spice` files are the testbench-ready netlists
-(subcircuit named `<CELL>_PEX`, ports in the testbench pin order); the extraction is from
-the layouts in `gds/blocks/`, including revision **V2** of the charge pump that ships in
-the top level.
+example `tb_CP_LF_PEX.spice` and `tb_PHASE_FREQ_DET_PEX.spice`. The archived
+`<CELL>.pex.spice` files are the testbench-ready netlists (subcircuit named `<CELL>_PEX`,
+ports in the testbench pin order); the extraction is from the layouts in `gds/blocks/`,
+including revision **V2** of the charge pump that ships in the top level.
 
 **Digital divider.** `DSM_N_FREQ_DIV` is a standard-cell block from the OpenLane flow, so it has no separate
 RC extraction here. Its post-layout simulation uses the layout-extracted netlist of the OpenLane run,
 [`xschem/dsm/src/runs/RUN_2026-03-04_15-08-00/final/spice/dsm_and_freq_divider.spice`](xschem/dsm/src/runs/RUN_2026-03-04_15-08-00/final/spice/dsm_and_freq_divider.spice)
 (transistor-level, no parasitic elements), with the standard cells taken from the PDK.
 
-**LC-VCO.** `kpex`/Magic extract only resistance and capacitance — no inductance and no
+**LC-VCO.** Magic extracts only resistance and capacitance — no inductance and no
 mutual coupling — so the spiral must not be extracted with the rest of the VCO. The VCO
 is extracted without the inductor as `LC_VCO_NOIND`, and the EM-extracted
 `4nH_INDUCTOR` model is connected between its `OUTn` and `OUTp` pins in
