@@ -66,9 +66,28 @@ def stage_em(cfg):
     os.makedirs(out, exist_ok=True)
     g = dict(cfg["geometry"]); g["gds"] = _p(cfg, g["gds"])
     sub = dict(cfg, geometry=g)
+
+    # A lumped port that does not sit on conductor excites nothing, and openEMS
+    # gives no warning for it: the run burns hours, the energy never decays and
+    # the S-parameters come back non-physical (|S11| > 1). Gate the solve on the
+    # geometry instead of discovering that afterwards.
+    from check_ports import check_ports
+    print("port check:")
+    if not check_ports(sub):
+        raise SystemExit(
+            "port check FAILED - a lumped port does not sit on conductor.\n"
+            "Fix the port coordinates in the config; scripts/check_ports.py\n"
+            "reports where the terminals actually are."
+        )
+
     fdtd, csx, ports, top = build(sub)
     run = os.path.join(out, "openems")
-    fdtd.Run(run, verbose=int(cfg["simulation"].get("verbose", 1)), cleanup=True)
+    # numThreads: openEMS docs say 0 defaults to "max", but observed behaviour
+    # for the compressed-SSE engine on this mesh was to pick 1 thread anyway.
+    # Pass the CPU count explicitly rather than trust the 0-means-max default.
+    num_threads = int(cfg["simulation"].get("numThreads", os.cpu_count() or 0))
+    fdtd.Run(run, verbose=int(cfg["simulation"].get("verbose", 1)), cleanup=True,
+             numThreads=num_threads)
 
     f = np.linspace(float(cfg["simulation"]["f_start"]),
                     float(cfg["simulation"]["f_stop"]),

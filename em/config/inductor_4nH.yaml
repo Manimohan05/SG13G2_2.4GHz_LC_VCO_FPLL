@@ -46,9 +46,19 @@ dielectrics:
 # Differential excitation across the two spiral terminals. Coordinates are in
 # micrometres in the GDS frame; adjust to the terminal geometry if the layout
 # changes.
+#
+# Both terminals sit at the BOTTOM of the structure, side by side: the drawn
+# geometry spans x -233..233, y -75.85..496, and the two feed lines run down
+# the middle at x -55..-25 and x 25..55, ending in 5.82 um tall TopMetal2 +
+# TopMetal1 landing pads at y -75.85..-70.03. The ports go across those pads.
+#
+# Verify with scripts/check_ports.py after any layout change - the previous
+# coordinates (x -15..15 at y -+212..-+218) were a guess from the nominal
+# 218 um outer radius and sat in empty space, 142 um clear of any metal, which
+# left the solver driving an open circuit.
 ports:
-  - {x0: -15.0, y0: -218.0, x1: 15.0, y1: -212.0, direction: y, z0: 50.0}
-  - {x0: -15.0, y0:  212.0, x1: 15.0, y1:  218.0, direction: y, z0: 50.0}
+  - {x0: -55.0, y0: -75.85, x1: -25.0, y1: -70.03, direction: y, z0: 50.0}
+  - {x0:  25.0, y0: -75.85, x1:  55.0, y1: -70.03, direction: y, z0: 50.0}
 
 # Two-step open-short de-embedding. Generate these with the same feed geometry
 # and an open / shorted spiral, then point at the Touchstone files.
