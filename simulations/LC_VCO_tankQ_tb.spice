@@ -1,0 +1,27 @@
+* Loaded tank Q and R_p of the LC-VCO tank, at the real oscillation frequency.
+* Tank is exactly as netlisted in LC_VCO: 4 nH spiral + cap_rfcmim + 2x sg13_hv_svaricap.
+* CPAD stands in for the cross-coupled pair and buffer capacitance, which pulls the
+* passive tank from 2.671 GHz down to the 2.438 GHz the oscillator actually runs at.
+* It is lossless, so the Q printed here is an upper bound. Run from this directory:
+*   ngspice -b LC_VCO_tankQ_tb.spice   then read tankq.txt
+.param temp=27
+.param CPAD=180f     $ pads the passive tank to the real f0 = 2.438 GHz
+Vc VCTRL 0 0.8
+Vb SUBB 0 0
+x1 OUTn OUTp 4nH_INDUCTOR
+XC1 OUTn OUTp SUBB cap_rfcmim w=21.9e-6 l=21.9e-6 wfeed=10.0e-6 m=1 mm_ok=1
+XC3 OUTp VCTRL OUTn SUBB sg13_hv_svaricap w=9.74u l=0.8u Nx=7 mm_ok=1
+XC2 OUTp VCTRL OUTn SUBB sg13_hv_svaricap w=9.74u l=0.8u Nx=7 mm_ok=1
+Cpad OUTp OUTn {CPAD}
+Iac OUTp OUTn AC 1
+.control
+ac lin 8001 1.8e9 3.2e9
+let zd = v(OUTp) - v(OUTn)
+print frequency real(zd) imag(zd) > tankq.txt
+.endc
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+.end

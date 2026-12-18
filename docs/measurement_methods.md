@@ -321,6 +321,42 @@ that is assumed rather than simulated, and it dominates most offsets:
 | 100 kHz | −84.1 | −89.3 |
 | 1 MHz | −98.5 | −107.2 |
 
+### Bounding the VCO term from the measured tank
+
+The VCO row above is assumed, but it is not unconstrained. `analysis/loop/
+vco_leeson.py` puts a Leeson bound on it using only measured quantities:
+
+| quantity | value | where it comes from |
+|---|---:|---|
+| f0 | 2437.968 MHz | zero crossings of `v(x1.outp)`, `tb_LC_VCO_tran.raw` |
+| differential tank amplitude | 0.7785 V | same raw, settled window |
+| tail current | 595.6 µA | 0 V sense source in the tail leg |
+| loaded tank Q at f0 | 16.91 | `simulations/LC_VCO_tankQ_tb.spice` |
+| tank R_p, differential | 989 Ω | same AC sweep |
+| tank power P_sig | 306.4 µW | V_diff² / 2R_p — 43 % of the 714.7 µW core |
+
+    L(df) = 10 log10[ (2 F k T / P_sig) (f0 / (2 Q df))^2 ]
+
+F = 1 is the thermal floor of this tank: **−128.5 dBc/Hz at 1 MHz**. The
+anchors used so far imply
+
+| L(1 MHz) | F | FOM |
+|---:|---:|---:|
+| −123.6 dBc/Hz (repo `--lvco`) | 3.1 | −192.8 |
+| −110.4 dBc/Hz | 64.9 | −179.6 |
+| −100.8 dBc/Hz (the paper) | ≈ 700 | −169.2 |
+
+A current-biased cross-coupled pair is normally F = 2…8, so this tank should
+give **−119.5 to −125.5 dBc/Hz**. The repo's −123.6 anchor sits inside that
+window; the paper's −100.8 would need F ≈ 700 and a FOM of −169 dBc/Hz,
+which no 130 nm LC-VCO reports. That is further evidence the published
+figure is the FFT artefact described above rather than this VCO's noise.
+
+Two caveats. The Q is measured with a *lossless* padding capacitor standing
+in for the active devices, so it is an upper bound and the real floor is
+somewhat higher. And Leeson covers only the thermal 1/f² region — valid at
+1 MHz for a 2.4 GHz oscillator, not near the 1/f³ corner.
+
 Two conclusions that hold regardless of the VCO:
 
 - **At 1 kHz the charge-pump flicker noise sets the floor at −81.1 dBc/Hz.**

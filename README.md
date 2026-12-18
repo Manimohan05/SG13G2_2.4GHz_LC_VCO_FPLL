@@ -26,11 +26,31 @@ re-extracted since the loop filter gained R5 and C3. Detail in
 > K<sub>VCO</sub>, so they are like for like; the paper's own 199.7 kHz / 60.0° was
 > computed at its assumed 120 MHz/V, which the same chain reproduces as 198.7 kHz / 59.4°.
 
-**Not in this table:** L(1 MHz). The published −100.8 dBc/Hz is a bin-width-dependent
-reading off a transient's timing-error spectrum, and the repo's −107.3 dBc/Hz is a
-computed device-noise budget anchored on an assumed VCO term. They are **not the same
-quantity** and the difference is not an improvement — see the `†` note in
-[§3.1](#specs_achieved).
+**L(1 MHz) is reported separately, below the table, because the two published and repo
+figures are not the same quantity.** The paper's −100.8 dBc/Hz is a bin-width-dependent
+level read off a transient's timing-error spectrum; the repo's −107.3 dBc/Hz is a
+computed device-noise budget. At 1 MHz the loop is transparent — the VCO is 87 % of the
+noise power — so that figure is essentially the VCO term, which ngspice cannot simulate
+and which was therefore passed in by hand.
+
+[`analysis/loop/vco_leeson.py`](analysis/loop/vco_leeson.py) now bounds that term from
+the **measured** tank instead of assuming it — Q = 16.91 and R<sub>p</sub> = 989 Ω from an
+AC sweep of the netlisted tank, 0.7785 V differential amplitude and 595.6 µA tail current
+from the transient raw:
+
+| L(1 MHz) | implied noise factor F | implied FOM | verdict |
+|---:|---:|---:|---|
+| −128.5 dBc/Hz | 1 | −197.7 | thermal floor of this tank — cannot be beaten |
+| −123.6 dBc/Hz | 3.1 | −192.8 | the repo anchor — **physically plausible** |
+| −110.4 dBc/Hz | 64.9 | −179.6 | implausible for this tank |
+| −100.8 dBc/Hz | ≈ 700 | −169.2 | the paper's figure — **not physical** |
+
+A current-biased cross-coupled pair is normally quoted at F = 2…8, which brackets
+L(1 MHz) at **−119.5 to −125.5 dBc/Hz**. So the paper's −100.8 dBc/Hz understates this
+VCO by roughly 20 dB — it is a measurement artefact, not a property of the design — and
+the −107.3 dBc/Hz closed-loop budget is the better-supported number. F remains the one
+input that is not simulated; pinning it down needs a Hajimiri ISF extraction or
+vacask PSS+pnoise.
 
 **Also note:** the figures above simulate the *revised* charge pump; the fabricated chip
 carries the pre-revision one. See [§8](#pv).
@@ -885,6 +905,7 @@ settled window only. Reproduce with:
 ```bash
 python3 analysis/loop/verify_netlists.py     # I_CP, matching, f_c, PM — 3 s
 python3 analysis/loop/compare_designs.py     # the three-way table above
+python3 analysis/loop/vco_leeson.py          # VCO L(1 MHz) bound from the tank
 cd xschem/top-pll/plots
 python plot_pll_results.py ../../../simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw
 ```
