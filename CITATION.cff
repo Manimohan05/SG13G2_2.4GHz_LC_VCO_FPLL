@@ -1,0 +1,78 @@
+# Citation metadata for this repository.
+#
+# NOTE: the given/family split below follows the order of the paper's byline
+# (given name first). Please check it against how each author prefers to be
+# cited before relying on it.
+cff-version: 1.2.0
+message: "If you use this design, or any part of it, please cite the paper below."
+title: "A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS"
+abstract: >-
+  A 2.4 GHz type-II delta-sigma fractional-N phase-locked loop with a
+  cross-coupled differential LC-VCO and a custom on-chip 4 nH spiral inductor,
+  implemented in the IHP SG13G2 130 nm open-source BiCMOS PDK using a
+  fully open-source EDA flow.
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/Manimohan05/SG13G2_2.4GHz_LC_VCO_FPLL"
+keywords:
+  - fractional-N PLL
+  - LC-VCO
+  - spiral inductor
+  - open-source EDA
+  - IHP SG13G2
+  - BiCMOS
+authors:
+  - family-names: Thiriloganathan
+    given-names: Manimohan
+    affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+  - family-names: Ranasinghe
+    given-names: Shenal
+    affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+  - family-names: Herath
+    given-names: Avishka
+    affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+  - family-names: Rameshkumar
+    given-names: Rajinthan
+    affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+  - family-names: Marasinghe
+    given-names: Hansa
+    affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+  - family-names: Viduranga
+    given-names: Anjana
+    affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+  - family-names: Leelarathne
+    given-names: Gayangana
+    affiliation: "School of Electrical Engineering, Aalto University, Finland"
+  - family-names: Wickremasinghe
+    given-names: Kithmin
+    affiliation: "Department of Electrical and Computer Engineering, University of British Columbia, Canada"
+preferred-citation:
+  type: conference-paper
+  title: "A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS"
+  year: 2026
+  collection-title: "International Conference on Synthesis, Modeling, Analysis and Simulation Methods and Applications to Circuit Design (SMACD)"
+  authors:
+    - family-names: Thiriloganathan
+      given-names: Manimohan
+      affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+    - family-names: Ranasinghe
+      given-names: Shenal
+      affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+    - family-names: Herath
+      given-names: Avishka
+      affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+    - family-names: Rameshkumar
+      given-names: Rajinthan
+      affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+    - family-names: Marasinghe
+      given-names: Hansa
+      affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+    - family-names: Viduranga
+      given-names: Anjana
+      affiliation: "Department of Electronic and Telecommunication Engineering, University of Moratuwa, Sri Lanka"
+    - family-names: Leelarathne
+      given-names: Gayangana
+      affiliation: "School of Electrical Engineering, Aalto University, Finland"
+    - family-names: Wickremasinghe
+      given-names: Kithmin
+      affiliation: "Department of Electrical and Computer Engineering, University of British Columbia, Canada"
