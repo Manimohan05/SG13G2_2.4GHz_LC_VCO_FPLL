@@ -234,7 +234,19 @@ def fig_vctrl(t, vctrl, t_lock, settled, out):
         plt.close(fig)
 
 
-def fig_phase_noise(f, L, marks, out):
+# Fixed axis limits. Without these matplotlib autoscales each run to its own
+# data, so the published and current spectra came out on different axes and
+# could not be compared by eye - the September figure started at ~400 kHz and
+# bottomed at -160 dBc/Hz, the November one at 10 kHz and -200. Pinning them
+# costs nothing and makes every figure this script writes comparable with
+# every other. Override with --free-axes if a run falls outside them.
+PN_XLIM = (1e4, 1.5e9)
+PN_YLIM = (-200.0, -30.0)
+SPUR_XLIM = (1e4, 1.5e9)
+SPUR_YLIM = (-180.0, 10.0)
+
+
+def fig_phase_noise(f, L, marks, out, pin=True):
     with plt.style.context(STYLE):
         plt.rcParams.update(RC)
         fig, ax = plt.subplots(figsize=FIGSIZE)
@@ -247,15 +259,18 @@ def fig_phase_noise(f, L, marks, out):
                         ha="center", zorder=6,
                         arrowprops=dict(arrowstyle="-", lw=0.6,
                                         color=C_SPEC, alpha=0.8))
+        if pin:
+            ax.set_xlim(*PN_XLIM)
+            ax.set_ylim(*PN_YLIM)
         ax.set_xlabel("offset frequency (Hz)")
         ax.set_ylabel("$\\mathcal{L}(f)$ (dBc/Hz)", color=C_LINE)
-        ax.xaxis.set_major_formatter(ticker.LogFormatterSciNotation())
+        ax.xaxis.set_major_formatter(ticker.EngFormatter(sep=" "))
         fig.savefig(out + ".png", dpi=600, bbox_inches="tight")
         fig.savefig(out + ".pdf", bbox_inches="tight")
         plt.close(fig)
 
 
-def fig_spur(f, L, fref, spur, published, out):
+def fig_spur(f, L, fref, spur, published, out, pin=True):
     with plt.style.context(STYLE):
         plt.rcParams.update(RC)
         fig, ax = plt.subplots(figsize=FIGSIZE)
@@ -270,9 +285,12 @@ def fig_spur(f, L, fref, spur, published, out):
             ax.axhline(published, color=C_REF, lw=0.9, ls=":", zorder=2,
                        label="published {:.1f} dBc".format(published))
             ax.legend(fontsize=5.5, loc="upper right")
+        if pin:
+            ax.set_xlim(*SPUR_XLIM)
+            ax.set_ylim(*SPUR_YLIM)
         ax.set_xlabel("offset from carrier (Hz)")
         ax.set_ylabel("spur level (dBc)", color=C_LINE)
-        ax.xaxis.set_major_formatter(ticker.LogFormatterSciNotation())
+        ax.xaxis.set_major_formatter(ticker.EngFormatter(sep=" "))
         fig.savefig(out + ".png", dpi=600, bbox_inches="tight")
         fig.savefig(out + ".pdf", bbox_inches="tight")
         plt.close(fig)
@@ -291,6 +309,11 @@ def main():
     ap.add_argument("--published-spur", type=float, default=-40.2,
                     help="level drawn as the published reference line")
     ap.add_argument("--offsets", default="1e5,3e5,1e6,3e6,1e7")
+    ap.add_argument("--free-axes", action="store_true",
+                    help="autoscale each figure instead of using the fixed "
+                         "limits; the fixed limits are what make the published "
+                         "and current runs comparable, so only use this if a "
+                         "run falls outside them")
     args = ap.parse_args()
     os.makedirs(args.outdir, exist_ok=True)
 
@@ -358,11 +381,13 @@ def main():
     fig_vctrl(t, vctrl, t_lock, settled,
               os.path.join(args.outdir, "pll_vctrl_transient"))
     fig_phase_noise(f, L, marks,
-                    os.path.join(args.outdir, "pll_phase_noise"))
+                    os.path.join(args.outdir, "pll_phase_noise"),
+                    pin=not args.free_axes)
     nfig = 2
     if f_spur is not None:
         fig_spur(f_sb, sb, f_spur, spur, args.published_spur,
-                 os.path.join(args.outdir, "pll_reference_spur"))
+                 os.path.join(args.outdir, "pll_reference_spur"),
+                 pin=not args.free_axes)
         nfig = 3
     print("\n  wrote {} figures (png + pdf) to ".format(nfig) + args.outdir)
 

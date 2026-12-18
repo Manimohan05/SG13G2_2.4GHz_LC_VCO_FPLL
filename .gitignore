@@ -68,3 +68,6 @@ simulations/dsm_with_mdiv_rev3_tb.spice
 analysis/pll/stimuli_v1.cir
 # KLayout GUI auto-saves
 gds/blocks/backups/
+
+# derived phase-noise caches written next to the comparison figure
+images/*.npz
