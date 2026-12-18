@@ -2,8 +2,45 @@
 
 **Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS — IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026)
 
+<a name="glance"></a>
+## Results at a glance — published vs. now
+
+The paper's figures are post-layout, parasitic-extracted, and unchanged. Everything in
+the right-hand column is **pre-layout** (schematic-level): the layout has not been
+re-extracted since the loop filter gained R5 and C3. Detail in
+[§3.1](#specs_achieved) and [§9.2](#pex_perf); method in
+[`docs/measurement_methods.md`](docs/measurement_methods.md).
+
+| | Published (SMACD 2026) | Now (pre-layout) | |
+|---|---:|---:|---|
+| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** | ▲ 28 dB — now meets the −60 dBc target |
+| Charge-pump UP/DN mismatch | −5.8 % | **+0.36 %** | ▲ 16× better matching |
+| Loop filter order | 4th | **5th** | ▲ extra pole |
+| Charge-pump current | 50.2 µA | 50.79 µA | ≈ unchanged |
+| Loop bandwidth / phase margin ‡ | 214.4 kHz / 59.3° | 194.6 kHz / 59.4° | ≈ f<sub>c</sub> −9.2 %, PM +0.2° |
+| K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | **130.8 MHz/V (measured)** | now measured, not assumed |
+| Worst fractional spur | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz | ▼ 1.3 dB — the weakest result |
+| Lock time | ≈ 8 µs | 12.88 µs | ▼ still inside the 40 µs budget |
+
+> **‡** Both columns re-measured under one ngspice AC sweep at the **measured**
+> K<sub>VCO</sub>, so they are like for like; the paper's own 199.7 kHz / 60.0° was
+> computed at its assumed 120 MHz/V, which the same chain reproduces as 198.7 kHz / 59.4°.
+
+**Not in this table:** L(1 MHz). The published −100.8 dBc/Hz is a bin-width-dependent
+reading off a transient's timing-error spectrum, and the repo's −107.3 dBc/Hz is a
+computed device-noise budget anchored on an assumed VCO term. They are **not the same
+quantity** and the difference is not an improvement — see the `†` note in
+[§3.1](#specs_achieved).
+
+**Also note:** the figures above simulate the *revised* charge pump; the fabricated chip
+carries the pre-revision one. See [§8](#pv).
+
+---
+
 <a name="toc"></a>
 # Table of Contents
+
+[Results at a glance — published vs. now](#glance)
 
 1. [Members](#members)
 2. [Overview of the Project](#overview)
