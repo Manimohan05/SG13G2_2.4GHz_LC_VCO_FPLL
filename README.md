@@ -646,7 +646,7 @@ names and pin count on the layout must equal those of the schematic netlist.
 
 | Cell | DRC | LVS | Archived run |
 |------|-----|-----|--------------|
-| `LC_VCO_FPLL` (integrated top level) | ✅ 0 items | ✅ match | DRC 2026-12-18 on KLayout **0.30.12**; LVS 2026-09-10 on **0.30.11** |
+| `LC_VCO_FPLL` (integrated top level) | ✅ 0 items | ✅ match | 2026-12-18, KLayout **0.30.12** |
 | `PFD_CP_LF` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `PHASE_FREQ_DET` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `CHARGE_PUMP_V2` | ✅ 0 items | ❌ **mismatch** | 2026-12-01 |
@@ -678,13 +678,14 @@ names and pin count on the layout must equal those of the schematic netlist.
 > together; doing the block alone would leave it disagreeing with the charge pump embedded
 > in its own parents. Open work, tracked deliberately.
 
-> **The top-level DRC has been re-run on 0.30.12; its LVS has not.** The two versions do
-> not always agree — the pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11
-> and 43 on 0.30.12, same file, same command, cause not established — so `LC_VCO_FPLL`
-> was re-run on 2026-12-18 with KLayout 0.30.12 and `--no_density`. It still reports
-> **0 items**: the archived `LC_VCO_FPLL_LC_VCO_FPLL_full.lyrdb` holds 832 rule
-> categories and no violation items, and the run took 251.6 s. The **LVS** for this cell
-> is still the September run on 0.30.11 and has not been repeated.
+> **The whole table is now one KLayout version.** The two versions do not always agree —
+> the pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11 and 43 on 0.30.12,
+> same file, same command, cause not established — so the top level, the last cell still
+> carrying a September 0.30.11 result, was re-run on 2026-12-18 with KLayout 0.30.12.
+> Both checks still pass: DRC with `--no_density` reports **0 items** (the archived
+> `…_full.lyrdb` holds 832 rule categories and no violation items, 251.6 s), and LVS in
+> strict port mode — `--run_mode=deep --no_parallel_res`, `flag_missing_ports` enabled —
+> reports **PASS, netlists match, 0 errors** in 59.9 s.
 
 > **The DRC counts above exclude the density rules.** Those are global fill checks over
 > the whole chip area, so an isolated block can never satisfy them; the full deck reports
