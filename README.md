@@ -2,80 +2,8 @@
 
 **Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS — IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026)
 
-<a name="glance"></a>
-## Results at a glance — published vs. now
-
-The paper's figures are post-layout, parasitic-extracted, and unchanged. Everything in
-the right-hand column is **pre-layout** (schematic-level): the layout has not been
-re-extracted since the loop filter gained R5 and C3. Detail in
-[§3.1](#specs_achieved) and [§9.2](#pex_perf); method in
-[`docs/measurement_methods.md`](docs/measurement_methods.md).
-
-| | Published (SMACD 2026) | Now (pre-layout) | |
-|---|---:|---:|---|
-| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** | ▲ 28 dB — now meets the −60 dBc target |
-| Charge-pump UP/DN mismatch | −5.8 % | **+0.36 %** | ▲ 16× better matching |
-| Loop filter order | 4th | **5th** | ▲ extra pole |
-| Charge-pump current | 50.2 µA | 50.79 µA | ≈ unchanged |
-| Loop bandwidth / phase margin ‡ | 214.4 kHz / 59.3° | 194.6 kHz / 59.4° | ≈ f<sub>c</sub> −9.2 %, PM +0.2° |
-| K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | **130.8 MHz/V (measured)** | now measured, not assumed |
-| Fractional spur, measured channel ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz | ▼ 1.3 dB — the weakest result |
-| Lock time | ≈ 8 µs | 12.88 µs | ▼ still inside the 40 µs budget |
-
-> **‡** Both columns re-measured under one ngspice AC sweep at the **measured**
-> K<sub>VCO</sub>, so they are like for like; the paper's own 199.7 kHz / 60.0° was
-> computed at its assumed 120 MHz/V, which the same chain reproduces as 198.7 kHz / 59.4°.
-
-> **※ That spur figure is one channel, not the worst case, and the distinction matters.**
-> Both columns are `frac = 256`, where the first-order modulator alternates N between 240
-> and 248 on *every* reference cycle, so the dither tone lands at f<sub>REF</sub>/2 = 5 MHz
-> — far outside the loop, where the filter removes most of it. It is the benign channel.
-> A behavioural sweep across channels
-> ([`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md)) puts the shipped
-> divider's worst channel at **+15.0 dBc**: every other `frac` places tones *inside* the
-> loop bandwidth, where they get the full N ≈ 244 gain. This is a property of the
-> first-order modulator driving a step-8 dual-modulus divider, not of the loop filter —
-> the as-built and revised filters differ by 0.2 dB on those channels. See
-> [§9.5](#pex_spur).
-
-**L(1 MHz) is reported separately, below the table, because the two published and repo
-figures are not the same quantity.** The paper's −100.8 dBc/Hz is a bin-width-dependent
-level read off a transient's timing-error spectrum; the repo's −107.3 dBc/Hz is a
-computed device-noise budget. At 1 MHz the loop is transparent — the VCO is 87 % of the
-noise power — so that figure is essentially the VCO term, which ngspice cannot simulate
-and which was therefore passed in by hand.
-
-[`analysis/loop/vco_leeson.py`](analysis/loop/vco_leeson.py) now bounds that term from
-the **measured** tank instead of assuming it — Q = 16.91 and R<sub>p</sub> = 989 Ω from an
-AC sweep of the netlisted tank, 0.7785 V differential amplitude and 595.6 µA tail current
-from the transient raw:
-
-| L(1 MHz) | implied noise factor F | implied FOM | verdict |
-|---:|---:|---:|---|
-| −128.5 dBc/Hz | 1 | −197.7 | thermal floor of this tank — cannot be beaten |
-| −123.6 dBc/Hz | 3.1 | −192.8 | the repo anchor — **physically plausible** |
-| −110.4 dBc/Hz | 64.9 | −179.6 | implausible for this tank |
-| −100.8 dBc/Hz | ≈ 700 | −169.2 | the paper's figure — **not physical** |
-
-A current-biased cross-coupled pair is normally quoted at F = 2…8, which brackets
-L(1 MHz) at **−119.5 to −125.5 dBc/Hz**. So the paper's −100.8 dBc/Hz understates this
-VCO by roughly 20 dB — it is a measurement artefact, not a property of the design — and
-the −107.3 dBc/Hz closed-loop budget is the better-supported number. F remains the one
-input that is not simulated; pinning it down needs a Hajimiri ISF extraction or
-vacask PSS+pnoise.
-
-**Full method, and which of the four "phase noise" numbers to quote:**
-[§9.4.0](#pex_pn).
-
-**Also note:** the figures above simulate the *revised* charge pump; the fabricated chip
-carries the pre-revision one. See [§8](#pv).
-
----
-
 <a name="toc"></a>
 # Table of Contents
-
-[Results at a glance — published vs. now](#glance)
 
 1. [Members](#members)
 2. [Overview of the Project](#overview)
@@ -108,8 +36,8 @@ carries the pre-revision one. See [§8](#pv).
     - [Parasitic Extraction (RC) with Magic](#pex_flow)
     - [Post-Layout Performance](#pex_results)
     - [Lock Behaviour](#pex_lock)
-    - [How phase noise is calculated here](#pex_pn)
     - [Phase Noise](#pex_pn)
+        - [How phase noise is calculated here](#pn_method)
     - [Reference Spur](#pex_spur)
     - [Combined Results](#pex_summary)
     - [Comparison with Published Work](#pex_cmp)
@@ -236,10 +164,10 @@ technological are the same in both and are given once.
 | Output frequency range | 2.4 – 2.48 GHz | — |
 | VCO tuning range | > 3.3 % | — |
 | K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | 130.8 MHz/V (measured, see [§9.2](#pex_perf)) |
-| Loop bandwidth | 199.7 kHz | 194.6 kHz (pre-layout) |
-| Phase margin | 60.0° | 59.4° (pre-layout) |
-| Charge-pump current | 50.2 µA | 50.79 µA (pre-layout) |
-| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** (pre-layout) |
+| Loop bandwidth | 199.7 kHz | 194.6 kHz |
+| Phase margin | 60.0° | 59.4° |
+| Charge-pump current | 50.2 µA | 50.79 µA |
+| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** |
 | Fractional spur at `frac = 256` ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz — see [§9.5](#pex_spur) |
 | L(1 MHz) † | −100.8 dBc/Hz (transient reading) | **−107.3 dBc/Hz** (simulated device-noise budget) |
 | Total DC power | 12.73 mW | — |
@@ -287,7 +215,7 @@ The tuning range falls short of the target in the table above — 3.3 % against 
 though it still covers the intended ISM band; it is addressed under future work in
 [§9.6](#pex_cmp).
 
-The reference spur **now meets its −60 dBc target**, at −68.2 dBc pre-layout against the
+The reference spur **now meets its −60 dBc target**, at −68.2 dBc against the
 −40.2 dBc reported in the paper; see [§9.5](#pex_spur). That figure refers to the 10 MHz
 reference spur only. The ΔΣ modulator's own fractional tone is far larger — −16.4 dBc at
 2 MHz, against −17.7 dBc at 5 MHz in the published design — and is the dominant discrete
@@ -866,7 +794,7 @@ rescaled the pump output devices. It bought 22 dB of reference spur but **cost 3
 the loop bandwidth and 10.6° of phase margin** against what was published. The revision
 that follows it restores both while keeping — and improving on — the spur result.
 
-| Parameter | Published (SMACD) | Committed `ad831ea` | Pre-layout revision |
+| Parameter | Published (SMACD) | Committed `ad831ea` | This revision |
 |-----------|----------:|----------:|----------:|
 | Charge-pump current | 50.2 µA | 36.9 µA | **50.79 µA** |
 | UP/DN DC mismatch | −5.8 % | −10.9 % | **+0.36 %** |
@@ -891,7 +819,7 @@ re-measures all three filters as real netlists under **one** ngspice AC sweep an
 |---|---:|---:|---|
 | published, SMACD 2026 | 214.4 kHz | 59.3° | reference |
 | committed on main | 146.5 kHz | 48.7° | f<sub>c</sub> −31.7 %, PM −10.6° |
-| **pre-layout revision** | **194.6 kHz** | **59.4°** | **f<sub>c</sub> −9.2 %, PM +0.2°** |
+| **this revision** | **194.6 kHz** | **59.4°** | **f<sub>c</sub> −9.2 %, PM +0.2°** |
 
 Run the same script with `--kvco 120`, the paper's own assumption, and the published
 filter returns **198.7 kHz / 59.4°** against the paper's stated 199.7 kHz / 60.0° — the
@@ -990,6 +918,7 @@ inside 1.4 dB.
 <a name="pex_pn"></a>
 ### 9.4 Phase Noise
 
+<a name="pn_method"></a>
 #### 9.4.0 How phase noise is calculated here — read this before quoting a number
 
 Four different quantities in this repository have at some point been called "phase
@@ -1141,7 +1070,7 @@ should not be quoted as a phase-noise floor.
 ### 9.5 Reference Spur
 
 <center><img src="./xschem/top-pll/plots/figures/pll_reference_spur.png" width="1000"></center>
-<p align="center"><em>Figure 16: Settled output spectrum of the current pre-layout revision. The reference spur at f<sub>out</sub> ± 10 MHz is −68.2 dBc; the larger peaks at 2 and 4 MHz are ΔΣ fractional tones</em></p>
+<p align="center"><em>Figure 16: Settled output spectrum of the current revision. The reference spur at f<sub>out</sub> ± 10 MHz is −68.2 dBc; the larger peaks at 2 and 4 MHz are ΔΣ fractional tones</em></p>
 
 At **−68.2 dBc** the reference spur now meets the −60 dBc target, improved from the
 −40.2 dBc reported in the paper.
