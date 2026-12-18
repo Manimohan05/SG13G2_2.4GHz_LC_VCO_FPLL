@@ -48,27 +48,57 @@ def _bbox_overlaps(pts, box):
 
 
 def check_ports(cfg, verbose=True):
-    """Return True if every port sits on metal. Prints a per-port report."""
+    """Return True if every port bridges a gap in the conductor.
+
+    A lumped port is a source in series with a resistor. For current to flow it
+    needs conductor on *both* faces normal to its excitation direction, and the
+    span between them has to be a gap - on solid metal the port is shorted out
+    (observed: port voltage ~1e-8 V against ~1 V excitation, energy static at
+    ~1e-23 with no decay), and in free space it is an open circuit. openEMS
+    warns about neither case.
+    """
     g = cfg["geometry"]
     _top, layers, _st = collect_layers(_p(cfg, g["gds"]), g.get("topcell"),
                                        layer_names=g.get("layers"))
     metal = [n for n in layers if n.startswith("TopMetal")]
+
+    def in_metal(px, py):
+        return {n: sum(point_in_polygon(px, py, q) for q in layers[n]) for n in metal}
+
     ok = True
     for i, p in enumerate(cfg["ports"], start=1):
-        box = (min(p["x0"], p["x1"]), min(p["y0"], p["y1"]),
-               max(p["x0"], p["x1"]), max(p["y0"], p["y1"]))
-        cx, cy = (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0
-        inside = {n: sum(point_in_polygon(cx, cy, q) for q in layers[n]) for n in metal}
-        touch = {n: sum(_bbox_overlaps(q, box) for q in layers[n]) for n in metal}
-        hit = any(inside.values())
-        ok &= hit
+        x0, x1 = sorted((float(p["x0"]), float(p["x1"])))
+        y0, y1 = sorted((float(p["y0"]), float(p["y1"])))
+        d = p.get("direction", "y").lower()
+        cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        eps = 0.05                                   # 50 nm outside each face
+
+        if d == "x":
+            a, b = (x0 - eps, cy), (x1 + eps, cy)
+        elif d == "y":
+            a, b = (cx, y0 - eps), (cx, y1 + eps)
+        else:
+            raise ValueError(f"port {i}: direction {d!r} must be x or y")
+
+        fa, fb, mid = in_metal(*a), in_metal(*b), in_metal(cx, cy)
+        hit_a, hit_b = any(fa.values()), any(fb.values())
+        shorted = any(mid.values())
+        good = hit_a and hit_b and not shorted
+        ok &= good
+
         if verbose:
-            state = "on metal" if hit else ("TOUCHES BBOX ONLY" if any(touch.values())
-                                            else "IN EMPTY SPACE")
-            print(f"  port {i}: x {box[0]:8.2f}..{box[2]:8.2f}  "
-                  f"y {box[1]:8.2f}..{box[3]:8.2f}  centre ({cx:.2f}, {cy:.2f})  -> {state}")
-            for n in metal:
-                print(f"           {n:<10} centre-inside {inside[n]:3d}   bbox-overlap {touch[n]:3d}")
+            if not (hit_a and hit_b):
+                state = "NO CONDUCTOR on %s face - open circuit" % (
+                    "neither" if not (hit_a or hit_b) else ("low" if not hit_a else "high"))
+            elif shorted:
+                state = "SPANS SOLID METAL - port is short-circuited"
+            else:
+                state = "bridges a gap, conductor on both faces"
+            print(f"  port {i} ({d}): x {x0:8.2f}..{x1:8.2f}  y {y0:8.2f}..{y1:8.2f}"
+                  f"  -> {state}")
+            print(f"           face {a[0]:8.2f},{a[1]:8.2f} metal={sum(fa.values()):2d}   "
+                  f"face {b[0]:8.2f},{b[1]:8.2f} metal={sum(fb.values()):2d}   "
+                  f"centre metal={sum(mid.values()):2d}")
     return bool(ok)
 
 

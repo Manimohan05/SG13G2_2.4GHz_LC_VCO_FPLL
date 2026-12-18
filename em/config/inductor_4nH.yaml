@@ -56,9 +56,19 @@ dielectrics:
 # coordinates (x -15..15 at y -+212..-+218) were a guess from the nominal
 # 218 um outer radius and sat in empty space, 142 um clear of any metal, which
 # left the solver driving an open circuit.
+# A lumped port must bridge a GAP in the conductor: it is a source in series
+# with a resistor, so it needs metal on both faces normal to `direction`. On
+# solid metal it is short-circuited (port voltage collapses to ~1e-8 V and
+# nothing is injected); in free space it is an open circuit. Both inject
+# nothing, and openEMS warns about neither.
+#
+# The two terminals end at x = -25 and x = +25, leaving a 50 um gap at
+# y -75.85..-70.03. One x-directed port across that gap has the left terminal
+# on one face and the right terminal on the other, so current flows
+# terminal -> spiral -> terminal: a closed loop. That is also the differential
+# excitation the measurement wants, so Z11 is Zdiff directly.
 ports:
-  - {x0: -55.0, y0: -75.85, x1: -25.0, y1: -70.03, direction: y, z0: 50.0}
-  - {x0:  25.0, y0: -75.85, x1:  55.0, y1: -70.03, direction: y, z0: 50.0}
+  - {x0: -25.0, y0: -75.85, x1: 25.0, y1: -70.03, direction: x, z0: 50.0}
 
 # Two-step open-short de-embedding. Generate these with the same feed geometry
 # and an open / shorted spiral, then point at the Touchstone files.

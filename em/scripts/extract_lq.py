@@ -66,9 +66,21 @@ def deembed_open_short(S_meas, S_open, S_short, z0=50.0):
 
 
 def diff_LQ(S, freqs, z0=50.0):
-    """Differential L [H] and Q from 2-port S-parameters."""
+    """Differential L [H] and Q from 1- or 2-port S-parameters.
+
+    Two single-ended ports, one per terminal, are combined into the
+    differential impedance z11 - z12 - z21 + z22. A single port driven
+    straight across the two terminals already measures that impedance, so
+    there z11 is it.
+    """
     Z = s_to_z(S, z0)
-    zd = Z[0, 0] - Z[0, 1] - Z[1, 0] + Z[1, 1]
+    n = Z.shape[0]
+    if n == 1:
+        zd = Z[0, 0]
+    elif n == 2:
+        zd = Z[0, 0] - Z[0, 1] - Z[1, 0] + Z[1, 1]
+    else:
+        raise ValueError(f"diff_LQ expects a 1- or 2-port, got {n} ports")
     w = 2 * np.pi * np.asarray(freqs, float)
     with np.errstate(divide="ignore", invalid="ignore"):
         L = zd.imag / w

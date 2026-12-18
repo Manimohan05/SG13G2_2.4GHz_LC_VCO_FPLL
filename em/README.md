@@ -1,9 +1,17 @@
 # Inductor EM flow — GDS to SPICE, open source
 
 Takes the spiral inductor **layout** and produces the **SPICE model** the VCO
-schematic instantiates, using only open-source tools. It replaces the Ansys HFSS
-step that produced the taped-out model (now archived in
+schematic instantiates, using only open-source tools. It is intended to replace
+the Ansys HFSS step that produced the taped-out model (archived in
 [`../archive/hfss/`](../archive/hfss/)).
+
+> **Status: it has not replaced it yet.** The model the VCO actually instantiates,
+> `spice/4nH_INDUCTOR.spice`, is the HFSS export - and so is `out/inductor.s2p`,
+> whose own header says `reference S-params (HFSS-derived)`. The published
+> 4.000 nH / Q 16.80 are HFSS numbers. Everything downstream of the field solve
+> is open source, validated, and reproduces those figures from that Touchstone
+> file; the **field solve itself has never produced a usable result**. See
+> [Solver status](#solver-status).
 
 ```
 gds/blocks/4nH_INDUCTOR.gds
@@ -146,13 +154,42 @@ Y_dut = ( (Y_meas − Y_open)^-1 − (Y_short − Y_open)^-1 )^-1
 Skipping this is the most common way to get a wrong on-chip inductor model — pad
 capacitance alone moves the apparent SRF substantially.
 
+> **No open/short structures exist.** `open_s2p` and `short_s2p` are `null` in every
+> config and there are no open/short GDS variants, so `stage_deembed` always takes the
+> pass-through branch and nothing is de-embedded. The paper describes a two-step
+> open-short procedure; this flow has the code for it but has never had the inputs.
+> Generating those variants is open work.
+
 ## Notes and limits
 
-- **The `em` stage has not been executed in this repository.** OpenEMS is not
-  installed here, so the FDTD stage is written against the OpenEMS python API
-  but unproven; everything downstream is validated against the HFSS reference.
-  Treat the first solver run as bring-up: check mesh convergence and port
-  placement before trusting the numbers.
+<a name="solver-status"></a>
+### Solver status
+
+OpenEMS **is** available (v0.37.0 in the `uniccass-icdesign-tools` container) and the
+`em` stage has been executed. It has never produced a usable result. Four causes were
+found and fixed, and one remains open:
+
+| | Fault | State |
+|---|---|---|
+| 1 | Ports sat at x -15..15, y -+212..218 - guessed from the nominal 218 um radius. The terminals are at the bottom, x -55..-25 and x 25..55, y -75.85..-70.03. The ports were 142 um clear of any metal, so the solver drove an open circuit | fixed |
+| 2 | `_mesh_lines` merged pairs closer than `refine/10`, which set a *floor* at `refine/10`. dt was 3.3e-16 s and a run needed ~3e6 timesteps; the archived runs capped at 300000 and stopped at 166392 after five hours | fixed, dt now 8.2x longer (measured) |
+| 3 | `em` was absent from the default stage list, so the command this README calls the "full run" never invoked the solver - it reused a stale `inductor_raw.s2p` and reported success | fixed |
+| 4 | `stage_deembed` labelled its output `de-embedded` whether or not it had de-embedded | fixed |
+| 5 | **A lumped port must bridge a gap in the conductor.** On solid metal it is short-circuited: port voltage came back ~10 nV against ~1 V expected, and energy stayed at ~1e-23 with no decay | **open** |
+
+Fault 5 is the live one. The two terminals leave a 50 um gap between them at
+x -25..25, so one x-directed port across that gap has conductor on both faces and
+measures Z_diff directly - but that makes it a **1-port**, where the paper describes a
+2-port. A 2-port needs each port referenced to a ground that this geometry does not
+contain; HFSS used its `Common ground option`.
+
+Run `scripts/check_ports.py --config <cfg>` before any solve. `stage_em` is gated on it.
+
+Budget before starting a production run: at 0.5 um cells, dt is ~5e-16 s and the 307 ps
+Gaussian pulse alone is ~600000 timesteps, so a converged run is **~2.5 days** at
+16.5 M cells. Reducing the 200 um air padding, refining the spiral trace edges rather
+than all 990 via polygons, and dropping the `et`/`ht` field dumps should bring that
+to roughly overnight.
 - Port coordinates in the config are a starting point for the current layout.
   Check them against the terminal geometry after any layout change.
 - Mesh refinement (`refined_cellsize_um`) dominates both runtime and accuracy.
