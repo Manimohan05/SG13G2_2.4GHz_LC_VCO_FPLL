@@ -21,7 +21,7 @@ The UNIC-CASS Wrapper is an open-source chip integration template designed to st
 
 Inspired by the Caravel integration concept, this repository provides a lightweight wrapper architecture that enables designers to focus on their core circuit designs while relying on a predefined, reusable top-level structure for chip-level integration. Unlike Caravel, the UNIC-CASS Wrapper does not implement a System-on-Chip (SoC); instead, it serves purely as a generic template for integrating one or more user designs into a manufacturable chip.
 
-This repository is part of the Universalization of IC Design from CASS (UNIC-CASS) program—an open, end-to-end initiative aimed at democratizing integrated circuit design education and fabrication through open-source tools, workflows, and PDKs.
+This repository is part of the Universalization of IC Design from CASS (UNIC-CASS) program-an open, end-to-end initiative aimed at democratizing integrated circuit design education and fabrication through open-source tools, workflows, and PDKs.
 
 Prerequisites
 =============

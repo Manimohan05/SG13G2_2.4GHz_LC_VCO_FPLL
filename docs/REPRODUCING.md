@@ -1,6 +1,6 @@
 # Reproducing the results
 
-Everything here is **pre-layout** — schematic netlists simulated in ngspice. The
+Everything here is **pre-layout** - schematic netlists simulated in ngspice. The
 post-layout (PEX) results in the paper are not reproduced by these steps; the
 extracted netlists under `pex/` and the archived `drc/` and `lvs/` runs are
 included as evidence but are not re-run here.
@@ -21,7 +21,7 @@ column has been altered.
 ## 1. What you need
 
 Every tool is in the
-[IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container — Xschem,
+[IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container - Xschem,
 ngspice, Verilator, KLayout and the IHP SG13G2 PDK. You do not need to install
 anything else, and you should not try to mix a host ngspice with the container's
 PDK.
@@ -47,7 +47,7 @@ echo "$PDK_ROOT $PDK $PDKPATH"
 ```
 
 Some container images put the PDK at `/opt/pdks` instead. **That is fine and
-nothing needs editing** — see §6.
+nothing needs editing** - see §6.
 
 ---
 
@@ -92,7 +92,7 @@ cd /foss/designs/work/simulations
 | `LC_VCO_parametric.spice` | VCO tuning curve across V_CTRL | ~15 min |
 | `tb_DSM_N_FREQ_DIV.spice` | divider output at the PLL's own 2.4 GHz input | ~2 min |
 | `dsm_with_mdiv_tb.spice` | modulator and multi-modulus divider together | ~2 min |
-| `LC_VCO_FPLL_tb.spice` | **the closed-loop 100 µs run** — lock, spur, jitter | **~6 h** |
+| `LC_VCO_FPLL_tb.spice` | **the closed-loop 100 µs run** - lock, spur, jitter | **~6 h** |
 
 ```bash
 ngspice -b tb_CP.spice
@@ -167,7 +167,7 @@ python3 analysis/loop/pulsed_pump.py                                    # ~10 mi
 ### Seeing it in Xschem
 
 The testbenches carry Xschem graph widgets, so once a raw file exists the
-waveforms appear when you open the schematic — no extra setup:
+waveforms appear when you open the schematic - no extra setup:
 
 ```bash
 cd /foss/designs/work && xschem xschem/charge-pump/tb_CP.sch
@@ -180,11 +180,11 @@ bash docs/export_waveforms.sh      # -> docs/waveforms/
 bash docs/export_schematics.sh     # -> docs/schematics/, circuits only
 ```
 
-Both render the schematic canvas only — no menus or window frame — and both
+Both render the schematic canvas only - no menus or window frame - and both
 skip a testbench whose raw file is missing rather than storing a blank.
 
 `docs/measurement_methods.md` explains what each of these measures and, more
-importantly, the traps — why a transient spectrum is not phase noise, why
+importantly, the traps - why a transient spectrum is not phase noise, why
 K_VCO has to be a local slope, and why the reference spur has two design levers
 rather than one.
 
@@ -232,7 +232,7 @@ Two places still contain an absolute path, both deliberately:
 
 - **`spice/*.spice`** carry `** sch_path:` and `** sym_path:` provenance
   comments pointing at the original author's directory. These are `**`
-  comments — ngspice ignores them and there is not one functional `.include`
+  comments - ngspice ignores them and there is not one functional `.include`
   or `.lib` among them. They sit in the LVS golden netlists that `lvs/`
   compares layouts against, so they are left untouched rather than edited
   for cosmetics.
@@ -245,7 +245,7 @@ Two places still contain an absolute path, both deliberately:
 Neither affects anything in this guide: **no pre-layout schematic and no
 pre-layout simulation netlist contains an absolute path of any kind.**
 
-**Launch Xschem from the repository root**, not from a block folder — schematics
+**Launch Xschem from the repository root**, not from a block folder - schematics
 reference symbols by repo-relative paths such as `xschem/lc-vco/LC_VCO.sym`:
 
 ```bash
@@ -271,7 +271,7 @@ present netlists:
 
 | | layout, extracted 25 Sep 2026 | current schematic |
 |---|---|---|
-| `LOOP_FILTER` resistors | 2, both 407.2 µm, both from IN | 3 — 373.9, 367.0, 1034.3 µm |
+| `LOOP_FILTER` resistors | 2, both 407.2 µm, both from IN | 3 - 373.9, 367.0, 1034.3 µm |
 | `LOOP_FILTER` 48.34 µm MIM | m=16 | m=48 |
 | `LOOP_FILTER` small caps | 1 (m=4, on OUT) | 4 (m=4 IN, m=2 net2, m=1 OUT) |
 | `CHARGE_PUMP` devices | 11 MOS + 2 R | 11 MOS + 5 R, changed widths |
@@ -286,7 +286,7 @@ the spectrum of its output timing error is a line spectrum of deterministic
 content, and the level you read off it depends on the FFT bin width. The figures
 quoted for this design across revisions span 17 dB for exactly that reason.
 `analysis/loop/pll_phase_noise.py` gives the computed noise budget instead, from
-ngspice `.noise` on the real netlists — but **its answer depends on the VCO
+ngspice `.noise` on the real netlists - but **its answer depends on the VCO
 anchor you pass**, because ngspice cannot simulate oscillator noise:
 
 ```bash

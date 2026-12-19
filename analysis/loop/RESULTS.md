@@ -1,4 +1,4 @@
-# Loop redesign — results
+# Loop redesign - results
 
 Pre-layout, schematic level. Nothing here touches the GDS.
 
@@ -6,7 +6,7 @@ The goal was to meet five targets at once, which no previous revision did:
 I_CP ≈ 50 µA **and matched**, loop bandwidth ≈ 199 kHz, phase margin 60°,
 reference spur < −60 dBc, phase noise better than −105 dBc/Hz at 1 MHz.
 
-**Four are met. The fifth — phase noise — cannot be settled by this flow**: ngspice
+**Four are met. The fifth - phase noise - cannot be settled by this flow**: ngspice
 has no oscillator noise analysis, so the VCO term is assumed, and the computed
 budget straddles the −105 dBc/Hz target (−98.5 dBc/Hz at the paper's −100 dBc/Hz
 VCO anchor, −107.3 at a −123.6 one). See §4.
@@ -25,20 +25,20 @@ the revision built here. Every "new" number is measured, not projected.
 | UP/DN DC mismatch | −5.8 % | −10.9 % | **+0.36 %** |
 | M9 (PMOS, up) | 163.6 µm / ng 20 | 98.16 µm / ng 12 | 179.96 µm / ng 22 |
 | M5 (NMOS, down) | 40.7 µm / ng 5 | 24.42 µm / ng 3 | 35.50 µm / ng 4 |
-| **Loop** — as each source reported it | | | |
+| **Loop** - as each source reported it | | | |
 | Filter order | 4th | 4th | **5th** |
 | Loop bandwidth | 199.7 kHz | 137.3 kHz | **194.6 kHz** |
 | Phase margin | 60.0° | 50.3° | **59.4°** |
 | K_VCO assumed | 120 MHz/V | 128.6 MHz/V | **130.8 measured** |
 | \|F(10 MHz)\| | 3789 Ω | 270 Ω | 314 Ω |
-| Total poly resistance | — | 158.4 kΩ | 230.2 kΩ |
+| Total poly resistance | - | 158.4 kΩ | 230.2 kΩ |
 | **Measured from a 100 µs closed-loop transient** | | | |
 | Reference spur (10 MHz) | −40.2 dBc | −62.2 dBc | **−68.2 dBc** |
 | Worst fractional spur | −17.7 dBc @ 5 MHz | −20.8 dBc @ 2 MHz | −16.4 dBc @ 2 MHz |
-| Carrier | — | 2.448003 GHz | 2.448020 GHz |
+| Carrier | - | 2.448003 GHz | 2.448020 GHz |
 | Lock time | ≈ 8 µs | 9.7 µs | 12.88 µs |
-| Settled V_CTRL | — | 0.841 V | 0.8387 V |
-| Period jitter | — | 0.09 ps rms | 0.10 ps rms |
+| Settled V_CTRL | - | 0.841 V | 0.8387 V |
+| Period jitter | - | 0.09 ps rms | 0.10 ps rms |
 | RMS TIE, settled | not reported | 51.8 ps | 211.0 ps |
 | **Phase noise @ 1 MHz** | | | |
 | TIE-spectrum method | −100.8 dBc/Hz | −111.4 dBc/Hz | −104.6 dBc/Hz |
@@ -46,7 +46,7 @@ the revision built here. Every "new" number is measured, not projected.
 
 ### 1a. The same three loops on ONE basis
 
-Each column above used a different K_VCO — the paper assumed 120 MHz/V, the
+Each column above used a different K_VCO - the paper assumed 120 MHz/V, the
 committed README 128.6, and nothing had been measured. Loop bandwidth scales
 linearly with K_VCO, so comparing the reported figures mixes *the design
 changed* with *the assumption changed*.
@@ -73,7 +73,7 @@ Against the published design:
 **This is the answer to your co-authors' request.** The committed revision
 dropped the loop bandwidth by 31.7 % and the phase margin by 10.6° against
 what was published. The revision built here restores the phase margin
-exactly — +0.2° — and brings the bandwidth back to within 9.2 %, while
+exactly - +0.2° - and brings the bandwidth back to within 9.2 %, while
 *keeping* 21.2 dB more 10 MHz rejection than the published filter.
 
 **The method validates against the paper.** Run `compare_designs.py --kvco
@@ -93,13 +93,13 @@ Footnotes:
 
 ## 2. What was changed
 
-**Charge pump** — output devices re-sized for matching at the voltage the loop
+**Charge pump** - output devices re-sized for matching at the voltage the loop
 actually settles to. Only M9 and M5 moved; the mirrors (M11/M3, M2, M6) are
 untouched. Matching was previously nulled at ~0.60 V, which is not where the
 loop sits. Sized at 0.841 V; the transient then settled at 0.8387 V, so the
 assumption held to 2 mV.
 
-**Loop filter** — rebuilt as 5th order, `IN ─[R2]─ MID ─[R5]─ OUT`, with C3
+**Loop filter** - rebuilt as 5th order, `IN ─[R2]─ MID ─[R5]─ OUT`, with C3
 added on OUT. R3/R4 were already the ptap1 guard rings, so the new series
 resistor is R5.
 
@@ -113,20 +113,20 @@ XR5 OUT  net2 SUB! rppd w=2e-6 l=1034.3e-6
 XR1 net1 IN   SUB! rppd w=2e-6 l=373.9e-6
 ```
 
-**Divider** — reverted from rev-3 to v1. The rev-3 cosim applies a different
+**Divider** - reverted from rev-3 to v1. The rev-3 cosim applies a different
 modulus sequence than its own RTL: the modulator is clocked from an
 internally generated `~freq_out`, which `d_cosim` resamples onto the SPICE
 timestep grid. Accumulated phase error is the same magnitude (322 ps rms RTL
 against 327 ps cosim at order 2), so the bug does not change how much jitter
-there is — it corrupts the **spectrum**, which is exactly what this work
+there is - it corrupts the **spectrum**, which is exactly what this work
 measures.
 
 ---
 
 ## 3. What the spur actually depends on
 
-An earlier conclusion in this repository — that the reference spur is a filter
-property and that DC mismatch does not matter — is **wrong**, and the new data
+An earlier conclusion in this repository - that the reference spur is a filter
+property and that DC mismatch does not matter - is **wrong**, and the new data
 is what disproves it.
 
 | \|F(10 MHz)\| | mismatch | measured spur |
@@ -138,13 +138,13 @@ is what disproves it.
 
 The first three track |F(10 MHz)| within 1.5 dB, which is where the old
 conclusion came from. The fourth breaks it: |F| went **up** 270 → 314 Ω and
-I_CP went **up** 36.9 → 50.8 µA, together worth about 4 dB of **degradation** —
+I_CP went **up** 36.9 → 50.8 µA, together worth about 4 dB of **degradation** -
 yet the spur improved 6 dB. Matching is the only other variable, so matching
 is worth roughly 10 dB here.
 
 It does not scale without limit. 30× better DC matching bought 10 dB, not
 30 dB, because the fixed switching-charge asymmetry measured by
-`pulsed_pump.py` — 0.23 pC up against 0.07 pC down, set by device geometry —
+`pulsed_pump.py` - 0.23 pC up against 0.07 pC down, set by device geometry -
 is untouched and now dominates. That is the floor.
 
 ---
@@ -165,14 +165,14 @@ Same circuit, same kind of raw file:
 | source | L(1 MHz) |
 |---|---:|
 | the paper | −100.8 dBc/Hz |
-| `plot_phase_noise.py`, 30–50 µs | −109.0 |
-| `plot_phase_noise.py`, 60–76 µs | −117.9 |
+| `plot_phase_noise.py`, 30-50 µs | −109.0 |
+| `plot_phase_noise.py`, 60-76 µs | −117.9 |
 | `plot_pll_steady_state.py` | −114.6 / −116.0 |
 | `plot_phase_noise_settled.py`, 400 kHz bins | −104.7 |
 | README §9.4 | −111.4 |
 
 A 17 dB spread. README §9.4 documents a correction from −104.7 to −111.4,
-explaining the first as a bin-width artefact — but the second is the same
+explaining the first as a bin-width artefact - but the second is the same
 artefact at finer resolution, not a measurement.
 
 The giveaway on the new run: 100 kHz reads −86.3 dBc/Hz with 12 kHz bins and
@@ -202,12 +202,12 @@ Two results worth noting regardless of the VCO:
 - **At 1 kHz the charge-pump flicker noise sets −81.1 dBc/Hz** and the VCO is
   irrelevant. 40.9 pA/√Hz at 1 kHz falling to a 5.79 pA/√Hz white floor,
   multiplied by N² = 244.8². Fully simulated. Nobody had looked at this.
-- **If the VCO is good, the filter resistors become the limit** — 76 % of the
+- **If the VCO is good, the filter resistors become the limit** - 76 % of the
   noise power at 100 kHz, 88 % at 1 MHz.
 
-Closing the gap needs a Hajimiri ISF extraction (ngspice + Python, ~40–60
+Closing the gap needs a Hajimiri ISF extraction (ngspice + Python, ~40-60
 short transients) or vacask PSS+pnoise. vacask is installed and the PDK is
-converted for it — `libs.tech/vacask/models/` has `sg13g2_svaricaphv_mod.lib`
+converted for it - `libs.tech/vacask/models/` has `sg13g2_svaricaphv_mod.lib`
 and `sg13g2_moslv_mod.lib`, with autonomous-oscillator PSS (`oscillator=1`)
 documented. Whether PSS converges with the 18-node EM inductor network in the
 tank is untested.
@@ -217,7 +217,7 @@ tank is untested.
 ## 5. Regressions
 
 Restoring the 194.6 kHz bandwidth cost three things. They are real trades, not
-measurement scatter — but only the first is a regression against the
+measurement scatter - but only the first is a regression against the
 **published** design, and that distinction matters.
 
 | | committed `ad831ea` | new | |
@@ -228,12 +228,12 @@ measurement scatter — but only the first is a regression against the
 | 2 MHz ΔΣ tone | −20.7 dBc | −16.4 dBc | +4.3 dB |
 | RMS TIE, settled | 51.8 ps | 211.0 ps | 4× |
 
-**The filter noise is new, and it is R5** — the 1034 µm / 134 kΩ resistor the
+**The filter noise is new, and it is R5** - the 1034 µm / 134 kΩ resistor the
 5th order needs, sitting directly on the control line. This one is worse than
 both the committed and the published filter, and it is the item worth
 attention: §4 shows filter resistors dominating the budget above 100 kHz.
 
-**The last two rows are not degradations against the paper — they are a return
+**The last two rows are not degradations against the paper - they are a return
 to it.** The committed revision ran the rev-3 divider, a dithered 12-bit
 MASH 1-1-1; this revision runs rev-1, the first-order modulator driving the
 240/248 dual-modulus divider, because that is what the SMACD 2026 paper
@@ -244,8 +244,8 @@ tone at 10 MHz / 5 = 2 MHz, and the instantaneous phase error per cycle runs
 into hundreds of ps (the table in `xschem/dsm/src/dsm_and_freq_divider.v`
 quotes 515 ps at N = 243.98). The wider loop then passes more of it.
 
-So two causes are superimposed in those rows — the divider revision and the
-bandwidth — and this run does not separate them. The clean experiment is to
+So two causes are superimposed in those rows - the divider revision and the
+bandwidth - and this run does not separate them. The clean experiment is to
 re-run the 100 µs transient with `dsm_and_freq_divider_rev3.so` at the new
 loop bandwidth; rev-3 is still built and selectable (see
 `xschem/dsm/src/README_cosim.md`). What rev-3 cannot do is pass LVS: it has
@@ -267,10 +267,10 @@ inside the container.
 | `pulsed_pump.py` | charge per cycle vs pulse width; fits Q_switch and I | ~10 min |
 | `pll_phase_noise.py` | closed-loop noise budget from per-block `.noise` | ~10 s |
 | `vctrl_ripple.py` | residual ripple on V<sub>CTRL</sub> after lock, and the spur it implies | ~2 min |
-| `loopcalc.py` | analytical loop model — for exploring, not for deciding | library |
+| `loopcalc.py` | analytical loop model - for exploring, not for deciding | library |
 | `blocknetlist.py` | extracts one block from the testbench netlist | library |
-| `after_run.sh` | waits for a transient to finish, then post-processes it | — |
-| `open_monitor.sh` | black/green window showing live ngspice output | — |
+| `after_run.sh` | waits for a transient to finish, then post-processes it | - |
+| `open_monitor.sh` | black/green window showing live ngspice output | - |
 
 `loopcalc.py` treats the resistors as ideal. Measured against
 `verify_netlists.py` it is about 3° **optimistic** on phase margin and 4 dB
@@ -278,7 +278,7 @@ inside the container.
 
 `blocknetlist.py` is shared by `verify_netlists.py`, `match_pump.py`,
 `pulsed_pump.py` and `pll_phase_noise.py`. All four need a single block as a
-standalone subcircuit, and all four used to read `spice/<CELL>.spice` — the
+standalone subcircuit, and all four used to read `spice/<CELL>.spice` - the
 wrong file. `spice/` holds **LVS-mode** netlists, whose `$SUB=SUB!` and
 `$[rppd]` annotations ngspice cannot parse; `simulations/` holds the
 **simulation-mode** form. The helper pulls each block out of
@@ -330,14 +330,14 @@ python3 analysis/loop/pll_phase_noise.py --lvco -123.6
 ```
 
 `plot_lock_time.py` used to report "lock NOT achieved" on this design. **The
-reason given here previously was wrong** — it said the script rounded the ratio
+reason given here previously was wrong** - it said the script rounded the ratio
 to 245 and tested lock against 2.450 GHz. It did not: the rounded `N` was only
 ever printed, and the lock test always used the *measured* settled frequency.
 
 The real cause was the estimator window. At N = 244.8 = 1224/5 the output
 frequency is modulated by the ΔΣ sequence and only returns to its mean once
 every 5 reference periods, so a short window measures the modulation instead of
-averaging it out. Measured on the settled 30–100 µs region of the rev2 run:
+averaging it out. Measured on the settled 30-100 µs region of the rev2 run:
 
 | window | spread of f_inst about its median | vs ±200 ppm |
 |---:|---:|---|
@@ -347,21 +347,21 @@ averaging it out. Measured on the settled 30–100 µs region of the rev2 run:
 | **1224** (5 reference periods) | **±110 ppm** | fits |
 | 2448 | ±79 ppm | fits comfortably |
 
-The default is now 1224 cycles — one whole ΔΣ repeat — and the script reports
+The default is now 1224 cycles - one whole ΔΣ repeat - and the script reports
 **coarse lock (±200 ppm) at 18.753 µs** and `N = 244.806`. The ±10 ppm "fine
 lock" is still reported as not achieved, and that is honest rather than a loop
 failure: the estimator's own ΔΣ residual is ±79 ppm even at 2448 cycles, so
 ±10 ppm is below the measurement floor.
 
 Note that 18.753 µs is a *different definition* from the 12.88 µs quoted by
-`plot_pll_results.py` — ±200 ppm held continuously, against that script's own
+`plot_pll_results.py` - ±200 ppm held continuously, against that script's own
 settling criterion. Quote the criterion with the number.
 
 ---
 
 ## 8. Open
 
-1. Phase noise — the VCO term is assumed, so the −105 dBc/Hz target is
+1. Phase noise - the VCO term is assumed, so the −105 dBc/Hz target is
    straddled rather than settled: −98.5 dBc/Hz at the paper's −100 dBc/Hz VCO
    anchor, −107.3 at a −123.6 one. Closing it needs ISF extraction or vacask
    PSS+pnoise. Note that above ~100 kHz the design is already limited by the
@@ -371,7 +371,7 @@ settling criterion. Quote the criterion with the number.
    ~90 dB above the computed noise floor at that offset, so it, and not the
    noise, is what limits this PLL.
 3. Only the typical corner has been run.
-4. The layout is stale against the current schematics — more so than the
+4. The layout is stale against the current schematics - more so than the
    R5/C3 addition alone. As extracted on 25 Sep the LOOP_FILTER layout has
    two 407.2 µm resistors where the schematic now has three (373.9, 367.0,
    1034.3 µm), and its 48.34 µm MIM cap is m=16 against m=48. The CHARGE_PUMP

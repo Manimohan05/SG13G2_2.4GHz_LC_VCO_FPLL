@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VCO Tuning Curve — Publication Figure
+VCO Tuning Curve - Publication Figure
 """
 
 import os, sys

@@ -21,10 +21,10 @@ gain is
             2 pi                 s           N            N * s
 ```
 
-- `I_CP / 2π` — phase error in radians to pump current in amps
-- `F(s)` — the loop filter, in **ohms**: volts at V_CTRL per amp of pump current
-- `2π K_VCO / s` — control volts to output phase (the VCO integrates)
-- `1 / N` — the divider
+- `I_CP / 2π` - phase error in radians to pump current in amps
+- `F(s)` - the loop filter, in **ohms**: volts at V_CTRL per amp of pump current
+- `2π K_VCO / s` - control volts to output phase (the VCO integrates)
+- `1 / N` - the divider
 
 Three consequences worth internalising:
 
@@ -34,8 +34,8 @@ Three consequences worth internalising:
 2. **Loop bandwidth scales linearly with I_CP and with K_VCO.** A 10 % error
    in K_VCO is a 10 % error in every bandwidth number you quote.
 3. **Where a disturbance enters decides how it is filtered.** VCO noise is
-   high-pass filtered by `1/(1+T)`; anything at the input — reference,
-   divider, pump — is low-pass filtered by `N·T/(1+T)`. This is why in-band
+   high-pass filtered by `1/(1+T)`; anything at the input - reference,
+   divider, pump - is low-pass filtered by `N·T/(1+T)`. This is why in-band
    noise is dominated by the pump and out-of-band by the VCO.
 
 ---
@@ -57,13 +57,13 @@ mismatch = (|I_up| - |I_dn|) / I_CP
 **The subtlety that matters.** Mismatch is a strong function of output
 voltage, because the two branches are mirrored through different device
 types and their output conductances differ. The published pump was matched
-at about 0.60 V — that is where its −5.8 % figure was taken. But the loop
+at about 0.60 V - that is where its −5.8 % figure was taken. But the loop
 does not sit at 0.60 V. It sits wherever V_CTRL settles, which for this
 design is **0.8387 V**, and at that voltage the same pump is −10.9 %.
 
 So: **measure matching at the settled V_CTRL, not at mid-rail.** Get the
 settled value from a closed-loop transient first, then size the pump there.
-Done that way, sizing at 0.841 V produced a loop that settled at 0.8387 V —
+Done that way, sizing at 0.841 V produced a loop that settled at 0.8387 V -
 the assumption closed on itself to 2 mV.
 
 **What the DC number does not tell you.** The pump never reaches DC in
@@ -100,20 +100,20 @@ PM  = 180 deg + arg T(f_c)
 only the final crossing is the real bandwidth.
 
 **Why the real netlist and not a formula.** `analysis/loop/loopcalc.py`
-treats the resistors as ideal. They are not — R5 is 1034 µm of 2 µm-wide
+treats the resistors as ideal. They are not - R5 is 1034 µm of 2 µm-wide
 rppd poly with real distributed capacitance to substrate. Measured against
 the AC sweep, the ideal model is about **3° optimistic on phase margin** and
 **4 dB pessimistic on 10 MHz rejection**. Use the model to explore the design
 space quickly; use the AC sweep to decide.
 
-**Validation.** Run `compare_designs.py --kvco 120` — the paper's own K_VCO
-assumption — and the published filter comes back at 198.7 kHz / 59.4°
+**Validation.** Run `compare_designs.py --kvco 120` - the paper's own K_VCO
+assumption - and the published filter comes back at 198.7 kHz / 59.4°
 against the paper's stated 199.7 kHz / 60.0°. That agreement is what makes
 the rest of the comparison trustworthy.
 
 ---
 
-## 3. K_VCO — and why it is easy to get wrong
+## 3. K_VCO - and why it is easy to get wrong
 
 **Script:** `analysis/loop/measure_kvco.py`
 
@@ -124,7 +124,7 @@ then **count interpolated rising edges** over the settled window:
 f_out = (number of edges - 1) / (t_last - t_first)
 ```
 
-**Mistake 1 — using an FFT peak.** The first version of this script took the
+**Mistake 1 - using an FFT peak.** The first version of this script took the
 FFT peak. With 400 ns of settled data the bin width is 2.5 MHz, so every
 frequency was quantised onto a 2.5 MHz grid, consecutive points came back
 exactly 5.00 MHz apart, and one interval reported a "local K_VCO" of
@@ -132,7 +132,7 @@ exactly 5.00 MHz apart, and one interval reported a "local K_VCO" of
 landed anywhere between 132 and 134 MHz/V. Edge counting over the same
 window resolves the period to a few parts in 10⁵.
 
-**Mistake 2 — using the full-range straight-line fit.** The tuning curve is
+**Mistake 2 - using the full-range straight-line fit.** The tuning curve is
 not a straight line; the varactor C(V) flattens at both ends. Measured:
 
 ```
@@ -145,7 +145,7 @@ Loop gain is set by the **local slope at the operating point**. Quoting the
 full-range fit understates f_c by about 1 %. The paper's 120 MHz/V is 8 %
 low against the netlist.
 
-**Mistake 3 — comparing frequencies measured with different integrators.**
+**Mistake 3 - comparing frequencies measured with different integrators.**
 `simulations/LC_VCO_tb.spice` reports 2.43797 GHz at V_CTRL = 0.80 V while
 `measure_kvco.py` reports 2.45538 GHz at the same voltage. Neither is wrong
 about its own run; they use different solver settings, and an LC oscillator
@@ -154,13 +154,13 @@ the integration method and the step:
 
 | method | step | f_osc | vs trapezoidal at 5 ps |
 |---|---|---:|---:|
-| trapezoidal (ngspice default) | 5 ps | 2.45538 GHz | — |
+| trapezoidal (ngspice default) | 5 ps | 2.45538 GHz | - |
 | gear | 5 ps | 2.45179 GHz | −3.6 MHz |
 | trapezoidal | 10 ps | 2.45172 GHz | −3.7 MHz |
 | **gear** | **10 ps** | **2.43797 GHz** | **−17.4 MHz** |
 
-Gear is numerically damped — it deliberately loses energy to stay stable on
-stiff circuits — and a resonator answers that damping by shifting frequency.
+Gear is numerically damped - it deliberately loses energy to stay stable on
+stiff circuits - and a resonator answers that damping by shifting frequency.
 A coarse step does the same. Together they cost **17.4 MHz, far more than
 the 7.3 MHz the two cost separately**, so they do not simply add.
 
@@ -169,8 +169,8 @@ reaches the top of the band and claiming it does not.
 
 Two practical rules:
 
-- For an **absolute** oscillator frequency — tuning range, whether the band
-  is covered — use the default trapezoidal integrator and at least 80 points
+- For an **absolute** oscillator frequency - tuning range, whether the band
+  is covered - use the default trapezoidal integrator and at least 80 points
   per cycle (5 ps at 2.4 GHz). `measure_kvco.py` does.
 - For **K_VCO itself** this matters much less, because the sweep uses one
   method at every point and a roughly uniform offset largely cancels in the
@@ -178,7 +178,7 @@ Two practical rules:
   another.
 
 `simulations/LC_VCO_tb.spice` keeps `method=gear` because the full closed
-loop needs it to converge. That is the right choice for that deck — just do
+loop needs it to converge. That is the right choice for that deck - just do
 not read a tuning point off it.
 
 ---
@@ -189,7 +189,7 @@ not read a tuning point off it.
 closed-loop transient
 
 **Where it comes from physically.** Every reference cycle the pump injects a
-net error charge — from UP/DN mismatch, from the switching-charge asymmetry,
+net error charge - from UP/DN mismatch, from the switching-charge asymmetry,
 from clock feedthrough. That is a disturbance at exactly `f_ref` = 10 MHz,
 it reaches V_CTRL through `F(j·2π·10 MHz)`, and the VCO converts it to FM
 sidebands at ±10 MHz around the carrier.
@@ -206,7 +206,7 @@ noise:** the spur is **deterministic**. It is a discrete tone at a known
 frequency, and a noiseless transient reproduces deterministic content
 exactly. This is the one spectral number from the transient you can trust.
 
-**Two design levers, and their relative size** — this was gotten wrong in
+**Two design levers, and their relative size** - this was gotten wrong in
 this repository once, so it is worth stating with the evidence:
 
 | \|F(10 MHz)\| | UP/DN mismatch | measured spur |
@@ -236,8 +236,8 @@ L_sideband = 20*log10( K_VCO * V_ripple_pk / (2 * f_ripple) )     [dBc]
 
 Take the settled window, interpolate V_CTRL onto a uniform grid, window it,
 FFT it, and read the amplitude at 10 MHz. The two routes share no
-intermediate step — one uses CLK_OUT edge times, the other the analogue node
-voltage — so agreement between them is a real check rather than a
+intermediate step - one uses CLK_OUT edge times, the other the analogue node
+voltage - so agreement between them is a real check rather than a
 restatement.
 
 On this design they agree inside 1.4 dB:
@@ -259,7 +259,7 @@ Three traps:
   10 MHz component inside that is 0.07 mV. Always decompose before judging.
 
 The low-frequency bins are worth reading on their own. The published run
-shows 0.083 mV at 50 kHz — that is the first-order modulator's limit cycle
+shows 0.083 mV at 50 kHz - that is the first-order modulator's limit cycle
 sitting *inside* the loop bandwidth, which the loop tracked as a periodic
 phase slip every 25.5 µs. After the control word was changed the same
 measurement shows the content moved out to 350 kHz and 12 dB down. That is
@@ -267,13 +267,13 @@ how to confirm the slip fix is still holding rather than assuming it.
 
 ---
 
-## 5. Phase noise — the part that is most often misreported
+## 5. Phase noise - the part that is most often misreported
 
 ### What a transient can and cannot give you
 
 `plot_pll_results.py` also prints an `L(f)` curve from the same phase data.
 **That curve is not phase noise.** An ngspice `.tran` integrates no device
-noise — no thermal, no flicker, nothing. What gets spectrumed is a *line
+noise - no thermal, no flicker, nothing. What gets spectrumed is a *line
 spectrum*: discrete ΔΣ tones sitting on a numerical and leakage floor. The
 level between the tones is not a noise density; it is total deterministic
 power divided among however many FFT bins you happened to choose.
@@ -282,8 +282,8 @@ power divided among however many FFT bins you happened to choose.
 moves. On the 100 µs run, the 100 kHz offset reads −86.3 dBc/Hz with 12 kHz
 bins and −74.4 dBc/Hz with 24 kHz bins. A real noise density cannot do that.
 
-This is why the number quoted for this design has ranged over 17 dB —
-−100.8, −104.7, −109.0, −111.4, −114.6, −117.9 dBc/Hz — all from the same
+This is why the number quoted for this design has ranged over 17 dB -
+−100.8, −104.7, −109.0, −111.4, −114.6, −117.9 dBc/Hz - all from the same
 kind of raw file, differing only in window and estimator. An earlier README
 revision "corrected" −104.7 to −111.4 on the grounds that the first used
 400 kHz bins. The correction was in the right direction but the second
@@ -298,15 +298,15 @@ transfer function:
 
 | source | how it is obtained | transfer to output phase |
 |---|---|---|
-| filter resistors | ngspice `.noise` on the real filter — the filter is linear, so `.noise` is exactly valid | `v_n · 2πK_VCO / (s(1+T))` |
+| filter resistors | ngspice `.noise` on the real filter - the filter is linear, so `.noise` is exactly valid | `v_n · 2πK_VCO / (s(1+T))` |
 | charge pump | ngspice `.noise` at the settled operating point, scaled by the on-time duty `t_on/T_ref` | `i_n · F(s) · 2πK_VCO / (s(1+T))` |
 | VCO | **cannot be done in ngspice** | `φ_vco / (1+T)` |
 | divider / reference | input-referred | `φ_in · N·T/(1+T)` |
 
 One practical trap: probing the pump's output node returns exactly zero
 noise, because the ideal source that sets the operating point clamps it. Use
-a current-controlled source — `Hsense NI 0 Vsense 1` makes `v(NI)` equal to
-`i(Vsense)·1 Ω` — and read the noise there instead.
+a current-controlled source - `Hsense NI 0 Vsense 1` makes `v(NI)` equal to
+`i(Vsense)·1 Ω` - and read the noise there instead.
 
 ### The gap
 
@@ -333,7 +333,7 @@ vco_leeson.py` puts a Leeson bound on it using only measured quantities:
 | tail current | 595.6 µA | 0 V sense source in the tail leg |
 | loaded tank Q at f0 | 16.91 | `simulations/LC_VCO_tankQ_tb.spice` |
 | tank R_p, differential | 989 Ω | same AC sweep |
-| tank power P_sig | 306.4 µW | V_diff² / 2R_p — 43 % of the 714.7 µW core |
+| tank power P_sig | 306.4 µW | V_diff² / 2R_p - 43 % of the 714.7 µW core |
 
     L(df) = 10 log10[ (2 F k T / P_sig) (f0 / (2 Q df))^2 ]
 
@@ -354,7 +354,7 @@ figure is the FFT artefact described above rather than this VCO's noise.
 
 Two caveats. The Q is measured with a *lossless* padding capacitor standing
 in for the active devices, so it is an upper bound and the real floor is
-somewhat higher. And Leeson covers only the thermal 1/f² region — valid at
+somewhat higher. And Leeson covers only the thermal 1/f² region - valid at
 1 MHz for a 2.4 GHz oscillator, not near the 1/f³ corner.
 
 Two conclusions that hold regardless of the VCO:
@@ -362,7 +362,7 @@ Two conclusions that hold regardless of the VCO:
 - **At 1 kHz the charge-pump flicker noise sets the floor at −81.1 dBc/Hz.**
   40.9 pA/√Hz at 1 kHz, multiplied by `N² = 244.8²` because it enters at the
   loop input. Fully simulated, nothing assumed.
-- **If the VCO is good, the filter resistors become the limit** — 76 % of the
+- **If the VCO is good, the filter resistors become the limit** - 76 % of the
   noise power at 100 kHz.
 
 ### Closing the gap
@@ -372,15 +372,15 @@ Two honest routes, neither yet done:
 1. **Hajimiri ISF extraction.** Inject a charge impulse into the tank at
    phase θ, measure the resulting steady-state phase shift, sweep θ over a
    period to get Γ(θ). Then `L(f)` follows from Γ_rms and the device noise
-   currents. Pure ngspice plus a Python driver, roughly 40–60 short
+   currents. Pure ngspice plus a Python driver, roughly 40-60 short
    transients. Nothing assumed.
 2. **vacask PSS + pnoise.** vacask is installed in the container and the PDK
-   is already converted for it — `libs.tech/vacask/models/` contains
+   is already converted for it - `libs.tech/vacask/models/` contains
    `sg13g2_svaricaphv_mod.lib` and `sg13g2_moslv_mod.lib`. It supports
    autonomous-oscillator PSS (`oscillator=1`, shooting Newton with the
    period as an extra unknown) and `pnoise` on the converged limit cycle.
    One deck instead of sixty transients, if PSS converges with the 18-node
-   EM inductor network in the tank — untested.
+   EM inductor network in the tank - untested.
 
 Doing both would give two independent numbers for the same quantity, which
 is a far stronger claim for a paper than either alone.
@@ -391,13 +391,13 @@ is a far stronger claim for a paper than either alone.
 
 **Script:** `plot_pll_results.py`, from `simulations/LC_VCO_FPLL_tb.spice`
 
-The deck runs `tran 10p 100u` — 10 ps steps resolve the 2.4 GHz edges, and
+The deck runs `tran 10p 100u` - 10 ps steps resolve the 2.4 GHz edges, and
 100 µs gives enough settled data for 12 kHz FFT bins. It takes about 6 hours
 and produces a 1.3 GB rawfile.
 
 Lock time and the settled level are found **from the data**, not assumed.
 Earlier scripts hard-coded a settled window; `plot_phase_noise_settled.py`
-defaulted to 55–75 µs, which was sized for the older 40 µs runs and never
+defaulted to 55-75 µs, which was sized for the older 40 µs runs and never
 revisited.
 
 **Do not use `plot_lock_time.py` on this design.** It is an integer-N script:
@@ -407,7 +407,7 @@ at N = 244.8 → 2.448 GHz.
 
 Practical notes for the long run:
 
-- Launch it detached — `setsid nohup ngspice -b ... &` — so it is parented to
+- Launch it detached - `setsid nohup ngspice -b ... &` - so it is parented to
   init. A simulation started as a child of an xterm dies when that window
   closes; that cost one run at 0.5 µs.
 - Do not use `stop`/`resume` checkpointing on this circuit. It works on
@@ -426,9 +426,9 @@ most, so it comes first.
 Xschem emits the same schematic two ways, selected by the `lvs_netlist`
 variable (menu: *Simulation → LVS → LVS netlist + Top level is a .subckt*):
 
-| | `spice/` — LVS mode | `simulations/` — simulation mode |
+| | `spice/` - LVS mode | `simulations/` - simulation mode |
 |---|---|---|
-| top cell | `.subckt LOOP_FILTER OUT IN GND SUB!` | `**.subckt …` — commented out |
+| top cell | `.subckt LOOP_FILTER OUT IN GND SUB!` | `**.subckt …` - commented out |
 | pins | `*.PININFO OUT:O IN:I GND:B` | `*.opin OUT` / `*.ipin IN` / `*.iopin GND` |
 | transistor | `MM9 VCP Vbp net3 NW sg13_lv_pmos w=179.96u l=2u ng=22` | `XM9 … sg13_lv_pmos w=179.96u l=2u ng=22 m=1 mm_ok=1` |
 | resistor | `RR2 net2 IN 47.6k $SUB=SUB! $[rppd] w=2e-6 l=367.0e-6 b=0` | `XR2 net2 IN SUB! rppd w=2e-6 l=367.0e-6 m=1 b=0 mm_ok=1` |
@@ -439,7 +439,7 @@ Neither file works in the other's tool. `$SUB=` and `$[rppd]` are Xschem
 annotations that ngspice cannot parse, and a commented-out `.subckt` gives LVS
 no top cell to compare. **Default-mode netlisting produces the simulation
 form**, so regenerating a `spice/` file without setting `lvs_netlist` quietly
-replaces an LVS reference with something LVS cannot read. Nothing errors — the
+replaces an LVS reference with something LVS cannot read. Nothing errors - the
 file looks plausible, and the device values in it are correct.
 
 Regenerate a `spice/` cell like this:
@@ -453,7 +453,7 @@ sed "1s|^\*\* sch_path: $(pwd)/|** sch_path: |" simulations/LOOP_FILTER.spice \
 rm simulations/LOOP_FILTER.spice
 ```
 
-`lvs_ignore=1` additionally enables the code blocks gated on it — the inlined
+`lvs_ignore=1` additionally enables the code blocks gated on it - the inlined
 standard-cell library that the top-level LVS netlist needs. Verify the mode
 took by checking that line 2 is a real `.subckt`, not `**.subckt`.
 
@@ -495,15 +495,15 @@ outside the repository. Those testbenches are post-layout; if you are
 working pre-layout, do not re-netlist them, and check `git diff` if you did.
 
 **Where netlists land.** `xschemrc` sets `netlist_dir` to `[pwd]/simulations`,
-so Xschem must be started from the repository root and *every* netlist —
-block cells included — is written into `simulations/`, not into `spice/`.
+so Xschem must be started from the repository root and *every* netlist -
+block cells included - is written into `simulations/`, not into `spice/`.
 Anything destined for `spice/` has to be moved across by hand. A sync check
 that compares `spice/<CELL>.spice` against a copy of itself passes trivially
 and proves nothing; generate into `simulations/` and diff from there.
 
 (There is also a `.xschemrc` in the repository root, left from the IHP
 reference flow, which sets a *different* `netlist_dir`. Xschem reads
-`xschemrc`, not `.xschemrc`, so the dotted file has no effect — do not edit
+`xschemrc`, not `.xschemrc`, so the dotted file has no effect - do not edit
 it expecting a change.)
 
 ---
@@ -525,7 +525,7 @@ driving-point impedance is
 Forget the minus sign and capacitance comes out negative and negative resistance comes out
 positive. Both decks below already include it.
 
-### Varactor C-V — `simulations/LC_VCO_varactor_tb.spice`
+### Varactor C-V - `simulations/LC_VCO_varactor_tb.spice`
 
 The pair `XC2 || XC3` is driven at 2.44 GHz with `VCTRL` acting as the AC virtual ground,
 exactly as the pair sits in `LC_VCO`, and C = 1/(2*pi*f*Im Z_diff). Output:
@@ -536,7 +536,7 @@ curve: the pair falls by 104.1 fF, and the measured 2.3840 -> 2.4906 GHz swing n
 whole tank to fall by 93.3 fF at L_diff = 4.000 nH. Agreement to 11 %, the rest being the
 varactor's own bias-dependent parasitics.
 
-### Start-up margin — `simulations/LC_VCO_startup_tb.spice`
+### Start-up margin - `simulations/LC_VCO_startup_tb.spice`
 
 The core is flattened to the top level so `OUTp`/`OUTn` are reachable. At each tail bias,
 `Re Z_diff` is read at resonance (where `Im Z_diff` crosses zero):

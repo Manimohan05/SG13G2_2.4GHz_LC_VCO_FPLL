@@ -115,7 +115,7 @@ def main():
         f, l_db = f[keep], 10 * np.log10(s[keep] / 2)     # L(f) = S_phi / 2
         l_free = remove_tones(f, l_db)
         l1, l10 = (np.interp(x, f, l_free) for x in (1e6, 10e6))
-        label = f"{t0*1e6:.0f}–{t1*1e6:.0f} µs"
+        label = f"{t0*1e6:.0f}-{t1*1e6:.0f} µs"
         print(f"{label:16s}  {f0/1e9:.5f}   {l1:8.1f}  {l10:8.1f}")
         ax1.semilogx(f, l_db, color=col, lw=0.8, alpha=0.30)
         ax1.semilogx(f, l_free, color=col, lw=1.8, label=f"window {n_win}, tones removed")

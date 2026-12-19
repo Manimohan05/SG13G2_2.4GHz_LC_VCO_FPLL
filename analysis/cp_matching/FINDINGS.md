@@ -1,7 +1,7 @@
 # Charge-pump matching and the reference spur
 
 Worked in the `iic-osic-tools` container against the real SG13G2 models.
-**Nothing in `xschem/`, `spice/` or `gds/` was modified** — everything here is new.
+**Nothing in `xschem/`, `spice/` or `gds/` was modified** - everything here is new.
 
 ## Headline
 
@@ -18,7 +18,7 @@ Re-sizing the charge pump will not move the spur. The levers are in the divider.
 |---|---|---|
 | I_CP | **49 µA** (50.2 µA at V_CTRL = 0.6 V) | DC sweep, `cp_dc_match.spice` |
 | Up/down mismatch at 0.6 V | **−5.8 %** (sink stronger) | same |
-| Mismatch over 0.3–0.9 V | +1.9 % … −12.2 % | same |
+| Mismatch over 0.3-0.9 V | +1.9 % … −12.2 % | same |
 | Currents cross at | V_CP = 0.365 V | same |
 | PFD reset width, UP | **348 ps** | transient, `pfd_ton.spice` |
 | PFD reset width, DN | **331 ps** | same |
@@ -38,7 +38,7 @@ be corrected to 50 µA.
 | ΔΣ dither (I_CP × 8 × T_VCO) | **160.7 fC** | **166× / +44 dB** |
 
 The divider switches between 240 and 248, so a single modulus decision moves the
-feedback edge by **8 VCO periods = 3.3 ns** — ten times the PFD reset pulse. The
+feedback edge by **8 VCO periods = 3.3 ns** - ten times the PFD reset pulse. The
 charge pump sees that every reference cycle.
 
 ## Model vs measurement
@@ -72,11 +72,11 @@ W_NB     mismatch@0.6V   worst 0.3-0.9V
 The sink current is set by the **mirror** (the PMOS leg feeding the `Vbn` diode), and
 `W_NB` scales the diode `MM2` and the output `MM5` together, so the 1:1 mirror ratio is
 untouched. What remains is a **V_DS difference** between the PMOS and NMOS output
-branches as V_CP swings — channel-length modulation, not sizing.
+branches as V_CP swings - channel-length modulation, not sizing.
 
 Structural fixes, in order of effectiveness:
 
-1. **Active matching** — a unity-gain amplifier holding the off-branch drain at V_CP,
+1. **Active matching** - a unity-gain amplifier holding the off-branch drain at V_CP,
    so both branches always see the same V_DS. This is the standard solution.
 2. **Cascode** the output devices to raise r_ds.
 3. Longer channels (already 2 µm, little headroom left).
@@ -91,7 +91,7 @@ Structural fixes, in order of effectiveness:
 | CP active matching | ~0 dB on the spur | Still worth it for loop-gain linearity |
 
 The ΔΣ is **synthesised RTL** (`rtl/`), so a MASH 1-1-1 is a contained change that does
-not touch any analog layout — by far the best effort-to-benefit ratio here.
+not touch any analog layout - by far the best effort-to-benefit ratio here.
 
 ## Files
 

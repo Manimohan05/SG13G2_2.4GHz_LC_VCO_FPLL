@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PLL Key Signals  62 us to 64 us  — Presentation / Slide Figure
+PLL Key Signals  62 us to 64 us  - Presentation / Slide Figure
 ================================================================
 Extracts 6 signals from tb_LC_VCO_FPLL_100u.raw.
 
@@ -10,9 +10,9 @@ Signal flow order (top -> bottom):
   ③ v(xpll.up)       PFD UP pulse
   ④ v(xpll.dn)       PFD DN pulse
   ⑤ v(xpll.vctrl)    VCO Control Voltage  (loop filter output)
-  ⑥ v(clk_out)       Output Clock         (VCO output) — ZOOMED x-axis
+  ⑥ v(clk_out)       Output Clock         (VCO output) - ZOOMED x-axis
 
-Panels ①–⑤ share the 62–64 us (2000 ns) time axis.
+Panels ①-⑤ share the 62-64 us (2000 ns) time axis.
 Panel ⑥  uses a 20 ns zoom window to show individual 2.4 GHz cycles.
 A shaded marker on panel ① shows where the zoom region sits.
 
@@ -47,7 +47,7 @@ CLK_ZOOM_END   = 63.020e-6
 FETCH_START = T_START
 FETCH_END   = T_END
 
-DOWNSAMPLE = 1    # no downsampling — only ~245 k pts in 2 us
+DOWNSAMPLE = 1    # no downsampling - only ~245 k pts in 2 us
 
 # ── Signal flow order ─────────────────────────────────────────────────────────
 SIGNALS = [
@@ -74,7 +74,7 @@ PANELS = [
     ("v(xpll.up)",      "PFD  UP",                              "#15803D", 2, 0),
     ("v(xpll.dn)",      "PFD  DN",                              "#6D28D9", 0, 1),
     ("v(xpll.vctrl)",   "VCO Control Voltage",                  "#0E7490", 1, 1),
-    ("v(clk_out)",      "Output Clock  (VCO, 2.4 GHz) — 20 ns zoom",
+    ("v(clk_out)",      "Output Clock  (VCO, 2.4 GHz) - 20 ns zoom",
                                                                  "#B91C1C", 2, 1),
 ]
 
@@ -178,7 +178,7 @@ def plot_slide(signals, save_base):
             "ytick.major.size" : 4,
         })
 
-        # ── 16:9 figure — fills one slide ─────────────────────────────
+        # ── 16:9 figure - fills one slide ─────────────────────────────
         fig = plt.figure(figsize=(14.0, 7.5))
         gs  = fig.add_gridspec(
             3, 2,
@@ -262,7 +262,7 @@ def plot_slide(signals, save_base):
             if is_zoom:
                 ax.set_facecolor("#FFF5F5")
                 ax.annotate(
-                    f"63.000 – 63.020 µs  (20 ns window)",
+                    f"63.000 - 63.020 µs  (20 ns window)",
                     xy=(0.02, 0.90), xycoords="axes fraction",
                     fontsize=9, color="#B91C1C",
                     bbox=dict(boxstyle="round,pad=0.2", fc="white",
@@ -279,8 +279,8 @@ def plot_slide(signals, save_base):
 
         # ── Overall title ─────────────────────────────────────────────
         fig.suptitle(
-            "2.4 GHz Fractional-N PLL  —  Settled Waveforms  "
-            "[62 µs – 64 µs]     SG13G2 130 nm BiCMOS",
+            "2.4 GHz Fractional-N PLL  -  Settled Waveforms  "
+            "[62 µs - 64 µs]     SG13G2 130 nm BiCMOS",
             fontsize=14, fontweight="bold", y=0.99,
         )
 

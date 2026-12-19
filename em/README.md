@@ -1,4 +1,4 @@
-# Inductor EM flow — GDS to SPICE, open source
+# Inductor EM flow - GDS to SPICE, open source
 
 Takes the spiral inductor **layout** and produces the **SPICE model** the VCO
 schematic instantiates, using only open-source tools. It is intended to replace
@@ -17,7 +17,7 @@ the Ansys HFSS step that produced the taped-out model (archived in
 gds/blocks/4nH_INDUCTOR.gds
         │  read + flatten polygons, map GDS layers to the SG13G2 stackup
         ▼
-   OpenEMS FDTD  (0–12 GHz, graded mesh, real BEOL stack and substrate)
+   OpenEMS FDTD  (0-12 GHz, graded mesh, real BEOL stack and substrate)
         │  raw 2-port S-parameters
         ▼
    two-step open-short de-embedding
@@ -41,7 +41,7 @@ schematic change.
 cd em
 pip install -r requirements.txt
 
-# what the EM model will contain — no solver needed
+# what the EM model will contain - no solver needed
 python scripts/run_pipeline.py --config config/inductor_4nH.yaml --stage geom
 
 # full run (the `em` stage needs OpenEMS installed)
@@ -108,7 +108,7 @@ S-parameters are fitted to a shared pole set,
 
 - each port senses its incident wave, `u_i = V_i + Z0·I_i`, with an ammeter,
   a controlled source and a 1 Ω sense node;
-- each pole becomes a first-order state node driven by `u_j` — real poles are a
+- each pole becomes a first-order state node driven by `u_j` - real poles are a
   single RC, complex pairs a cross-coupled pair, matching the fit basis exactly
   so residues drop in as transconductances;
 - the reflected wave `y_i = Σ_j S_ij·u_j` is accumulated on a 1 Ω node and
@@ -118,7 +118,7 @@ Only `R`, `C`, `V`, `E`, `G` and `F` elements are emitted, so it loads in
 ngspice with no extra options.
 
 `scripts/mna.py` is a small AC circuit solver used by `check` and `validate` to
-confirm the generated netlist really does reproduce the target response —
+confirm the generated netlist really does reproduce the target response -
 without needing ngspice in the loop.
 
 ## Configuration
@@ -137,9 +137,9 @@ python scripts/sg13g2_stackup.py     # print the parsed stackup
 
 | Layer | GDS | z range (µm) | Thickness | σ (S/m) |
 |---|---|---|---|---|
-| TopMetal2 | 134 | 11.2303 – 14.2303 | 3.00 | 3.03e7 |
-| TopVia2 | 133 | 8.4303 – 11.2303 | 2.80 | 3.14e6 |
-| TopMetal1 | 126 | 6.4303 – 8.4303 | 2.00 | 2.78e7 |
+| TopMetal2 | 134 | 11.2303 - 14.2303 | 3.00 | 3.03e7 |
+| TopVia2 | 133 | 8.4303 - 11.2303 | 2.80 | 3.14e6 |
+| TopMetal1 | 126 | 6.4303 - 8.4303 | 2.00 | 2.78e7 |
 
 ## De-embedding
 
@@ -151,7 +151,7 @@ point the config at them, and the flow removes both shunt and series parasitics:
 Y_dut = ( (Y_meas − Y_open)^-1 − (Y_short − Y_open)^-1 )^-1
 ```
 
-Skipping this is the most common way to get a wrong on-chip inductor model — pad
+Skipping this is the most common way to get a wrong on-chip inductor model - pad
 capacitance alone moves the apparent SRF substantially.
 
 > **No open/short structures exist.** `open_s2p` and `short_s2p` are `null` in every
@@ -195,6 +195,6 @@ to roughly overnight.
 - Mesh refinement (`refined_cellsize_um`) dominates both runtime and accuracy.
   Conductor loss at 2.45 GHz sits in a thin skin at the trace edges; a coarse
   mesh smears it and reports an optimistically high Q.
-- `scripts/gds_geometry.py` is a self-contained GDSII reader — no gdstk/gdspy
+- `scripts/gds_geometry.py` is a self-contained GDSII reader - no gdstk/gdspy
   dependency. It handles SREF/AREF, rotation, magnification and mirroring, and
   converts paths to polygons.

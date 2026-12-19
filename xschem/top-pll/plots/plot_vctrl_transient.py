@@ -2,7 +2,7 @@
 """
 VCO Control Voltage Transient  0 to 65 us
 ==========================================
-Plots v(xpll.vctrl) over the full 0–65 us range to show the PLL
+Plots v(xpll.vctrl) over the full 0-65 us range to show the PLL
 lock-in transient, with a zoom inset of the settled region.
 
 Saves
@@ -28,7 +28,7 @@ import scienceplots  # noqa: F401
 # ── Time window ───────────────────────────────────────────────────────────────
 T_START    = 0.0
 T_END      = 65e-6
-DOWNSAMPLE = 60      # 7.96 M pts / 60 ≈ 133 k pts — smooth for a slow signal
+DOWNSAMPLE = 60      # 7.96 M pts / 60 ≈ 133 k pts - smooth for a slow signal
 
 # ── Zoom inset window (settled ripple) ───────────────────────────────────────
 ZOOM_START = 60e-6
@@ -36,10 +36,10 @@ ZOOM_END   = 65e-6
 
 # ── Colours ───────────────────────────────────────────────────────────────────
 C_VCTRL  = "#0E7490"   # teal
-C_SETTLE = "#15803D"   # green  – settled level line
-C_LOCK   = "#B45309"   # amber  – lock-time marker
+C_SETTLE = "#15803D"   # green  - settled level line
+C_LOCK   = "#B45309"   # amber  - lock-time marker
 C_BAND   = "#D97706"   # amber fill for tolerance band
-C_ZOOM   = "#6D28D9"   # violet – inset border
+C_ZOOM   = "#6D28D9"   # violet - inset border
 
 
 # ---------------------------------------------------------------------------
@@ -211,8 +211,8 @@ def plot_vctrl(t, v, save_base):
 
         # ── Title ─────────────────────────────────────────────────────
         ax.set_title(
-            "VCO Control Voltage — Lock-In Transient   "
-            "[0 µs – 65 µs]     SG13G2 130 nm BiCMOS  |  2.4 GHz FPLL",
+            "VCO Control Voltage - Lock-In Transient   "
+            "[0 µs - 65 µs]     SG13G2 130 nm BiCMOS  |  2.4 GHz FPLL",
             fontsize=13, fontweight="bold", pad=8,
         )
 
@@ -237,7 +237,7 @@ def plot_vctrl(t, v, save_base):
         axin.yaxis.set_major_formatter(
             ticker.FuncFormatter(lambda val, _: f"{val:.3f}"))
         axin.tick_params(labelsize=8)
-        axin.set_title("Settled ripple (60–65 µs)",
+        axin.set_title("Settled ripple (60-65 µs)",
                        fontsize=8.5, pad=3, color=C_ZOOM)
         for sp in axin.spines.values():
             sp.set_edgecolor(C_ZOOM)

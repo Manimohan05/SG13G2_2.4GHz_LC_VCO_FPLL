@@ -108,7 +108,7 @@ def find_rising_crossings(t, v, threshold=THRESHOLD):
 def jitter_fft_spectrum(t_cross, zpad=ZPAD):
     # Phase referenced to a unity-amplitude carrier (not period jitter normalised
     # to its own largest bin, which for this PLL is the 5 MHz divider tone and
-    # silently moved the 0 dBc reference — see plot_reference_spur.py for the
+    # silently moved the 0 dBc reference - see plot_reference_spur.py for the
     # full explanation). Same method as plot_pll_steady_state.py's tone_level().
     k    = np.arange(len(t_cross))
     f0   = (len(t_cross) - 1) / (t_cross[-1] - t_cross[0])
@@ -164,7 +164,7 @@ def welch_spectrum(t, v, f0_est, f_ref=F_REF, search_bw=SEARCH_BW,
     f_spur  : first reference spur frequency (Hz)
     spur_dBc: spur level (dBc, negative)
     """
-    # Uniform time grid required for Welch — use linear interpolation
+    # Uniform time grid required for Welch - use linear interpolation
     fs   = 1.0 / np.mean(np.diff(t))
     t_u  = np.arange(t[0], t[-1], 1.0 / fs)
     v_u  = np.interp(t_u, t, v)
@@ -204,7 +204,7 @@ def welch_spectrum(t, v, f0_est, f_ref=F_REF, search_bw=SEARCH_BW,
 
 
 # =============================================================================
-# Plot — side-by-side comparison
+# Plot - side-by-side comparison
 # =============================================================================
 def make_comparison_plot(
         # Method A
@@ -219,8 +219,8 @@ def make_comparison_plot(
     fig.patch.set_facecolor("white")
 
     titles = [
-        "Method A — Zero-crossing jitter FFT\n(same as plot_reference_spur.py)",
-        "Method B — Welch PSD on raw v(clk_out)\n(independent verification)",
+        "Method A - Zero-crossing jitter FFT\n(same as plot_reference_spur.py)",
+        "Method B - Welch PSD on raw v(clk_out)\n(independent verification)",
     ]
     datasets = [
         (f_off_A, P_dBc_A, f0_A, f_spur_A, spur_dBc_A, "steelblue"),
@@ -309,7 +309,7 @@ def make_comparison_plot(
               else "DISCREPANCY DETECTED"
 
     fig.suptitle(
-        f"Reference Spur Verification — {overall}\n"
+        f"Reference Spur Verification - {overall}\n"
         f"A: {spur_dBc_A:.1f} dBc  |  B: {spur_dBc_B:.1f} dBc  |  "
         f"Δ = {dspur_dBc:.1f} dBc",
         fontsize=10, color=("darkgreen" if overall == "VERIFIED" else "#CC0000"),
@@ -365,14 +365,14 @@ def main():
     print(f"\nRaw file : {raw_path}  ({os.path.getsize(raw_path)/1024**2:.1f} MB)")
     print(f"Loading v(clk_out)  (skip first {args.tsettle*1e6:.0f} µs) ...")
     t, v = load_signal(raw_path, "v(clk_out)", t_start=args.tsettle, t_end=args.tend)
-    print(f"  {len(t):,} points  |  v range: {v.min():.3f}–{v.max():.3f} V")
+    print(f"  {len(t):,} points  |  v range: {v.min():.3f}-{v.max():.3f} V")
 
     # ── Method A: jitter FFT ─────────────────────────────────────────────────
     print("\n[Method A] Zero-crossing jitter FFT ...")
     t_cross = find_rising_crossings(t, v, threshold=args.threshold)
     print(f"  {len(t_cross):,} rising crossings")
     if len(t_cross) < 512:
-        print("  ERROR: <512 crossings — check threshold or simulation time.")
+        print("  ERROR: <512 crossings - check threshold or simulation time.")
         sys.exit(1)
 
     f_off_A, P_dBc_A, f0_A = jitter_fft_spectrum(t_cross, zpad=args.zpad)

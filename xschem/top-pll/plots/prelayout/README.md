@@ -1,4 +1,4 @@
-# Integrated PLL — pre-layout simulation (100 µs)
+# Integrated PLL - pre-layout simulation (100 µs)
 
 Full closed-loop transient of the schematic-level PLL (`LC_VCO_FPLL_tb.sch`). Every figure here is
 made by the scripts in [`../`](../) from that run, as PNG and PDF, with the analysis windows moved
@@ -14,37 +14,37 @@ into the steady state.
 ## Steady-state windows
 
 The loop is disturbed for about 2 µs every 25.5 µs (255 reference cycles), starting at 25.6, 51.1 and
-76.6 µs (cause below). The quiet windows are 30–50, 55–75 and 85–100 µs; V<sub>CTRL</sub> has the same
-mean (0.7794–0.7795 V) and 25–27 mV peak-to-peak ripple in all three, with no drift. **All figures below
-use 30–50 µs and 60–76 µs** — two windows of different length, both clear of a disturbance (60–80 µs is
+76.6 µs (cause below). The quiet windows are 30-50, 55-75 and 85-100 µs; V<sub>CTRL</sub> has the same
+mean (0.7794-0.7795 V) and 25-27 mV peak-to-peak ripple in all three, with no drift. **All figures below
+use 30-50 µs and 60-76 µs** - two windows of different length, both clear of a disturbance (60-80 µs is
 not: it ends inside the one that starts at 76.6 µs).
 
 ## Results
 
 | Quantity | Value | Window |
 |---|---|---|
-| Locked output frequency | 2.4400 GHz | 30–50 µs |
-| V<sub>CTRL</sub>, steady state | 0.7794 V mean, about 25 mV peak-to-peak ripple (10 MHz) | 30–50 µs |
-| V<sub>CTRL</sub>, acquisition | overshoot to 1.155 V at 1.5 µs | 0–8 µs |
+| Locked output frequency | 2.4400 GHz | 30-50 µs |
+| V<sub>CTRL</sub>, steady state | 0.7794 V mean, about 25 mV peak-to-peak ripple (10 MHz) | 30-50 µs |
+| V<sub>CTRL</sub>, acquisition | overshoot to 1.155 V at 1.5 µs | 0-8 µs |
 | Frequency lock time | ±1000 ppm held for ≥ 1 µs from 7.6 µs; ±500 ppm from 8.5 µs | per reference period |
 | Phase lock time | within ±500 ps of the final phase error from 7.4 µs, ±200 ps from 9.2 µs, ±100 ps from 11.0 µs | per reference period |
 | Recurring disturbance | peak 2905 ppm, back within ±500 ppm after about 2 µs, phase error returns to the same value (no permanent cycle slip) | 25.6, 51.1, 76.6 µs |
-| Supply current (V<sub>DD</sub> source) | 0.872 mA average | 60–100 µs |
-| TIE-spectrum level @ 1 MHz, tones kept ◊ | −109.0 dBc/Hz (30–50 µs), −117.9 dBc/Hz (60–76 µs) | `plot_phase_noise.py` |
-| Phase noise @ 10 MHz, tones kept | −98.6 dBc/Hz (30–50 µs), −99.3 dBc/Hz (60–76 µs); this is the 10 MHz tone, not the noise floor | same |
-| Phase noise @ 1 MHz, tones removed | −109.0 dBc/Hz (30–50 µs), −117.9 dBc/Hz (60–76 µs) | `plot_phase_noise.py --remove-tones` |
-| Phase noise @ 10 MHz, tones removed | −121.9 dBc/Hz (30–50 µs), −122.1 dBc/Hz (60–76 µs) | same |
-| Phase noise, other estimator | −114.6 / −116.0 dBc/Hz at 1 MHz and −134.8 / −142.3 dBc/Hz at 10 MHz (same windows, phase Welch, `plot_pll_steady_state.py`); the value depends on the estimator and window by 5–9 dB | 30–50, 60–76 µs |
+| Supply current (V<sub>DD</sub> source) | 0.872 mA average | 60-100 µs |
+| TIE-spectrum level @ 1 MHz, tones kept ◊ | −109.0 dBc/Hz (30-50 µs), −117.9 dBc/Hz (60-76 µs) | `plot_phase_noise.py` |
+| Phase noise @ 10 MHz, tones kept | −98.6 dBc/Hz (30-50 µs), −99.3 dBc/Hz (60-76 µs); this is the 10 MHz tone, not the noise floor | same |
+| Phase noise @ 1 MHz, tones removed | −109.0 dBc/Hz (30-50 µs), −117.9 dBc/Hz (60-76 µs) | `plot_phase_noise.py --remove-tones` |
+| Phase noise @ 10 MHz, tones removed | −121.9 dBc/Hz (30-50 µs), −122.1 dBc/Hz (60-76 µs) | same |
+| Phase noise, other estimator | −114.6 / −116.0 dBc/Hz at 1 MHz and −134.8 / −142.3 dBc/Hz at 10 MHz (same windows, phase Welch, `plot_pll_steady_state.py`); the value depends on the estimator and window by 5-9 dB | 30-50, 60-76 µs |
 | Tone at 5 MHz (f<sub>REF</sub>/2) | −17.7 dBc phase sideband (0.26 rad peak), same in both windows | same |
-| **Reference spur @ 10 MHz** | **−40.7 dBc** (30–50 µs), **−40.6 dBc** (60–76 µs) | `plot_reference_spur.py` (fixed, see below) |
+| **Reference spur @ 10 MHz** | **−40.7 dBc** (30-50 µs), **−40.6 dBc** (60-76 µs) | `plot_reference_spur.py` (fixed, see below) |
 | Sideband @ 15 MHz | −38.4 dBc | same |
 
 > **◊ None of the four "phase noise" rows above is a phase-noise figure.** They are levels
 > read off the spectrum of the output's timing error, and an ngspice transient integrates no
 > device noise, so that spectrum is a line spectrum with nothing between the tones. The
-> levels therefore move with FFT bin width and analysis window — which is why the same run
+> levels therefore move with FFT bin width and analysis window - which is why the same run
 > gives −109.0 and −117.9 dBc/Hz on two windows, and why the "other estimator" row differs
-> by a further 5–9 dB. `analysis/loop/binwidth_test.py` demonstrates this on this very raw
+> by a further 5-9 dB. `analysis/loop/binwidth_test.py` demonstrates this on this very raw
 > file. For an actual noise level use `analysis/loop/pll_phase_noise.py`, which computes the
 > budget from ngspice `.noise` on the real netlists. The spur rows in this table *are*
 > resolution-independent and can be quoted as they stand.
@@ -56,15 +56,15 @@ not: it ends inside the one that starts at 76.6 µs).
 largest offset tone is the 5 MHz divider tone (−17.7 dBc), not the carrier, so every spur was reported
 about 23 dB too high (a run before the fix read −17.05 dBc at 10 MHz here, against −40.2 dBc in the
 paper and a direct edge-time measurement of −40.7 dBc). Both scripts now compute the output phase from
-the edge times and reference it to a unity-amplitude carrier — the method already used and cross-checked
-in `plot_pll_steady_state.py` — and both now agree with the paper: **−40.6 to −40.7 dBc**. Both scripts
+the edge times and reference it to a unity-amplitude carrier - the method already used and cross-checked
+in `plot_pll_steady_state.py` - and both now agree with the paper: **−40.6 to −40.7 dBc**. Both scripts
 also gained `--tend`, `--out-dir` and `--name` so a window and destination can be given on the command
 line; `reference_spur_fixed_1`/`_2` and `spur_verification_fixed_1`/`_2` here are their output for the
 two windows above, replacing the incorrect `reference_spur_SA` and `spur_verification` this run produced
 before the fix (deleted).
 
 `verify_reference_spur.py`'s "Method B" (Welch PSD of the raw voltage) still disagrees, reading about
-−22 dBc at 9.53 MHz instead of 10.0 MHz in both windows — a resolution/leakage problem, most likely
+−22 dBc at 9.53 MHz instead of 10.0 MHz in both windows - a resolution/leakage problem, most likely
 leakage from the much larger 5 MHz tone through the window's sidelobes, given how close the two are. It
 was not fixed; treat its output as unreliable for this PLL and rely on Method A.
 

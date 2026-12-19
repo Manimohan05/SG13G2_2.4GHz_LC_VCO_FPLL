@@ -45,12 +45,12 @@ import matplotlib.pyplot as plt
 import scienceplots                          # noqa: F401
 
 # ── Colours ──────────────────────────────────────────────────────────────────
-C_OUT    = "#C0143C"   # crimson  – clk_out frequency / waveform
-C_IN     = "#4A90D9"   # blue     – clk_in waveform
-C_ERR    = "#7B68EE"   # purple   – frequency error
-C_LOCK   = "#2CA02C"   # green    – lock time marker
-C_BAND   = "#F5A623"   # amber    – tolerance band
-C_FINE   = "#1DB954"   # bright green – fine lock band
+C_OUT    = "#C0143C"   # crimson  - clk_out frequency / waveform
+C_IN     = "#4A90D9"   # blue     - clk_in waveform
+C_ERR    = "#7B68EE"   # purple   - frequency error
+C_LOCK   = "#2CA02C"   # green    - lock time marker
+C_BAND   = "#F5A623"   # amber    - tolerance band
+C_FINE   = "#1DB954"   # bright green - fine lock band
 
 # ── Defaults ─────────────────────────────────────────────────────────────────
 LOCK_PPM_TOL  = 200    # coarse lock tolerance  (±200 ppm)
@@ -204,7 +204,7 @@ def find_lock_time(t_f, f_hz, f_target, tol_ppm, hold_s):
     f_hz     : instantaneous frequency (Hz)
     f_target : target locked frequency (Hz)
     tol_ppm  : lock tolerance in ppm
-    hold_s   : minimum hold time (s) — must stay locked for this long
+    hold_s   : minimum hold time (s) - must stay locked for this long
 
     Returns
     -------
@@ -335,7 +335,7 @@ def plot_lock_time(t_out, v_out, t_in, v_in,
         ax_err.set_xlabel("Time (µs)", fontsize=8)
 
         # ── Overall title ──────────────────────────────────────────────────
-        title = (f"PLL Lock Time  —  $f_{{ref}}$ = {f_ref/1e6:.1f} MHz  "
+        title = (f"PLL Lock Time  -  $f_{{ref}}$ = {f_ref/1e6:.1f} MHz  "
                  f"→  $f_{{out}}$ = {f_target/1e9:.4f} GHz")
         fig.suptitle(title, fontsize=8, y=1.01)
 
@@ -379,7 +379,7 @@ def main():
 
     print(f"Raw file : {raw_path}  ({os.path.getsize(raw_path)/1024**2:.0f} MB)")
 
-    # ── Load both clocks from t=0 (no settling skip — we need the transient) ──
+    # ── Load both clocks from t=0 (no settling skip - we need the transient) ──
     print(f"Loading {args.clk_out} ...")
     t_out, v_out = load_signal(raw_path, args.clk_out, downsample=2)
     print(f"  {len(t_out):,} points  span={(t_out[-1])*1e6:.1f} µs")
@@ -398,7 +398,7 @@ def main():
     if len(xc_out) < 64:
         print("Error: too few clk_out crossings.");  sys.exit(1)
     if len(xc_in)  < 4:
-        print("Error: too few clk_in crossings — check signal name.");  sys.exit(1)
+        print("Error: too few clk_in crossings - check signal name.");  sys.exit(1)
 
     # ── Reference frequency from clk_in (stable mean of all periods) ─────────
     f_ref = 1.0 / np.mean(np.diff(xc_in))

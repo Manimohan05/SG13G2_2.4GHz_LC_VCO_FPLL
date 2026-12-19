@@ -2,7 +2,7 @@
 
 ## Current
 
-Everything quoted in §9.2 – §9.5 of the top-level README comes from **one** script.
+Everything quoted in §9.2 - §9.5 of the top-level README comes from **one** script.
 
 ```bash
 cd xschem/top-pll/plots
@@ -36,11 +36,11 @@ Requires `numpy`, `scipy`, `matplotlib` and `scienceplots`.
 ## Archived
 
 `prelayout/` holds an earlier analysis round with its own README. The scripts that
-produced it — `plot_vctrl_transient.py`, `plot_phase_noise_settled.py`,
-`plot_reference_spur.py`, `verify_reference_spur.py` — are **superseded by
+produced it - `plot_vctrl_transient.py`, `plot_phase_noise_settled.py`,
+`plot_reference_spur.py`, `verify_reference_spur.py` - are **superseded by
 `plot_pll_results.py`** and are kept only because `prelayout/README.md` cites them as the
 provenance of its numbers. Do not use them for new results: they each re-implemented the
-raw reader and the edge detector, and `plot_phase_noise_settled.py` defaulted to a 55–75 µs
+raw reader and the edge detector, and `plot_phase_noise_settled.py` defaulted to a 55-75 µs
 window whose FFT bins are 400 kHz wide, which is too coarse to read a 1 MHz offset. That is
 the origin of the −104.7 dBc/Hz figure an earlier README revision quoted; see §9.4.
 

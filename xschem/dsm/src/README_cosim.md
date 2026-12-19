@@ -8,7 +8,7 @@ loads a compiled shared object:
 .model dsmmod d_cosim simulation=./dsm_and_freq_divider_v1.so
 ```
 
-The transient would be impractically slow otherwise — the divider is roughly
+The transient would be impractically slow otherwise - the divider is roughly
 550 standard cells switching at 2.4 GHz, and the 100 µs closed-loop run
 already takes hours with the divider behavioural.
 
@@ -16,7 +16,7 @@ already takes hours with the divider behavioural.
 co-simulation object and the top-level testbench will not run until you build
 one.** Both revisions build from tracked sources with the commands below.
 
-## Revision 1 — what the paper characterised
+## Revision 1 - what the paper characterised
 
 First-order modulator driving the 240/248 dual-modulus divider. Two ratios,
 eight apart. This is the divider behind every number in the SMACD 2026 paper,
@@ -35,7 +35,7 @@ instantiates `DFF`, but `v1_original/` does not carry its own copy, so
 Verilator stops with `%Error-MODMISSING: Cannot find file containing module:
 'DFF'` if you only copy that directory.
 
-## Revision 3 — lower fractional spur, not LVS-able
+## Revision 3 - lower fractional spur, not LVS-able
 
 Dithered 12-bit MASH 1-1-1 driving a step-2 phase-switching divider. Cleaner
 in-band fractional spectrum, but it has never been through place-and-route, so
@@ -51,8 +51,8 @@ cp dsm_and_freq_divider.so <repo>/simulations/dsm_and_freq_divider_rev3.so
 
 ## Switching revisions
 
-Edit the `FREQ_DIV` code block in `xschem/top-pll/LC_VCO_FPLL.sch` — change the
-`.so` filename on the `.model dsmmod d_cosim` line — then re-netlist the
+Edit the `FREQ_DIV` code block in `xschem/top-pll/LC_VCO_FPLL.sch` - change the
+`.so` filename on the `.model dsmmod d_cosim` line - then re-netlist the
 testbench from the repository root:
 
 ```bash
@@ -69,7 +69,7 @@ sed -i "s|^\*\* sch_path: $(pwd)/|** sch_path: ../|" simulations/LC_VCO_FPLL_tb.
 ## Build determinism
 
 Both builds are byte-reproducible with Verilator 5.052 and ngspice 47 in the
-`uniccass-icdesign-tools` container — rebuilding from the tracked sources
+`uniccass-icdesign-tools` container - rebuilding from the tracked sources
 reproduces the committed objects' MD5 exactly:
 
 | object | MD5 | built from |

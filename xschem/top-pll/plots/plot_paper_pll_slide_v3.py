@@ -51,7 +51,7 @@ PATCHES = [
 ]
 
 # ── Inset zoom window (unsmoothed ripple detail, shown inside vctrl panel) ────
-ZOOM_S = 40.0   # us  — 4 us window in settled region
+ZOOM_S = 40.0   # us  - 4 us window in settled region
 ZOOM_E = 44.0   # us
 ZOOM_DS = 4     # DS=4: dt=33 ns, Nyquist=15 MHz > 10 MHz -> shows real ripple
 

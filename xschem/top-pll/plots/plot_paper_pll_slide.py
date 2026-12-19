@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-PLL Waveforms — Slide Figure  (2 columns × 3 rows)
+PLL Waveforms - Slide Figure  (2 columns × 3 rows)
 ===================================================
-Left column  — PLL Inputs & PFD  [62–64 µs]:
+Left column  - PLL Inputs & PFD  [62-64 µs]:
   ① Reference Clock  (PFD in A)
   ② Feedback Clock   (PFD in B)
   ③ PFD UP
 
-Right column  — PFD Output → VCO:
-  ④ PFD DN                          [62–64 µs]
-  ⑤ VCO Control Voltage transient   [0–65 µs]   ← full lock-in curve
+Right column  - PFD Output → VCO:
+  ④ PFD DN                          [62-64 µs]
+  ⑤ VCO Control Voltage transient   [0-65 µs]   ← full lock-in curve
   ⑥ Output Clock  (VCO, 2.4 GHz)   [20 ns zoom]
 
 Saves
@@ -34,7 +34,7 @@ import scienceplots  # noqa: F401
 # ── Window A  (most signals) ──────────────────────────────────────────────────
 A_START = 62e-6
 A_END   = 64e-6
-A_DS    = 1          # no downsample — only 245 k pts in 2 µs
+A_DS    = 1          # no downsample - only 245 k pts in 2 µs
 
 # ── Window B  (vctrl full transient) ─────────────────────────────────────────
 B_START = 0.0
@@ -54,8 +54,8 @@ PANELS = [
     ("v(xpll.clk_fb)",  "Feedback Clock   (PFD in B)",        "#B45309", 1, 0, "A"),
     ("v(xpll.up)",      "PFD  UP",                            "#15803D", 2, 0, "A"),
     ("v(xpll.dn)",      "PFD  DN",                            "#6D28D9", 0, 1, "A"),
-    ("v(xpll.vctrl)",   "VCO Control Voltage  [0–65 µs]",     "#0E7490", 1, 1, "B"),
-    ("v(clk_out)",      "Output Clock  (VCO, 2.4 GHz) — 20 ns zoom",
+    ("v(xpll.vctrl)",   "VCO Control Voltage  [0-65 µs]",     "#0E7490", 1, 1, "B"),
+    ("v(clk_out)",      "Output Clock  (VCO, 2.4 GHz) - 20 ns zoom",
                                                                "#B91C1C", 2, 1, "Z"),
 ]
 
@@ -266,7 +266,7 @@ def plot_slide(data_a, data_b, save_base):
             if win == "Z":
                 ax.set_facecolor("#FFF5F5")
                 ax.annotate(
-                    "63.000 – 63.020 µs  (20 ns)",
+                    "63.000 - 63.020 µs  (20 ns)",
                     xy=(0.02, 0.89), xycoords="axes fraction",
                     fontsize=8.5, color="#B91C1C",
                     bbox=dict(boxstyle="round,pad=0.2", fc="white",
@@ -274,7 +274,7 @@ def plot_slide(data_a, data_b, save_base):
                 )
 
         # ── Column headers ────────────────────────────────────────────
-        fig.text(0.25, 0.936, "PLL Inputs  &  PFD   [62–64 µs]",
+        fig.text(0.25, 0.936, "PLL Inputs  &  PFD   [62-64 µs]",
                  ha="center", va="bottom", fontsize=12.5,
                  fontweight="bold", color="#374151")
         fig.text(0.73, 0.936, "PFD Output  →  VCO",
@@ -283,7 +283,7 @@ def plot_slide(data_a, data_b, save_base):
 
         # ── Overall title ─────────────────────────────────────────────
         fig.suptitle(
-            "2.4 GHz Fractional-N PLL  —  Settled Waveforms  &  "
+            "2.4 GHz Fractional-N PLL  -  Settled Waveforms  &  "
             "Control Voltage Transient     SG13G2 130 nm BiCMOS",
             fontsize=13.5, fontweight="bold", y=0.99,
         )
@@ -320,10 +320,10 @@ def main():
     fmb = os.path.getsize(raw_path) / 1024**2
     print(f"Raw : {raw_path}  ({fmb:.0f} MB)\n")
 
-    print("Loading window A  (62–64 µs, clocks + PFD) ...")
+    print("Loading window A  (62-64 µs, clocks + PFD) ...")
     data_a = load_signals(raw_path, SIGNALS_A, A_START, A_END, A_DS)
 
-    print("Loading window B  (0–65 µs, vctrl transient) ...")
+    print("Loading window B  (0-65 µs, vctrl transient) ...")
     data_b = load_signals(raw_path, SIGNALS_B, B_START, B_END, B_DS)
 
     save_base = os.path.join(script_dir, "plot_paper_pll_slide")

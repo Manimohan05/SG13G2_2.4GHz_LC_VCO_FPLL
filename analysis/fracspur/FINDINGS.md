@@ -17,7 +17,7 @@ PFD input that is `phi[n] = 2*pi*dt[n]*f_ref`. Divider phase noise reaches the o
 through `N * T/(1+T)`, so the spur level is `20*log10(phi_out_peak / 2)`.
 
 **Model validation:** at frac=256 the model puts the worst v1 tone at exactly 5.000 MHz.
-That matches the README's description of Figure 15 — *"The peak at 5 MHz, and the smaller
+That matches the README's description of Figure 15 - *"The peak at 5 MHz, and the smaller
 peaks at its multiples, come from the divider alternating between 240 and 248"*.
 
 ## Result 1: the new loop filter also improves the fractional spur
@@ -38,7 +38,7 @@ so the tone gets the full benefit of it.
 
 This is the significant finding, and it is not a filter problem.
 
-The shipped divider is a dual-modulus 240/248 — **a step of 8** — dithered by a
+The shipped divider is a dual-modulus 240/248 - **a step of 8** - dithered by a
 *first-order* modulator. One modulus decision therefore moves the feedback edge by up
 to 8 VCO periods (3.26 ns against a 100 ns reference period). Worst tone per channel:
 
@@ -63,7 +63,7 @@ bandwidth, where the loop passes them with the full N = 244 gain.**
 
 At frac=299 the worst tone is at 78 kHz with a peak phase deviation of 1.6 rad. Above
 about 0.3 rad the narrowband-FM formula understates the spur, so the exact numbers in
-those rows are not trustworthy — but the conclusion is: those channels are unusable,
+those rows are not trustworthy - but the conclusion is: those channels are unusable,
 and no loop filter fixes it (compare the v1 as-built and v1 new-filter columns, which
 barely differ for in-band tones).
 
@@ -74,7 +74,7 @@ right panel is frac=299, where v1 produces a dense forest of in-band tones appro
 ## Result 3: this justifies keeping the revision-2 divider
 
 The rev-2 divider (MASH 1-1-1 driving a step-2 phase-switching divider) does **not**
-improve the reference spur — that was the right conclusion earlier. But it is what
+improve the reference spur - that was the right conclusion earlier. But it is what
 makes fractional operation possible at all:
 
 | | worst spur over channels |
@@ -88,7 +88,7 @@ Two reasons rev-2 helps where the filter cannot:
 - **step 8 to step 2** cuts the per-decision edge movement by 4x (12 dB), at every offset.
 - **MASH 1-1-1** shapes the quantisation noise as (1-z^-1)^2 after the divider's own
   integration cancels one order, pushing energy out of the loop bandwidth. A
-  first-order modulator is left with (1-z^-1)^0 — a flat floor and no shaping benefit.
+  first-order modulator is left with (1-z^-1)^0 - a flat floor and no shaping benefit.
 
 ## Result 4: the loop bandwidth is the remaining lever
 
@@ -104,7 +104,7 @@ synthesiser (f_ref/200 to f_ref/500 is typical). Scaling I_CP to narrow the loop
 | 0.125 | 22 kHz | −48.4 dBc |
 
 Roughly 6 dB per halving of f_c. Narrowing the loop costs settling time and lets more
-VCO phase noise through in-band, so this is a real trade, not a free win — and it
+VCO phase noise through in-band, so this is a real trade, not a free win - and it
 interacts with the reference-spur fix, which also wants loop bandwidth. Reaching
 −60 dBc on fractional spurs needs either a much narrower loop, a higher-order or
 larger-word modulator, or spur cancellation. **Not solved here.**

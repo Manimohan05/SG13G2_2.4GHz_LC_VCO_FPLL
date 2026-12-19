@@ -38,8 +38,8 @@ from scipy.signal import welch
 import scienceplots                          # noqa: F401  (registers styles)
 
 # ── Style (matches VCO tuning curve) ─────────────────────────────────────────
-C_LINE  = "#C0143C"   # crimson  – phase noise curve
-C_SPEC  = "#F5A623"   # amber    – spec markers
+C_LINE  = "#C0143C"   # crimson  - phase noise curve
+C_SPEC  = "#F5A623"   # amber    - spec markers
 
 # ── Spec targets (from docs/Targets.md) ──────────────────────────────────────
 SPECS = [
@@ -47,7 +47,7 @@ SPECS = [
     (10e6, -135, "−135 dBc/Hz @ 10 MHz"),
 ]
 
-# ── Settling window: use only 55 µs – 75 µs ─────────────────────────────────
+# ── Settling window: use only 55 µs - 75 µs ─────────────────────────────────
 T_START = 58e-6
 T_END   = 73e-6
 
@@ -81,7 +81,7 @@ def parse_raw_header(filepath):
 
 
 # ---------------------------------------------------------------------------
-# 2.  Memory-efficient signal loader (memmap – only reads requested columns)
+# 2.  Memory-efficient signal loader (memmap - only reads requested columns)
 # ---------------------------------------------------------------------------
 
 def load_two_signals(filepath, sig_name, downsample=1, t_start=None, t_end=None):
@@ -243,7 +243,7 @@ def plot_phase_noise(f_off, L_dBc, f0, f_std, save_path):
         #     ax.axvline(f_s,  color=C_SPEC, linewidth=0.8,
         #                linestyle="--", zorder=2, alpha=0.9)
 
-        #     # label: "meas / spec @ offset" — placed above spec line,
+        #     # label: "meas / spec @ offset" - placed above spec line,
         #     # anchored left of right edge so it never leaves the axes
         #     f_label = f_s / 1e6
         #     unit    = "MHz" if f_label >= 1 else f"{f_s/1e3:.0f} kHz"
@@ -313,7 +313,7 @@ def main():
         sys.exit(1)
 
     print(f"Raw file : {raw_path}  ({os.path.getsize(raw_path)/1024**2:.0f} MB)")
-    print(f"Loading v(clk_out) (settled window {T_START*1e6:.0f}–{T_END*1e6:.0f} µs, "
+    print(f"Loading v(clk_out) (settled window {T_START*1e6:.0f}-{T_END*1e6:.0f} µs, "
           f"downsample=4) ...")
 
     t, v = load_two_signals(raw_path, "v(clk_out)",
@@ -330,7 +330,7 @@ def main():
     print(f"  {len(t_cross):,} crossings found")
 
     if len(t_cross) < 256:
-        print("Error: too few crossings — verify the PLL has settled.")
+        print("Error: too few crossings - verify the PLL has settled.")
         sys.exit(1)
 
     print("  Computing phase noise via period-jitter Welch PSD ...")
@@ -348,8 +348,8 @@ def main():
 
     print(f"\n  Carrier f0  : {f0/1e9:.6f} GHz")
     print(f"  Freq std dev: {f_std/1e6:.3f} MHz  ({f_std/f0*1e6:.1f} ppm)")
-    print(f"  Freq range  : {f_min/1e9:.4f} – {f_max/1e9:.4f} GHz")
-    print(f"  Offset range: {f_off.min()/1e3:.1f} kHz – {f_off.max()/1e6:.0f} MHz")
+    print(f"  Freq range  : {f_min/1e9:.4f} - {f_max/1e9:.4f} GHz")
+    print(f"  Offset range: {f_off.min()/1e3:.1f} kHz - {f_off.max()/1e6:.0f} MHz")
     for f_s, L_s, _ in SPECS:
         idx  = np.argmin(np.abs(f_off - f_s))
         flag = "✓" if L_dBc[idx] <= L_s else "✗"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PLL Reference Spur — Spectrum Analyser Style Plot
+PLL Reference Spur - Spectrum Analyser Style Plot
 ==================================================
 Matches the style of the reference image:
   • White background, black/coloured trace
@@ -89,7 +89,7 @@ def load_signal(filepath, sig_name, t_start=None, t_end=None):
 
 
 # ---------------------------------------------------------------------------
-# 3. Rising zero-crossing detector — vectorised
+# 3. Rising zero-crossing detector - vectorised
 # ---------------------------------------------------------------------------
 def find_rising_crossings(t, v, threshold=THRESHOLD):
     above    = v > threshold
@@ -101,7 +101,7 @@ def find_rising_crossings(t, v, threshold=THRESHOLD):
 
 # ---------------------------------------------------------------------------
 # 4. Output phase from edge times, then a coherent single-sided amplitude
-#    spectrum phi(f) [rad] referenced to the carrier (unity amplitude) —
+#    spectrum phi(f) [rad] referenced to the carrier (unity amplitude) -
 #    the earlier period-jitter FFT here was normalised by its own largest
 #    bin ("A_max"), which for this PLL is the 5 MHz divider tone, not the
 #    carrier; that silently changed the 0 dBc reference and under-reported
@@ -204,7 +204,7 @@ def plot_SA(f_off, P_dBc, f0, f_spur, spur_dBc_val,
     # Absolute GHz for x-axis
     f_abs_GHz = (f0 + f_sym) / 1e9
 
-    # Noise floor: 5th percentile — sets bottom of y-axis
+    # Noise floor: 5th percentile - sets bottom of y-axis
     p_floor  = np.percentile(P_sym, 2) - 5   # a little below actual floor
 
     # ── Figure ────────────────────────────────────────────────────────────
@@ -224,7 +224,7 @@ def plot_SA(f_off, P_dBc, f0, f_spur, spur_dBc_val,
     lc     = LineCollection(segs, colors=cols, linewidth=1.0, zorder=3)
     ax.add_collection(lc)
 
-    # ── Shaded fill under spectrum (fast — no per-point vlines loop) ──────
+    # ── Shaded fill under spectrum (fast - no per-point vlines loop) ──────
     ax.fill_between(f_abs_GHz, p_floor, P_sym,
                     color="#4488cc", alpha=0.12, zorder=2)
 
@@ -241,7 +241,7 @@ def plot_SA(f_off, P_dBc, f0, f_spur, spur_dBc_val,
                         lw=0.9, connectionstyle="arc3,rad=-0.25"))
 
     # ── Spur markers at ±N×f_ref ─────────────────────────────────────────
-    # For n=1: use f_spur + spur_dBc_val from measure_spur() — one source
+    # For n=1: use f_spur + spur_dBc_val from measure_spur() - one source
     # of truth so arrow label == info box value, always.
     # For n>1: nearest-bin lookup (informational only, no separate search).
     C_RED       = "#CC0000"
@@ -253,7 +253,7 @@ def plot_SA(f_off, P_dBc, f0, f_spur, spur_dBc_val,
             break
 
         if n == 1:
-            # Exact measured value — same number shown in info box
+            # Exact measured value - same number shown in info box
             p_s = spur_dBc_val          # dBc, negative ✓
         else:
             # Nearest-bin lookup for higher harmonics
@@ -349,7 +349,7 @@ def plot_SA(f_off, P_dBc, f0, f_spur, spur_dBc_val,
     ax.set_xlabel("Frequency (GHz)", fontsize=10, color="black")
     ax.set_ylabel("Power (dBc)", fontsize=10, color="black")
     ax.set_title(
-        f"PLL Output Spectrum — Reference Spur: {spur_dBc_val:.1f} dBc"
+        f"PLL Output Spectrum - Reference Spur: {spur_dBc_val:.1f} dBc"
         f"  @  {f_ref/1e6:.0f} MHz offset  |  $f_0$ = {f0/1e9:.4f} GHz",
         fontsize=9.5, pad=10, color="black")
 
@@ -366,7 +366,7 @@ def plot_SA(f_off, P_dBc, f0, f_spur, spur_dBc_val,
 # ---------------------------------------------------------------------------
 def main():
     parser = argparse.ArgumentParser(
-        description="PLL reference spur — SA style plot from ngspice .raw file")
+        description="PLL reference spur - SA style plot from ngspice .raw file")
     parser.add_argument("raw_file", nargs="?",
         help="Path to ngspice .raw transient file")
     parser.add_argument("--fref",      type=float, default=F_REF,
@@ -419,7 +419,7 @@ def main():
     print(f"  {len(t_cross):,} crossings found")
 
     if len(t_cross) < 512:
-        print("ERROR: <512 crossings — check threshold or extend simulation.")
+        print("ERROR: <512 crossings - check threshold or extend simulation.")
         sys.exit(1)
 
     # ── Jitter spectrum ───────────────────────────────────────────────────
@@ -448,8 +448,8 @@ def main():
     print(f"  Spur offset   : {f_spur/1e6:.3f} MHz  (target {args.fref/1e6:.1f} MHz)")
     print(f"  Spur level    : {spur_dBc:.2f} dBc")
     print(f"  Sign check    : "
-          + ("NEGATIVE — correct ✓" if spur_dBc < 0
-             else "POSITIVE — check threshold / settling!"))
+          + ("NEGATIVE - correct ✓" if spur_dBc < 0
+             else "POSITIVE - check threshold / settling!"))
     print(sep + "\n")
 
     # ── Save plots ────────────────────────────────────────────────────────

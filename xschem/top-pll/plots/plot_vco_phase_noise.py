@@ -162,7 +162,7 @@ def fft_raw_to_phase_noise(freq, pdb, carrier_search=(2e9, 3e9)):
     ----------
     freq  : frequency array (Hz)
     pdb   : 20*log10(|V_fft|) array (dB)
-    carrier_search : (f_lo, f_hi) Hz — window to search for carrier
+    carrier_search : (f_lo, f_hi) Hz - window to search for carrier
 
     Returns
     -------
@@ -310,11 +310,11 @@ def main():
     parser.add_argument("raw_file", nargs="?",
         help="Path to FFT or transient .raw file (auto-detected)")
     parser.add_argument("--threshold", type=float, default=THRESHOLD,
-        help=f"Zero-crossing threshold V — transient only [default {THRESHOLD}]")
+        help=f"Zero-crossing threshold V - transient only [default {THRESHOLD}]")
     parser.add_argument("--tsettle",   type=float, default=T_SETTLE,
-        help=f"Skip settling time s — transient only [default {T_SETTLE:.0e}]")
+        help=f"Skip settling time s - transient only [default {T_SETTLE:.0e}]")
     parser.add_argument("--nsegs",     type=int,   default=N_SEGS,
-        help=f"Welch segments — transient only [default {N_SEGS}]")
+        help=f"Welch segments - transient only [default {N_SEGS}]")
     args = parser.parse_args()
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -437,7 +437,7 @@ def main():
     print()
     for f_s, L_s, _ in SPECS:
         if not (f_off.min() <= f_s <= f_off.max()):
-            print(f"  L({f_s/1e6:.0f} MHz) : out of range — extend simulation")
+            print(f"  L({f_s/1e6:.0f} MHz) : out of range - extend simulation")
             continue
         idx  = np.argmin(np.abs(f_off - f_s))
         flag = "PASS" if L_dBc[idx] <= L_s else "FAIL"

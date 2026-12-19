@@ -1,14 +1,19 @@
-## A 2.4 GHz Type-II ∆Σ Fractional-N Phase Locked Loop (PLL) with a Type-IV Cross-Coupled Differential LC Voltage-Controlled Oscillator (VCO) for Bluetooth Low Energy Applications — [Universalization of IC Design from CASS](https://github.com/unic-cass)
+## A 2.4 GHz Type-II ∆Σ Fractional-N Phase Locked Loop (PLL) with a Type-IV Cross-Coupled Differential LC Voltage-Controlled Oscillator (VCO) for Bluetooth Low Energy Applications - [Universalization of IC Design from CASS](https://github.com/unic-cass)
 
-**Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS — IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026, Dresden) · doi:[10.1109/SMACD70206.2026.11647761](https://doi.org/10.1109/SMACD70206.2026.11647761) · [how to cite](#paper)
+**Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS - IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026, Dresden) · doi:[10.1109/SMACD70206.2026.11647761](https://doi.org/10.1109/SMACD70206.2026.11647761) · [how to cite](#paper)
+
+**Start here:** [Quick start](#quickstart) to clone and run · [Repository structure](#repo)
+for where things live · [`docs/REPRODUCING.md`](docs/REPRODUCING.md) for the long-form
+walkthrough · [Results](#specs_achieved) for what this design actually achieves.
 
 <a name="toc"></a>
 # Table of Contents
 
 1. [Members](#members)
 2. [Overview of the Project](#overview)
+    - [**Quick start - clone, check, run**](#quickstart)
 3. [Specifications of the Project](#specs)
-    - [Achieved — as published at SMACD 2026](#specs_achieved)
+    - [Achieved - as published at SMACD 2026](#specs_achieved)
     - [Specifications not yet verified](#specs_open)
 4. [Circuit Design](#circuit)
     - [Phase-Locked Loop (PLL)](#pll)
@@ -100,7 +105,7 @@ channel resolution below the 10 MHz reference spacing that integer-N would impos
 Open-source PDKs ship **no on-chip spiral inductor models**. Every previously published
 open-source PLL therefore falls back on a ring oscillator and accepts the phase-noise
 penalty. This design builds the missing model from scratch with an electromagnetic
-solver, making it — to the best of our knowledge — the **first fully open-source CMOS
+solver, making it - to the best of our knowledge - the **first fully open-source CMOS
 PLL with an integrated on-chip spiral inductor**.
 
 ### Block Diagram
@@ -108,7 +113,11 @@ PLL with an integrated on-chip spiral inductor**.
 <center><img src="./images/block.png" width="1000"></center>
 <p align="center"><em>Figure 1: Block diagram of the fractional-N PLL</em></p>
 
+<a name="quickstart"></a>
 ### Quick start
+
+New here? This section and [§11 Repository Structure](#repo) are the two to read first:
+what to run, and where everything lives.
 
 Everything runs inside the
 [uniccass-icdesign-tools](https://github.com/unic-cass/uniccass-icdesign-tools) container,
@@ -120,7 +129,7 @@ bash scripts/check_env.sh     # or: make check
 ```
 
 That is read-only. It confirms the clone is complete, the PDK is visible, the tools are on
-the path and — the one that actually catches people — that ngspice can resolve the PDK
+the path and - the one that actually catches people - that ngspice can resolve the PDK
 device models, finishing by solving a one-transistor circuit. Every failure line says what
 to export.
 
@@ -136,7 +145,7 @@ to export.
   and the container sets `SPICE_USERINIT_DIR` at it. If those are wrong, *every* simulation
   fails to find its models while the repository itself is fine.
 
-A `Makefile` wraps the flow so no directory has to be remembered — each target changes into
+A `Makefile` wraps the flow so no directory has to be remembered - each target changes into
 the one its deck expects:
 
 | Command | What it does |
@@ -144,7 +153,7 @@ the one its deck expects:
 | `make check` | verify the environment |
 | `make cosim-v1` | build the revision-1 divider object (once per clone) |
 | `make sim-vco` | LC-VCO alone, 500 ns |
-| `make sim-pll` | full PLL, 100 µs — **about six hours**, run it detached |
+| `make sim-pll` | full PLL, 100 µs - **about six hours**, run it detached |
 | `make varactor` / `make tank` / `make startup` | the VCO characterisation decks |
 | `make drc` / `make lvs` | every block and the top level |
 | `make drc-LOOP_FILTER` | one cell only |
@@ -170,17 +179,17 @@ settling requirements. BLE needs stringent phase noise and fast settling (typica
 |----------|---------------|-----|-----|-----|------|
 | Top-level | Supply voltage | 1.08 | **1.20** | 1.32 | V |
 | Top-level | Temperature | 20 | 27 | 50 | °C |
-| Top-level | Reference frequency | – | 10 | – | MHz |
+| Top-level | Reference frequency | - | 10 | - | MHz |
 | Top-level | Output centre frequency range | 2.40 | 2.45 | 2.48 | GHz |
-| Top-level | Expected PLL lock time | – | 25 | 40 | µs |
+| Top-level | Expected PLL lock time | - | 25 | 40 | µs |
 | Loop/Control | Loop bandwidth | 80 | 150 | 300 | kHz |
 | Loop/Control | Phase margin | 50 | 55 | 60 | ° |
-| Dividers | MMD division range | 240 | 245 | 248 | – |
+| Dividers | MMD division range | 240 | 245 | 248 | - |
 | Charge Pump | CP current range | 50 | 150 | 300 | µA |
 | VCO | Oscillation frequency | 2.35 | 2.45 | 2.55 | GHz |
 | VCO | K<sub>VCO</sub> sensitivity | 50 | 80 | 150 | MHz/V |
-| VCO | Phase noise (@1 MHz offset) | – | −100 | – | dBc/Hz |
-| Power/Area | Total DC power consumption | – | 12 | 25 | mW |
+| VCO | Phase noise (@1 MHz offset) | - | −100 | - | dBc/Hz |
+| Power/Area | Total DC power consumption | - | 12 | 25 | mW |
 | Power/Area | Die area | 0.48 | 0.8 | 1.2 | mm² |
 
 > **Supply note.** Earlier revisions of this repository listed a 1.8 V supply. That was
@@ -189,15 +198,15 @@ settling requirements. BLE needs stringent phase noise and fast settling (typica
 > corner runs use 1.08 / 1.20 / 1.32 V.
 
 <a name="specs_achieved"></a>
-### 3.1 Achieved — as published at SMACD 2026, and since
+### 3.1 Achieved - as published at SMACD 2026, and since
 
 The **Published** column is what the paper reports (see [§12](#paper)): post-layout
 simulation with parasitic extraction at V<sub>DD</sub> = 1.2 V, 27 °C,
 f<sub>REF</sub> = 10 MHz, carrier 2.44 GHz. Nothing in it has been changed.
 
 The **Current** column is this repository's latest result. Where it differs, the
-difference comes from pre-layout work done after publication — see
-[§9.2](#pex_perf) — and those rows are **schematic-level**, because the layout has not
+difference comes from pre-layout work done after publication - see
+[§9.2](#pex_perf) - and those rows are **schematic-level**, because the layout has not
 been re-extracted since the loop filter changed. Rows that are purely geometric or
 technological are the same in both and are given once.
 
@@ -207,24 +216,24 @@ technological are the same in both and are given once.
 | Architecture | Type-II fractional-N, 1st-order digital ∆Σ | unchanged |
 | Reference frequency | 10 MHz | unchanged |
 | Division ratios | 240 and 248, ∆Σ-dithered | unchanged |
-| Output frequency range | 2.4 – 2.48 GHz | 2.3840 – 2.4906 GHz at the VCO — covers the band, see [§9.8](#pex_vco) |
+| Output frequency range | 2.4 - 2.48 GHz | 2.3840 - 2.4906 GHz at the VCO - covers the band, see [§9.8](#pex_vco) |
 | VCO tuning range | > 3.3 % | 4.4 % (see [§9.8](#pex_vco)) |
 | K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | 130.8 MHz/V (measured, see [§9.2](#pex_perf)) |
 | Loop bandwidth | 199.7 kHz | 194.6 kHz |
 | Phase margin | 60.0° | 59.4° |
 | Charge-pump current | 50.2 µA | 50.79 µA |
 | Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** |
-| Fractional spur at `frac = 256` ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz — see [§9.5](#pex_spur) |
+| Fractional spur at `frac = 256` ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz - see [§9.5](#pex_spur) |
 | L(1 MHz), from the transient † | −95.4 dBc/Hz | **−104.6 dBc/Hz** |
-| Total DC power | 12.73 mW | — |
-| Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged — the layout is as taped out |
-| Varactor capacitance swing ‡ | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> | 177.7 – 281.8 fF over 1.2 V V<sub>CTRL</sub> |
+| Total DC power | 12.73 mW | - |
+| Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged - the layout is as taped out |
+| Varactor capacitance swing ‡ | 70 - 200 fF over 1.2 V V<sub>CTRL</sub> | 177.7 - 281.8 fF over 1.2 V V<sub>CTRL</sub> |
 | VCO start-up ◇ | "reliable startup near 0.7 V" (paper §III.C) | 2.71× excess transconductance at nominal bias; start-up holds to V<sub>BGR</sub> = 0.757 V |
 
 > **The simulated charge pump is not the fabricated charge pump.** Every pre-layout figure
 > in the "Current repo result" column comes from
 > [`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice), which runs the
-> revised pump — `XM9 … w=179.96u … ng=22` on line 172. The chip submitted to UNIC-CASS
+> revised pump - `XM9 … w=179.96u … ng=22` on line 172. The chip submitted to UNIC-CASS
 > measures **163.6 µm, ng = 20** for that device (checked directly in
 > `UNIC-CASS-2025/final-chip/MPC0388.gds.gz`). The output device width sets I<sub>CP</sub>,
 > and through it the loop bandwidth and the up/down current matching, so the charge-pump
@@ -238,14 +247,14 @@ technological are the same in both and are given once.
 > 12.0 kHz bins. That is why these two numbers can be compared and the **9.2 dB** between
 > them is real. The paper prints −100.8 dBc/Hz for the same run; the difference from
 > −95.4 is the analysis window, which is exactly the sensitivity described in
-> [§9.4.0](#pn_method) — a level read off a transient's timing-error spectrum is
+> [§9.4.0](#pn_method) - a level read off a transient's timing-error spectrum is
 > bin-width dependent, because an ngspice transient integrates no device noise. Quote it
 > only against another number produced the same way. The computed device-noise budget,
 > which is a different quantity, gives **−107.3 dBc/Hz** at a −123.6 dBc/Hz VCO anchor and
 > −98.5 dBc/Hz at the paper's −100 anchor.
 
 > **※** Both fractional-spur figures are the `frac = 256` channel, which is the benign
-> one — the tone lands at f<sub>REF</sub>/2, outside the loop. Across channels the shipped
+> one - the tone lands at f<sub>REF</sub>/2, outside the loop. Across channels the shipped
 > divider's worst case is **+15.0 dBc**, because every other `frac` puts dither tones
 > inside the loop bandwidth. That is set by the first-order modulator and the step-8
 > divider, not by the filter. Details and the per-channel table:
@@ -255,15 +264,15 @@ technological are the same in both and are given once.
 > subtracted. The current figure is the *differential* capacitance presented to the tank
 > by the varactor pair `XC2` ∥ `XC3` together, measured at 2.44 GHz by driving `OUTp`/`OUTn`
 > with a differential AC current and taking C = −1/(2π·f·Im Z<sub>diff</sub>), with V<sub>CTRL</sub>
-> as the AC virtual ground. **This is the same quantity the paper reports** — paper §III.C
-> says "two parallel varicaps are used to provide a capacitance change of 70–200 fF … with
-> a voltage change of 1.2 V in V<sub>CTRL</sub>" — so the two columns disagree, and the
+> as the AC virtual ground. **This is the same quantity the paper reports** - paper §III.C
+> says "two parallel varicaps are used to provide a capacitance change of 70-200 fF … with
+> a voltage change of 1.2 V in V<sub>CTRL</sub>" - so the two columns disagree, and the
 > disagreement is real rather than a convention mismatch. The measured pair is the figure
 > consistent with the tuning curve: it falls by **104.1 fF** across the sweep, where the
 > measured 2.3840 → 2.4906 GHz swing needs the whole tank to fall by **93.3 fF** at
 > L<sub>diff</sub> = 4.000 nH, agreeing to 11 %. The published 130 fF swing would imply about
 > **6.2 %** tuning in the same 4.000 nH tank, against the **4.4 %** the same design actually
-> achieves, so the published range looks like the varicap model's intrinsic C–V taken
+> achieves, so the published range looks like the varicap model's intrinsic C-V taken
 > without the fixed parasitics that sit in parallel with it in the tank. Deck:
 > [`simulations/LC_VCO_varactor_tb.spice`](simulations/LC_VCO_varactor_tb.spice).
 
@@ -276,9 +285,9 @@ technological are the same in both and are given once.
 > transconductance; the margin falls to 1.31 × at 0.7 V and reaches unity at
 > **V<sub>BGR</sub> = 0.757 V**, where the tail gate bias `Vgs` is 0.226 V against 0.306 V
 > nominal. The sweep validates itself at the far end: with the core fully starved
-> (V<sub>BGR</sub> ≥ 0.95 V) the measured resonant resistance converges to 965 – 983 Ω,
+> (V<sub>BGR</sub> ≥ 0.95 V) the measured resonant resistance converges to 965 - 983 Ω,
 > against the **989 Ω** measured independently on the bare tank in
-> [§9.4.0](#pn_method) — the active device has stopped contributing and only the tank's own
+> [§9.4.0](#pn_method) - the active device has stopped contributing and only the tank's own
 > loss is left.
 >
 > The published column quotes paper §III.C, which says the device sizes "are chosen to
@@ -289,21 +298,21 @@ technological are the same in both and are given once.
 > the tank loss. Deck and data: [`simulations/LC_VCO_startup_tb.spice`](simulations/LC_VCO_startup_tb.spice),
 > [`simulations/startup_margin.csv`](simulations/startup_margin.csv).
 
-Rows marked *unchanged* are identical to the published design — they are technological or
+Rows marked *unchanged* are identical to the published design - they are technological or
 geometric, and nothing in this revision touches them.
 
 > The frequency and K<sub>VCO</sub> rows are the paper's figures. Re-simulating the LC-VCO alone
-> on the extracted layout gives 2.3255 – 2.4256 GHz, so the post-layout VCO does not reach the
+> on the extracted layout gives 2.3255 - 2.4256 GHz, so the post-layout VCO does not reach the
 > top of the band; see [§9.8](#pex_vco).
 
-The tuning range falls short of the 8 % design target — 3.3 % as published, 4.4 % from
-the current schematic-level sweep — though it still covers the intended ISM band; it is
+The tuning range falls short of the 8 % design target - 3.3 % as published, 4.4 % from
+the current schematic-level sweep - though it still covers the intended ISM band; it is
 addressed under future work in [§9.6](#pex_cmp).
 
 The reference spur **now meets its −60 dBc target**, at −68.2 dBc against the
 −40.2 dBc reported in the paper; see [§9.5](#pex_spur). That figure refers to the 10 MHz
-reference spur only. The ΔΣ modulator's own fractional tone is far larger — −16.4 dBc at
-2 MHz, against −17.7 dBc at 5 MHz in the published design — and is the dominant discrete
+reference spur only. The ΔΣ modulator's own fractional tone is far larger - −16.4 dBc at
+2 MHz, against −17.7 dBc at 5 MHz in the published design - and is the dominant discrete
 spur in both. It is set by the first-order modulator, not by the loop filter, and
 removing it needs a higher-order or dithered modulator.
 
@@ -317,19 +326,19 @@ removing it needs a higher-order or dithered modulator.
 | Q<sub>diff</sub> @ 2.45 GHz | **16.80** |
 | Peak Q<sub>diff</sub> | ≈ 18.9 near 3.8 GHz |
 | Self-resonant frequency | ≈ 10 GHz |
-| Q<sub>diff</sub> over 2.3 – 2.7 GHz, ±5 % geometry | 16.32 – 17.49 |
-| L<sub>diff</sub> over 2.3 – 2.7 GHz, ±5 % geometry | 3.9 – 4.1 nH |
-| EM setup | OpenEMS FDTD, 0 – 12 GHz Gaussian excitation, 0.5 µm refined cell size |
+| Q<sub>diff</sub> over 2.3 - 2.7 GHz, ±5 % geometry | 16.32 - 17.49 |
+| L<sub>diff</sub> over 2.3 - 2.7 GHz, ±5 % geometry | 3.9 - 4.1 nH |
+| EM setup | OpenEMS FDTD, 0 - 12 GHz Gaussian excitation, 0.5 µm refined cell size |
 
 <a name="specs_open"></a>
 ### 3.2 Specifications not yet verified
 
-Listed rather than silently omitted — these appear in the target table but have no
+Listed rather than silently omitted - these appear in the target table but have no
 archived evidence in this repository:
 
 | Specification | Status |
 |---------------|--------|
-| Lock time (25 – 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs — inside the target. No post-layout closed-loop lock-time measurement yet |
+| Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs - inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
 | PVT across TT/FF/SS/FS/SF | Corner libraries wired into the testbenches; only the typical corner archived |
 | Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks; bandgap and charge-pump mismatch run, see below |
@@ -380,7 +389,7 @@ digital divider out of the VCO tank.
 <a name="pfd"></a>
 ### 4.2 Phase-Frequency Detector (PFD)
 
-Two rising-edge-triggered D flip-flops with a NAND reset — built entirely from SG13G2
+Two rising-edge-triggered D flip-flops with a NAND reset - built entirely from SG13G2
 standard cells:
 
 | Instance | Cell | Role |
@@ -408,12 +417,12 @@ A current-steering charge pump: cascoded PMOS source and NMOS sink branches, swi
 | `MM1` | `sg13_lv_nmos` | 6 µm / 2 µm | 1 | `DN` switch |
 | `MM6` | `sg13_lv_nmos` | 3.9 µm / 2 µm | 1 | `VBGR` reference current |
 
-Every device is drawn at `L = 2 µm` — not for speed, but for output impedance and
+Every device is drawn at `L = 2 µm` - not for speed, but for output impedance and
 matching. Up/down current mismatch injects a net charge packet once per reference cycle,
 modulating the VCO at 10 MHz. It was long assumed to be the dominant reference-spur
 mechanism here, but measurement showed otherwise: the spur improved 21 dB from a loop-filter
 change alone, with mismatch unchanged at −5.9 %. The limiting mechanism was pump-output
-compliance — see [§9.5](#pex_spur).
+compliance - see [§9.5](#pex_spur).
 
 <a name="lf"></a>
 ### 4.4 Loop Filter (LF)
@@ -427,7 +436,7 @@ Third-order passive, entirely on-chip:
 | `CC2` | `cap_cmim` | 18.63 µm × 18.63 µm, m = 4 | Ripple bypass |
 
 `C1` gives the pole at the origin that makes the loop **type-II** (zero static phase
-error). `R1` sets the stabilising zero that recovers phase margin. `R2`–`C2` add a third
+error). `R1` sets the stabilising zero that recovers phase margin. `R2`-`C2` add a third
 pole well above the loop bandwidth to attenuate reference-rate ripple without eating the
 margin `R1` just bought back.
 
@@ -436,7 +445,7 @@ margin `R1` just bought back.
 
 An all-CMOS self-biased reference producing `VBGR ≈ 0.6 V`, with a startup network
 (`dn2`/`dn3`/`dn4`) that forces the circuit out of its zero-current state at power-up and
-then disengages. Channel lengths of 5 µm and above throughout — matching and low flicker
+then disengages. Channel lengths of 5 µm and above throughout - matching and low flicker
 noise matter far more than speed here, because `VBGR` noise reaches the VCO tail and
 up-converts into phase noise.
 
@@ -447,7 +456,7 @@ A **type-IV cross-coupled topology**: complementary NMOS *and* PMOS cross-couple
 across a shared LC tank, with an NMOS tail current source.
 
 <center><img src="./docs/schematics/lc-vco-LC_VCO.png" width="1000"></center>
-<p align="center"><em>Figure 2: LC-VCO schematic — rendered straight from
+<p align="center"><em>Figure 2: LC-VCO schematic - rendered straight from
 <a href="xschem/lc-vco/LC_VCO.sch"><code>xschem/lc-vco/LC_VCO.sch</code></a>, the cell the
 PLL actually instantiates. Regenerate with <code>make schematics</code>.</em></p>
 
@@ -462,8 +471,8 @@ PLL actually instantiates. Regenerate with <code>make schematics</code>.</em></p
 | `MM10`, `MM11` | lv pmos / nmos | 15 µm, 1.5 µm / 130 nm | 10 / 1 | Dummy, balances the load |
 
 Adding the PMOS pair roughly doubles the transconductance available for a given bias
-current, which buys startup margin — the design starts reliably down to about `0.7 V` on
-the tail bias — at the cost of extra tank parasitic capacitance.
+current, which buys startup margin - the design starts reliably down to about `0.7 V` on
+the tail bias - at the cost of extra tank parasitic capacitance.
 
 `MM10`/`MM11` drive nothing. They exist so both tank nodes see the same capacitive load;
 an asymmetric load would convert common-mode noise into phase noise.
@@ -474,7 +483,7 @@ an asymmetric load would convert common-mode noise into phase noise.
 |---------|--------|------|-------|
 | `x1` | `4nH_INDUCTOR` | see [§5](#inductor) | 4.0 nH, Q<sub>diff</sub> = 16.8 @ 2.45 GHz |
 | `CC1` | `rfcmim` | 21.9 µm × 21.9 µm | Fixed tank capacitance |
-| `CC2`, `CC3` | `sg13_hv_svaricap` | 9.74 µm / 0.8 µm, Nx = 7 | Tuning, 70–200 fF over 1.2 V |
+| `CC2`, `CC3` | `sg13_hv_svaricap` | 9.74 µm / 0.8 µm, Nx = 7 | Tuning, 70-200 fF over 1.2 V |
 
 <a name="dsm"></a>
 ### 4.7 Delta-Sigma Modulator and Fractional-N Divider
@@ -499,7 +508,7 @@ Only the first stage runs at 2.4 GHz; everything after it sees 600 MHz or less, 
 ratio-switching logic is ordinary synthesised standard-cell logic. The final ÷2 forces an
 exact 50 % duty cycle, so the PFD sees no ratio-dependent phase offset.
 
-**Delta-sigma modulator:** a first-order digital modulator — 9-bit signed accumulator,
+**Delta-sigma modulator:** a first-order digital modulator - 9-bit signed accumulator,
 9-bit comparator acting as a 1-bit quantiser, and a mapper expanding the decision back to
 9 bits for subtraction. It shapes the quantisation error to high frequencies where the
 loop filter attenuates it, replacing discrete fractional spurs with a small noise floor.
@@ -522,16 +531,16 @@ noise rises.
 | Parameter | Symbol | Value |
 |-----------|--------|-------|
 | Turns | N | 3 |
-| Shape | – | Symmetric octagonal |
+| Shape | - | Symmetric octagonal |
 | Outer radius | R<sub>out</sub> | 218 µm |
 | Turn spacing | S | 14 µm |
 | Trace width | W | 30 µm |
-| Main spiral | – | TopMetal2 (3.0 µm thick, σ = 3.03e7 S/m) |
-| Underpass | – | TopMetal1 via TopVia2 |
+| Main spiral | - | TopMetal2 (3.0 µm thick, σ = 3.03e7 S/m) |
+| Underpass | - | TopMetal1 via TopVia2 |
 
 **Octagonal** rather than square: the 45° corners avoid the current crowding that square
 corners cause. **TopMetal2** because it is the thickest metal in the stack, giving the
-lowest series resistance — and series resistance is what limits Q.
+lowest series resistance - and series resistance is what limits Q.
 
 | Quantity | Value |
 |----------|-------|
@@ -539,8 +548,8 @@ lowest series resistance — and series resistance is what limits Q.
 | Q<sub>diff</sub> @ 2.45 GHz | 16.80 |
 | Peak Q<sub>diff</sub> | ≈ 18.9 near 3.85 GHz |
 | Self-resonant frequency | ≈ 9.95 GHz |
-| Q<sub>diff</sub> over 2.3–2.7 GHz (±5 % geometry) | 16.32 – 17.49 |
-| L<sub>diff</sub> over 2.3–2.7 GHz (±5 % geometry) | 3.9 – 4.1 nH |
+| Q<sub>diff</sub> over 2.3-2.7 GHz (±5 % geometry) | 16.32 - 17.49 |
+| L<sub>diff</sub> over 2.3-2.7 GHz (±5 % geometry) | 3.9 - 4.1 nH |
 
 <center><img src="./docs/img/inductor-LQ.png" width="1000"></center>
 <p align="center"><em>Figure 4: Differential inductance and quality factor versus frequency, produced by the open-source flow in <code>em/</code></em></p>
@@ -560,7 +569,7 @@ proprietary EM solver in the loop:
 gds/blocks/4nH_INDUCTOR.gds
       │  flatten polygons, map GDS layers onto the SG13G2 stackup
       ▼
- OpenEMS FDTD (0–12 GHz, graded mesh, real BEOL stack and substrate)
+ OpenEMS FDTD (0-12 GHz, graded mesh, real BEOL stack and substrate)
       │  raw 2-port S-parameters
       ▼
  two-step open-short de-embedding
@@ -574,7 +583,7 @@ The generated model's subcircuit name and pin order match the Xschem testbenches
 drops straight in with no schematic change. An Ansys HFSS characterisation of the same
 geometry (archived in [`archive/hfss/`](archive/hfss/)) is kept for cross-reference. The
 `em` stage (the OpenEMS FDTD solve itself) has not been run in this repository; what is
-verified is the rest of the pipeline — running the de-embedding, vector-fit and
+verified is the rest of the pipeline - running the de-embedding, vector-fit and
 circuit-solve stages on the archived HFSS S-parameters reproduces every published figure
 to within a fraction of a percent:
 
@@ -602,12 +611,12 @@ Full details in [`em/README.md`](em/README.md).
 ## 6. Simulation Results (Pre-Layout)
 
 > **All pre-layout results in one place:**
-> [`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) — loop, closed-loop transient,
+> [`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) - loop, closed-loop transient,
 > control-line ripple, noise budget, per-block and VCO tuning, with what is unchanged
 > from the published design and what is still open.
 >
 > **Reproducing any of this:** [`docs/REPRODUCING.md`](docs/REPRODUCING.md) takes you
-> from a clone to these numbers — container setup, the one build step a fresh clone
+> from a clone to these numbers - container setup, the one build step a fresh clone
 > needs, what each testbench produces and how long it takes. Every schematic is
 > rendered in [`docs/schematics/`](docs/schematics/), and each testbench with its
 > waveforms loaded in [`docs/waveforms/`](docs/waveforms/).
@@ -616,26 +625,50 @@ Full details in [`em/README.md`](em/README.md).
 <a name="sim_vco"></a>
 ### 6.1 LC-VCO Output Waveform and Spectrum
 
+<center><img src="./docs/schematics/lc-vco-LC_VCO_tb.png" width="800"></center>
+<p align="center"><em>Figure 5a: the testbench that produces the spectrum -
+<a href="xschem/lc-vco/LC_VCO_tb.sch"><code>xschem/lc-vco/LC_VCO_tb.sch</code></a>,
+instantiating the same <code>LC_VCO</code> cell as Figure 2.</em></p>
+
 <center><img src="./xschem/lc-vco/images/VCO_v2_FFT_2.4G.png" width="1000"></center>
-<p align="center"><em>Figure 5: LC-VCO output spectrum at 2.4 GHz</em></p>
+<p align="center"><em>Figure 5b: LC-VCO output spectrum around the carrier,
+2.30 - 2.50 GHz.</em></p>
+
+<center><img src="./docs/img/vco_output_spectrum.png" width="1000"></center>
+<p align="center"><em>Figure 5c: the same run over the full band, showing the
+harmonics. Carrier 2.4374 GHz, markers at 2f<sub>0</sub>, 3f<sub>0</sub>,
+4f<sub>0</sub>.</em></p>
+
+Run it with `cd simulations && ngspice -b LC_VCO_tb.spice`, then
+[`analysis/loop/plot_vco_spectrum.py`](analysis/loop/plot_vco_spectrum.py) for the wide
+view. The odd harmonic (3f<sub>0</sub>) sits well above the even one (2f<sub>0</sub>),
+which is what a balanced differential pair should do - the even-order products cancel at
+the differential output.
+
+> **Do not read phase noise off the skirts of Figure 5b.** An ngspice `.tran` integrates no
+> device noise at all, so the level *between* the tones is deterministic and numerical
+> power divided among the bins - it moves when you change the FFT length, which a real
+> noise density cannot do. See [§9.4.0](#pn_method) and
+> [`docs/measurement_methods.md`](docs/measurement_methods.md) §5. The carrier frequency
+> and the harmonic levels in this plot are meaningful; the floor is not.
 
 <a name="sim_var"></a>
 ### 6.2 Varactor Tuning Range
 
 <center><img src="./docs/img/varactor_cv_measured_vs_published.png" width="1000"></center>
-<p align="center"><em>Figure 6: Varactor capacitance versus control voltage —
+<p align="center"><em>Figure 6: Varactor capacitance versus control voltage -
 measured on this netlist against the published figure.</em></p>
 
 **These two disagree, and the measurement is the one to trust.**
 [`simulations/LC_VCO_varactor_tb.spice`](simulations/LC_VCO_varactor_tb.spice) drives the
 pair `XC2 || XC3` with a differential AC current at 2.44 GHz, with V<sub>CTRL</sub> as the
-AC virtual ground — the pair exactly as it sits inside `LC_VCO` — and reports
+AC virtual ground - the pair exactly as it sits inside `LC_VCO` - and reports
 **281.8 fF at 0 V falling to 177.7 fF at 1.2 V**, a swing of 104.1 fF. The paper
-(Sec. III.C) quotes 70–200 fF for the same quantity, a swing of 130 fF.
+(Sec. III.C) quotes 70-200 fF for the same quantity, a swing of 130 fF.
 
 The measured swing is corroborated independently by the tuning curve: 104.1 fF of varactor
 swing against the 93.3 fF the whole tank must lose to move 2.3840 → 2.4906 GHz at
-L<sub>diff</sub> = 4.000 nH — agreement to 11 %, the remainder being the varactor's own
+L<sub>diff</sub> = 4.000 nH - agreement to 11 %, the remainder being the varactor's own
 bias-dependent parasitics. The published 130 fF swing would instead imply 6.2 % tuning,
 against the 4.4 % actually achieved. Method and sign convention are in
 [`docs/measurement_methods.md`](docs/measurement_methods.md) §7a; the superseded figure is
@@ -644,13 +677,21 @@ kept at [`xschem/lc-vco/images/Varicap_Range.png`](xschem/lc-vco/images/Varicap_
 <a name="sim_kvco"></a>
 ### 6.3 VCO Tuning Curve and K<sub>VCO</sub>
 
-<center><img src="./xschem/lc-vco/images/VCO_v2_Kvco.png" width="1000"></center>
-<p align="center"><em>Figure 7: Oscillation frequency and K<sub>VCO</sub> versus control voltage</em></p>
+<center><img src="./xschem/top-pll/plots/vco_tuning_pre.png" width="800"></center>
+<p align="center"><em>Figure 7: Oscillation frequency and <strong>local</strong>
+K<sub>VCO</sub> versus control voltage, pre-layout. The shaded box is the 2.40-2.48 GHz
+band, reached over V<sub>CTRL</sub> = 0.39-1.12 V.</em></p>
+
+> The figure printed in the paper fitted one straight line across the whole sweep and
+> quoted a single K<sub>VCO</sub> = 120.42 MHz/V. That is the full-range fit, not the
+> slope the loop sees - the curve here varies from about 30 MHz/V at 0 V to 137 MHz/V
+> near 1.0 V. The superseded figure is kept at
+> [`xschem/lc-vco/images/VCO_v2_Kvco.png`](xschem/lc-vco/images/VCO_v2_Kvco.png).
 
 **The tuning curve is strongly non-linear, and that is why K<sub>VCO</sub> changed between
 revisions.** [`analysis/loop/measure_kvco.py`](analysis/loop/measure_kvco.py) sweeps
 V<sub>CTRL</sub> on the netlist and counts output edges, then differentiates a cubic fit to
-get the *local* slope — the one the loop gain actually sees:
+get the *local* slope - the one the loop gain actually sees:
 
 | V<sub>CTRL</sub> | f<sub>out</sub> | local K<sub>VCO</sub> | |
 |---:|---:|---:|---|
@@ -669,14 +710,14 @@ here) is *not* the number to put into the loop equations.
 
 The 120 → 130.8 MHz/V change between the paper and this revision splits into two parts:
 
-- **+4.3 MHz/V** — the paper's 120 MHz/V was an estimate. The measured local slope at the
+- **+4.3 MHz/V** - the paper's 120 MHz/V was an estimate. The measured local slope at the
   published operating point is 124.3 MHz/V.
-- **+6.3 MHz/V** — the loop now settles at 0.839 V instead of 0.780 V, 59 mV further up a
+- **+6.3 MHz/V** - the loop now settles at 0.839 V instead of 0.780 V, 59 mV further up a
   rising curve. This is the larger of the two.
 
 Neither is a change to the oscillator: the LC-VCO schematic is the published one, device
 for device (see [§9.7](#pex_blocks)). A practical consequence worth noting is that loop
-bandwidth tracks this slope across the band — about 140 kHz at the bottom of the tuning
+bandwidth tracks this slope across the band - about 140 kHz at the bottom of the tuning
 range against 206 kHz at the top, for the same filter.
 
 <a name="sim_pll"></a>
@@ -688,7 +729,7 @@ range against 206 kHz at the top, for the same filter.
 <a name="sim_circuit"></a>
 ### 6.5 Integrated Pre-Layout Simulation Circuit
 
-The complete schematic driven for the pre-layout closed-loop runs — PFD, charge pump,
+The complete schematic driven for the pre-layout closed-loop runs - PFD, charge pump,
 loop filter, LC-VCO, bandgap reference and the ∆Σ fractional-N divider wired as one
 system.
 
@@ -706,10 +747,10 @@ system.
 ### 7.1 Integrated PLL Layout
 
 <center><img src="./images/PLL_Layout.jpeg" width="1000"></center>
-<p align="center"><em>Figure 10: Top-level PLL layout — 907 µm × 670 µm</em></p>
+<p align="center"><em>Figure 10: Top-level PLL layout - 907 µm × 670 µm</em></p>
 
 <center><img src="./images/PLL_Architecture.png" width="1000"></center>
-<p align="center"><em>Figure 11: The five blocks of the PLL — PFD (I), charge pump (II), loop filter (III), LC-VCO (IV), and the serially programmed ΔΣ modulator with divider (V)</em></p>
+<p align="center"><em>Figure 11: The five blocks of the PLL - PFD (I), charge pump (II), loop filter (III), LC-VCO (IV), and the serially programmed ΔΣ modulator with divider (V)</em></p>
 
 The spiral inductor dominates the die and sets its size. The floorplan reflects each
 block's sensitivity: the inductor and VCO occupy a guard-ringed region as far as
@@ -721,7 +762,7 @@ the filter loads it.
 <a name="lay_3d"></a>
 ### 7.2 2.5D View
 
-The metal stack rendered with KLayout's 2.5D viewer — the spiral on TopMetal2 with its
+The metal stack rendered with KLayout's 2.5D viewer - the spiral on TopMetal2 with its
 TopMetal1 underpass is clearly separated from the rest of the circuitry below.
 
 <center><img src="./images/PLL_layout_2p5D_oblique_view.png" width="1000"></center>
@@ -744,7 +785,7 @@ TopMetal1 underpass is clearly separated from the rest of the circuitry below.
 
 Every block was re-verified on **KLayout 0.30.12** against IHP-Open-PDK `7e53c77` and the
 IHP SG13G2 rule decks (`main` and `sg13g2_maximal` tables for DRC, density rules off).
-**LVS was run with strict port checking** — no `--ignore_top_ports_mismatch` — so pin
+**LVS was run with strict port checking** - no `--ignore_top_ports_mismatch` - so pin
 names and pin count on the layout must equal those of the schematic netlist.
 
 | Cell | DRC | LVS | Archived run |
@@ -761,9 +802,9 @@ names and pin count on the layout must equal those of the schematic netlist.
 | `4nH_INDUCTOR` | ✅ 0 items | ℹ️ extraction only | 2026-12-01 |
 
 > **`CHARGE_PUMP_V2` does not currently pass LVS, and the mismatch is deliberate rather
-> than a defect.** The November 2026 charge-pump revision changed two devices —
+> than a defect.** The November 2026 charge-pump revision changed two devices -
 > MM5 from 40.7 µm/ng5 to 35.50 µm/ng4, and MM9 (`VCP`/`Vbp`/`net3`) from 163.6 µm/ng20
-> to 179.96 µm/ng22 — and it has only been applied to some artifacts:
+> to 179.96 µm/ng22 - and it has only been applied to some artifacts:
 >
 > | Artifact | MM5 | MM9 |
 > |---|---|---|
@@ -781,13 +822,13 @@ names and pin count on the layout must equal those of the schematic netlist.
 > together; doing the block alone would leave it disagreeing with the charge pump embedded
 > in its own parents. Open work, tracked deliberately.
 
-> **The whole table is now one KLayout version.** The two versions do not always agree —
+> **The whole table is now one KLayout version.** The two versions do not always agree -
 > the pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11 and 43 on 0.30.12,
-> same file, same command, cause not established — so the top level, the last cell still
+> same file, same command, cause not established - so the top level, the last cell still
 > carrying a September 0.30.11 result, was re-run on 2026-12-18 with KLayout 0.30.12.
 > Both checks still pass: DRC with `--no_density` reports **0 items** (the archived
 > `…_full.lyrdb` holds 832 rule categories and no violation items, 251.6 s), and LVS in
-> strict port mode — `--run_mode=deep --no_parallel_res`, `flag_missing_ports` enabled —
+> strict port mode - `--run_mode=deep --no_parallel_res`, `flag_missing_ports` enabled -
 > reports **PASS, netlists match, 0 errors** in 59.9 s.
 
 > **The DRC counts above exclude the density rules.** Those are global fill checks over
@@ -825,7 +866,7 @@ Nominal conditions: V<sub>DD</sub> = 1.2 V, 27 °C, typical corner, f<sub>REF</s
 > power) reports the paper's published post-layout numbers. §9.7 and §9.8 are this repository's
 > own post-layout PEX comparisons, block by block and for the VCO alone. §9.3 and §9.4 (lock
 > behaviour and phase noise plots) are from a **closed-loop run of the schematic netlist**, not
-> a post-layout run — the closed-loop PLL has not yet been simulated on the extracted netlist
+> a post-layout run - the closed-loop PLL has not yet been simulated on the extracted netlist
 > (§9.7 explains why). They are placed here, next to the paper's numbers, so the two can be
 > compared; the captions say "schematic level" for this reason. §9.5's figure is the paper's
 > post-layout spectrum; the text below it adds the schematic-level run's own spur measurement
@@ -847,7 +888,7 @@ pex/<CELL>__<TOPCELL>/
 PEX is archived for six cells: `BANDGAP_REF`, `CHARGE_PUMP_V2`, `LOOP_FILTER`,
 `PHASE_FREQ_DET`, `PFD_CP_LF` and `LC_VCO_NOIND`. Four of them were driven through `kpex`
 and carry a `kpex.log`; **`LC_VCO_NOIND` and `PFD_CP_LF` were extracted by invoking Magic
-directly** and have none. kpex 0.6.8 cannot extract a cell containing Verilog-A devices —
+directly** and have none. kpex 0.6.8 cannot extract a cell containing Verilog-A devices -
 it aborts with `ValueError: 'veriloga' is not a valid DeviceType` while parsing for LVS,
 which kills `LC_VCO_NOIND` (two `sg13_hv_svaricap` varactors and an `rfcmim`), and
 `--blackbox` does not help because the abort happens first. The archived extraction was
@@ -865,8 +906,8 @@ RC extraction here. Its post-layout simulation uses the layout-extracted netlist
 [`xschem/dsm/src/runs/RUN_2026-03-04_15-08-00/final/spice/dsm_and_freq_divider.spice`](xschem/dsm/src/runs/RUN_2026-03-04_15-08-00/final/spice/dsm_and_freq_divider.spice)
 (transistor-level, no parasitic elements), with the standard cells taken from the PDK.
 
-**LC-VCO.** Magic extracts only resistance and capacitance — no inductance and no
-mutual coupling — so the spiral must not be extracted with the rest of the VCO. The VCO
+**LC-VCO.** Magic extracts only resistance and capacitance - no inductance and no
+mutual coupling - so the spiral must not be extracted with the rest of the VCO. The VCO
 is extracted without the inductor as `LC_VCO_NOIND`, and the EM-extracted
 `4nH_INDUCTOR` model is connected between its `OUTn` and `OUTp` pins in
 `simulations/LC_VCO_NOIND_pex_tb.spice`. `LC_VCO_NOIND.pex_sim.spice` is the same
@@ -875,10 +916,10 @@ instances, which ngspice can bind to the PDK model.
 
 <a name="pex_results"></a>
 <a name="pex_perf"></a>
-### 9.2 Performance — Published vs This Revision
+### 9.2 Performance - Published vs This Revision
 
 > **How to read the numbers in this section.** **Published (SMACD 2026)** is what the
-> paper prints — post-layout, parasitic-extracted, unaltered. **This revision** is the
+> paper prints - post-layout, parasitic-extracted, unaltered. **This revision** is the
 > current design, closed-loop schematic-level simulation. The layout has not been
 > re-extracted since the loop filter gained R5 and C3, so `gds/` and the archived `pex/`
 > runs are stale with respect to the right-hand column.
@@ -899,10 +940,10 @@ essentially at the published values.
 | Fractional spur at `frac = 256` ‡ | −17.7 dBc (5 MHz) | −16.4 dBc (2 MHz) | 1.3 dB worse |
 | L(1 MHz), same estimator † | −95.4 dBc/Hz | **−104.6 dBc/Hz** | 9.2 dB better |
 | Lock time | ≈ 8 µs | 12.88 µs | see note below |
-| Carrier | 2.439852 GHz | 2.448020 GHz | — |
-| 10 MHz filter rejection | reference | +21.2 dB | — |
+| Carrier | 2.439852 GHz | 2.448020 GHz | - |
+| 10 MHz filter rejection | reference | +21.2 dB | - |
 
-The two columns assumed different K<sub>VCO</sub> — the paper 120 MHz/V, and it had never
+The two columns assumed different K<sub>VCO</sub> - the paper 120 MHz/V, and it had never
 been measured. Loop bandwidth scales linearly with K<sub>VCO</sub>, so
 [`analysis/loop/compare_designs.py`](analysis/loop/compare_designs.py) re-measures both
 filters as real netlists under **one** ngspice AC sweep at the **measured**
@@ -914,7 +955,7 @@ K<sub>VCO</sub> = 130.8 MHz/V:
 | **this revision** | **194.6 kHz** | **59.4°** | **f<sub>c</sub> −9.2 %, PM +0.2°** |
 
 Run the same script with `--kvco 120`, the paper's own assumption, and the published
-filter returns **198.7 kHz / 59.4°** against the paper's stated 199.7 kHz / 60.0° — the
+filter returns **198.7 kHz / 59.4°** against the paper's stated 199.7 kHz / 60.0° - the
 measurement chain reproduces the published numbers.
 
 > **‡ That row moves with the modulator, not with the loop.** Both columns run rev-1, a
@@ -923,21 +964,21 @@ measurement chain reproduces the published numbers.
 > rev-3 dithered 12-bit MASH 1-1-1 divider is built and selectable
 > ([`xschem/dsm/src/README_cosim.md`](xschem/dsm/src/README_cosim.md)) but has never been
 > through place-and-route, so no gate netlist of it exists and the top level cannot be
-> LVS-checked while it is selected. Both figures are the `frac = 256` channel — see
+> LVS-checked while it is selected. Both figures are the `frac = 256` channel - see
 > [§9.5](#pex_spur) for why that matters.
 
 > **† Both numbers in that row come from one script and one estimator, which is what
 > makes them comparable.** It is a level read off the spectrum of CLK\_OUT's timing error
 > ([`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py), Figure 15a). An
 > ngspice transient integrates no device noise, so the spectrum is a line spectrum of
-> deterministic content and its absolute level depends on FFT bin width — the same raw
+> deterministic content and its absolute level depends on FFT bin width - the same raw
 > gives −86.3 dBc/Hz at 100 kHz with 12 kHz bins and −74.4 dBc/Hz with 24 kHz bins
 > ([`analysis/loop/binwidth_test.py`](analysis/loop/binwidth_test.py)). Quote such a level
 > only against another produced the same way; the paper's own −100.8 dBc/Hz came from a
 > different window on the same run, which is why it differs from the −95.4 here.
 > [`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) computes the
-> separate, physically meaningful budget — filter and charge-pump noise from ngspice
-> `.noise` on the actual netlists — putting L(1 MHz) at **−98.5 dBc/Hz** with the paper's
+> separate, physically meaningful budget - filter and charge-pump noise from ngspice
+> `.noise` on the actual netlists - putting L(1 MHz) at **−98.5 dBc/Hz** with the paper's
 > −100 dBc/Hz VCO anchor or **−107.3 dBc/Hz** with a −123.6 dBc/Hz one, the spread being
 > the VCO term, which ngspice cannot simulate and which
 > [`vco_leeson.py`](analysis/loop/vco_leeson.py) bounds from the measured tank. Full
@@ -948,7 +989,7 @@ Measured from a 100 µs closed-loop transient with
 settled window only. Reproduce with:
 
 ```bash
-python3 analysis/loop/verify_netlists.py     # I_CP, matching, f_c, PM — 3 s
+python3 analysis/loop/verify_netlists.py     # I_CP, matching, f_c, PM - 3 s
 python3 analysis/loop/compare_designs.py     # the three-way table above
 python3 analysis/loop/vco_leeson.py          # VCO L(1 MHz) bound from the tank
 cd xschem/top-pll/plots
@@ -961,18 +1002,18 @@ Full detail, including the regressions this revision introduces, is in
 | Die area | **907 µm × 670 µm (≈ 0.608 mm²)** |
 
 > The die area is measured from the current `gds/LC_VCO_FPLL.gds` (bounding box of all layers); the paper
-> reports 930 µm × 666 µm (≈ 0.619 mm², Table I / Fig. 5a caption) — close to this measurement, the
+> reports 930 µm × 666 µm (≈ 0.619 mm², Table I / Fig. 5a caption) - close to this measurement, the
 > small difference being fill cells and GDS revision rather than a different floorplan. (An earlier
 > revision of this README mis-transcribed the paper's area as 660 × 526.5 µm; that figure never
 > appeared in the paper.) The output-frequency and K<sub>VCO</sub> rows are the paper's figures. The extracted LC-VCO,
-> simulated on its own, covers 2.3255 – 2.4256 GHz with K<sub>VCO</sub> ≈ 106 MHz/V over
-> 0.4 – 1.2 V; see [§9.8](#pex_vco).
+> simulated on its own, covers 2.3255 - 2.4256 GHz with K<sub>VCO</sub> ≈ 106 MHz/V over
+> 0.4 - 1.2 V; see [§9.8](#pex_vco).
 
 <a name="pex_lock"></a>
 ### 9.3 Lock Behaviour
 
 <center><img src="./xschem/top-pll/plots/figures/pll_vctrl_transient.png" width="1000"></center>
-<p align="center"><em>Figure 14: Control voltage over the full 100 µs closed-loop run (schematic level, this revision) — overshoot, lock at 12.88 µs, and a flat settled line at 0.839 V. The periodic disturbance seen in the published run is absent</em></p>
+<p align="center"><em>Figure 14: Control voltage over the full 100 µs closed-loop run (schematic level, this revision) - overshoot, lock at 12.88 µs, and a flat settled line at 0.839 V. The periodic disturbance seen in the published run is absent</em></p>
 
 The loop locks at 12.88 µs and settles at V<sub>CTRL</sub> = 0.839 V, giving an output of
 2.448020 GHz. The published run settled at 0.780 V and locked in about 8 µs.
@@ -983,9 +1024,9 @@ limit cycle repeated over 255 reference periods, placing a 39.2 kHz tone **insid
 loop bandwidth, which the loop tracked as a periodic phase slip. Selecting a control word
 whose limit cycle repeats every 5 reference periods moves that tone to 2 MHz, outside the
 loop bandwidth. [`analysis/loop/vctrl_ripple.py`](analysis/loop/vctrl_ripple.py) reads the
-residual ripple straight off V<sub>CTRL</sub> over the settled 80–100 µs window:
+residual ripple straight off V<sub>CTRL</sub> over the settled 80-100 µs window:
 
-| V<sub>CTRL</sub> ripple, 80–100 µs | published run | this revision |
+| V<sub>CTRL</sub> ripple, 80-100 µs | published run | this revision |
 |---|---:|---:|
 | mean level | 0.780 V | 0.839 V |
 | 10 MHz reference | 1.626 mV → −39.5 dBc | **0.070 mV → −66.8 dBc** |
@@ -994,8 +1035,8 @@ residual ripple straight off V<sub>CTRL</sub> over the settled 80–100 µs wind
 | drift over the window | −0.64 mV | −1.34 mV |
 
 Three things to read from it. The **reference ripple is down 27 dB**, which is the loop
-filter doing its job. The **close-in content moved out of the loop bandwidth** — from
-50 kHz to 350 kHz — and dropped 12 dB, which is the slip fix holding. And the ripple that
+filter doing its job. The **close-in content moved out of the loop bandwidth** - from
+50 kHz to 350 kHz - and dropped 12 dB, which is the slip fix holding. And the ripple that
 remains is almost entirely the **2 MHz fractional tone**, which is the first-order
 modulator's own limit cycle, not a loop-filter failure; the published design had the same
 tone one octave up. See [§9.5](#pex_spur).
@@ -1004,29 +1045,29 @@ This ripple reading is also an independent check on the reference spur: a ripple
 V<sub>pk</sub> at f<sub>m</sub> produces sidebands at
 20·log<sub>10</sub>(K<sub>VCO</sub>·V<sub>pk</sub> / 2f<sub>m</sub>). It gives −66.8 dBc
 here against −68.2 dBc read from the output spectrum, and −39.5 dBc for the published run
-against the paper's −40.2 dBc — two different signals, two different methods, agreeing
+against the paper's −40.2 dBc - two different signals, two different methods, agreeing
 inside 1.4 dB.
 
 <a name="pex_pn"></a>
 ### 9.4 Phase Noise
 
 <a name="pn_method"></a>
-#### 9.4.0 How phase noise is calculated here — read this before quoting a number
+#### 9.4.0 How phase noise is calculated here - read this before quoting a number
 
 Four different quantities in this repository have at some point been called "phase
 noise". They are **not the same thing**, and only three of them should be quoted.
 
 | # | Quantity | Produced by | Safe to quote? | Current value |
 |---|---|---|---|---|
-| 1 | Continuum of the timing-error spectrum | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | **No** — moves with FFT bin width | −104.6 dBc/Hz at 1 MHz |
-| 2 | Discrete tone levels | the same script's `tones()` | **Yes** — resolution independent | −16.4 dBc at 2 MHz, −68.2 dBc at 10 MHz |
+| 1 | Continuum of the timing-error spectrum | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | **No** - moves with FFT bin width | −104.6 dBc/Hz at 1 MHz |
+| 2 | Discrete tone levels | the same script's `tones()` | **Yes** - resolution independent | −16.4 dBc at 2 MHz, −68.2 dBc at 10 MHz |
 | 3 | Computed device-noise budget | [`pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) | **Yes**, with its VCO anchor stated | −107.3 dBc/Hz at 1 MHz |
 | 4 | Leeson bound on the VCO term | [`vco_leeson.py`](analysis/loop/vco_leeson.py) | **Yes**, as a bound | −119.5 … −125.5 dBc/Hz at 1 MHz |
 
-**1 — why the transient spectrum is not phase noise.** The chain is: find the settled
+**1 - why the transient spectrum is not phase noise.** The chain is: find the settled
 window from the data, take CLK_OUT's rising-edge times, convert to timing error, then
 to phase φ = 2π·f<sub>0</sub>·TIE, then a Welch PSD, then `L = 10·log10(S/2)`. The method
-is right — it is what a phase-noise analyser does — but **an ngspice `.tran` integrates
+is right - it is what a phase-noise analyser does - but **an ngspice `.tran` integrates
 no device noise at all.** What gets spectrumed is therefore a *line* spectrum of
 deterministic ΔΣ content sitting on a leakage floor, and the level between the tones is
 total deterministic power divided among however many FFT bins you happened to choose.
@@ -1034,37 +1075,37 @@ total deterministic power divided among however many FFT bins you happened to ch
 The one-line test is to change the bin width and see whether the answer moves. On the
 100 µs run, 100 kHz reads **−86.3 dBc/Hz with 12 kHz bins and −74.4 dBc/Hz with 24 kHz
 bins**. A real noise density cannot do that. It is why the figure quoted for this design
-has ranged over 17 dB across revisions — −100.8, −104.7, −109.0, −111.4, −114.6, −117.9
-— all from the same kind of file, differing only in window and estimator.
+has ranged over 17 dB across revisions - −100.8, −104.7, −109.0, −111.4, −114.6, −117.9
+- all from the same kind of file, differing only in window and estimator.
 
 > **The paper's −100.8 dBc/Hz is one of these readings.** That is the single most
 > important thing to understand about the published phase-noise figure: it is not a
 > measurement of this VCO's noise, and the repo's −107.3 dBc/Hz is **not an improvement
-> on it** — the two are different quantities. See the comparison at the top of this file.
+> on it** - the two are different quantities. See the comparison at the top of this file.
 
-**2 — what the transient *does* give reliably.** Discrete tones, integrated over ±2 bins
+**2 - what the transient *does* give reliably.** Discrete tones, integrated over ±2 bins
 rather than read as a density. Those are resolution independent, and they are where the
 real results are: the reference spur at −68.2 dBc and the ΔΣ fractional tone at
 −16.4 dBc. Spur numbers in this repository are always this quantity.
 
-**3 — the actual noise budget.** Simulate every source where it lives and push it through
+**3 - the actual noise budget.** Simulate every source where it lives and push it through
 its own transfer function:
 
 | source | how it is obtained | transfer to output phase |
 |---|---|---|
-| filter resistors | ngspice `.noise` on the real filter — linear, so `.noise` is exactly valid | v<sub>n</sub>·2πK<sub>VCO</sub>/(s(1+T)) |
+| filter resistors | ngspice `.noise` on the real filter - linear, so `.noise` is exactly valid | v<sub>n</sub>·2πK<sub>VCO</sub>/(s(1+T)) |
 | charge pump | ngspice `.noise` at the settled operating point, scaled by duty t<sub>on</sub>/T<sub>REF</sub> | i<sub>n</sub>·F(s)·2πK<sub>VCO</sub>/(s(1+T)) |
 | divider / reference | input-referred | φ<sub>in</sub>·N·T/(1+T) |
 | **VCO** | **cannot be done in ngspice** | φ<sub>vco</sub>/(1+T) |
 
 ngspice cannot do oscillator noise because `.noise` linearises about a DC operating
 point, and an oscillator's DC point is an unstable equilibrium rather than its limit
-cycle. So the VCO is passed in by hand, and **at 1 MHz it is 87 % of the total** — which
+cycle. So the VCO is passed in by hand, and **at 1 MHz it is 87 % of the total** - which
 means the headline number is essentially that assumption restated. Always quote the
 anchor with the result: at the paper's −100 dBc/Hz anchor the same budget gives
 −98.5 dBc/Hz; at −123.6 it gives −107.3.
 
-**4 — bounding the assumption.** The VCO term is not arbitrary: the tank it sits in is
+**4 - bounding the assumption.** The VCO term is not arbitrary: the tank it sits in is
 measurable. Q = 16.91 and R<sub>p</sub> = 989 Ω from an AC sweep of the tank as netlisted,
 0.7785 V differential amplitude and 595.6 µA tail current from the transient raw, giving
 306.4 µW of tank power. Leeson then puts a **thermal floor of −128.5 dBc/Hz** on this
@@ -1076,10 +1117,10 @@ tank, and the normal F = 2…8 for a current-biased cross-coupled pair brackets 
 phase noise → #4, as a bound. Never #1.
 
 <center><img src="./xschem/top-pll/plots/figures/pll_phase_noise.png" width="1000"></center>
-<p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 – 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor — see the bin-width table below — so the −104.6 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
+<p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 - 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor - see the bin-width table below - so the −104.6 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
 
 <center><img src="./images/phase_noise_published_vs_current.png" width="1000"></center>
-<p align="center"><em>Figure 15a: The published run and this revision, both put through the same script — one settled-window finder, one edge extractor, one Welch estimator, pinned axes. This is the only like-for-like phase-noise comparison in this repository</em></p>
+<p align="center"><em>Figure 15a: The published run and this revision, both put through the same script - one settled-window finder, one edge extractor, one Welch estimator, pinned axes. This is the only like-for-like phase-noise comparison in this repository</em></p>
 
 Produced by [`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py) from
 [`tb_LC_VCO_FPLL_100u.raw`](simulations/) and
@@ -1094,7 +1135,7 @@ Produced by [`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py
 | next three | +1.9 at 0.200, 0.0 at 0.271, −2.3 at 0.357 MHz | −25.6 at 0.360, −30.4 at 3.999, −31.8 at 0.264 MHz |
 
 > **The published run's four strongest tones are in-band and at or above 0 dBc.** The
-> paper reports its worst fractional spur as −17.7 dBc at 5 MHz — that is the
+> paper reports its worst fractional spur as −17.7 dBc at 5 MHz - that is the
 > *out-of-band* tone. The in-band ones, which the loop passes with the full N ≈ 244 gain,
 > are some 24 dB larger and were not reported. This is the same mechanism
 > [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md) predicts for any
@@ -1110,20 +1151,20 @@ Produced by [`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py
 
 > ngspice has no closed-loop PLL phase-noise analysis, so phase noise is derived by
 > post-processing a long transient. The spectrum is taken from the **settled** portion
-> only — including the acquisition transient corrupts it. The reference open-source work
+> only - including the acquisition transient corrupts it. The reference open-source work
 > this is compared against uses the same method, so the comparison is like-for-like.
 >
 > **This is not a true phase-noise simulation.** An ngspice transient integrates no device
-> noise sources, so what the spectrum contains is *deterministic* modulation — ΔΣ tones,
-> reference feedthrough, supply ripple — and not thermal or flicker noise. The measured
+> noise sources, so what the spectrum contains is *deterministic* modulation - ΔΣ tones,
+> reference feedthrough, supply ripple - and not thermal or flicker noise. The measured
 > cycle-to-cycle period jitter over the settled window is 0.09 ps rms, which confirms it:
 > there is no random jitter in the run. Treat L(f) here as an upper bound on the
 > deterministic contribution, not as a predicted phase-noise floor.
 
-> **Measured update — there is no noise floor in this transient to read.** Analysing one
+> **Measured update - there is no noise floor in this transient to read.** Analysing one
 > run over one window at four FFT bin widths settles it. Real noise power does not move
 > with bin width; a tone misreported as noise climbs ~3 dB per halving. Current revision,
-> 30–100 µs:
+> 30-100 µs:
 >
 > | offset | 114.3 kHz bin | 57.1 kHz | 28.6 kHz | 14.3 kHz | spread |
 > |---:|---:|---:|---:|---:|---:|
@@ -1135,7 +1176,7 @@ Produced by [`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py
 > Not one offset holds still, and the published run's 300 kHz column spans 73 dB. The
 > cause is a property of the design: the divider is a first-order modulator at
 > N = 244.8 = **1224/5**, so its quantisation error is periodic over 5 reference cycles
-> and produces a **line spectrum** — tones at multiples of 2 MHz with no floor between
+> and produces a **line spectrum** - tones at multiples of 2 MHz with no floor between
 > them. "The level away from the tones" is window leakage plus estimator variance, which
 > is why the figures quoted for this design span 17 dB. A dithered MASH would break the
 > periodicity and create a real shaped floor; revision 3 does, but has no gate netlist.
@@ -1148,7 +1189,7 @@ spur at −68.2 dBc ([§9.5](#pex_spur)).
 
 For an actual noise level, [`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py)
 computes the budget from ngspice `.noise` on the real netlists. The VCO's own noise is the
-single assumed input, so **the budget has to be quoted with its VCO anchor** — the script
+single assumed input, so **the budget has to be quoted with its VCO anchor** - the script
 takes it as `--lvco`, and the answer moves with it:
 
 | offset | `--lvco -100` (paper's anchor, the default) | `--lvco -123.6` (a good VCO) |
@@ -1165,26 +1206,26 @@ python3 analysis/loop/pll_phase_noise.py --lvco -123.6   # -123.6 anchor
 Two conclusions hold at **either** anchor, because they do not depend on the VCO at all:
 at 1 kHz the charge pump's flicker noise sets the floor at **−81.1 dBc/Hz** (40.9 pA/√Hz,
 multiplied by N² because it enters at the loop input), and if the VCO is good the **filter
-resistors become the limit** — 76 % of the noise power at 100 kHz, which is R5's 134 kΩ on
+resistors become the limit** - 76 % of the noise power at 100 kHz, which is R5's 134 kΩ on
 the control line. Closing the VCO term needs ISF extraction or a PSS/pnoise tool. Full
 detail in [`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) §5.
 
 The 1 MHz figure is sensitive to the analysis window, because too short a window makes the
-FFT bins wider than the offset being read. Two independent formulations — integrating the
-period-jitter spectrum, and reading the time-interval-error spectrum directly — converge
+FFT bins wider than the offset being read. Two independent formulations - integrating the
+period-jitter spectrum, and reading the time-interval-error spectrum directly - converge
 once the bins are narrow enough:
 
 | window | bin width | period-jitter route | direct route | gap |
 |---|---:|---:|---:|---:|
-| 55 – 75 µs | 400 kHz | −104.7 dBc/Hz | −99.0 dBc/Hz | 5.7 dB |
-| 40 – 90 µs | 160 kHz | −110.6 dBc/Hz | −110.6 dBc/Hz | 0.0 dB |
-| 20 – 100 µs | 100 kHz | −110.6 dBc/Hz | −110.5 dBc/Hz | 0.1 dB |
+| 55 - 75 µs | 400 kHz | −104.7 dBc/Hz | −99.0 dBc/Hz | 5.7 dB |
+| 40 - 90 µs | 160 kHz | −110.6 dBc/Hz | −110.6 dBc/Hz | 0.0 dB |
+| 20 - 100 µs | 100 kHz | −110.6 dBc/Hz | −110.5 dBc/Hz | 0.1 dB |
 
 An earlier revision of this README quoted −104.7 dBc/Hz, which is the top row: a
 resolution artefact of a 20 µs window.
 
 **That convergence study is superseded by the bin-width measurement above.** Two
-formulations agreeing with each other does not establish that either is measuring noise —
+formulations agreeing with each other does not establish that either is measuring noise -
 both read the same leakage, so they converge on the same artefact. The −111 dBc/Hz figure
 should not be quoted as a phase-noise floor.
 
@@ -1217,12 +1258,12 @@ also what wrote the three figures on this page.
 The 2 MHz tone is the direct consequence of the control word chosen to stop the periodic
 slips described in [§9.3](#pex_lock). A first-order modulator driving a dual-modulus
 240/248 divider has a limit cycle whose period is 255/gcd(·,255) reference cycles. The
-previous word gave a 255-cycle period — a 39.2 kHz tone inside the 137 kHz loop bandwidth,
+previous word gave a 255-cycle period - a 39.2 kHz tone inside the 137 kHz loop bandwidth,
 which the loop tracked. The present word gives a 5-cycle period, moving the tone to 2 MHz.
 That is outside the loop bandwidth, so the loop no longer tracks it and the control line is
 flat, but 2 MHz is only ~15× the loop bandwidth, so the filter attenuates it by a limited
 amount and it survives at −16.4 dBc. The published design had the same problem one octave
-up (−17.7 dBc at 5 MHz), so this is not a regression — but neither is it fixed.
+up (−17.7 dBc at 5 MHz), so this is not a regression - but neither is it fixed.
 
 Removing it needs a higher-order or dithered modulator, which spreads the limit cycle into
 a shaped noise floor instead of concentrating it in one tone; a MASH 1-1 implementation is
@@ -1231,7 +1272,7 @@ already in [`xschem/dsm/src/mash111.v`](xschem/dsm/src/mash111.v) and is selecta
 remaining on the spur work.
 
 > **Every spur figure on this page is one channel, and it is the benign one.** All the
-> levels above — and the −17.7 / −16.4 dBc quoted in [§3.1](#specs_achieved) — are
+> levels above - and the −17.7 / −16.4 dBc quoted in [§3.1](#specs_achieved) - are
 > `frac = 256`, where N alternates 240/248 on every reference cycle so the dither tone
 > sits at f<sub>REF</sub>/2, well outside the loop. A behavioural sweep across channels
 > ([`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md); 65536 reference
@@ -1240,7 +1281,7 @@ remaining on the spur work.
 >
 > | configuration | worst channel |
 > |---|---:|
-> | v1 modulator + as-built filter — **what was fabricated** | **+15.0 dBc** |
+> | v1 modulator + as-built filter - **what was fabricated** | **+15.0 dBc** |
 > | v1 modulator + revised filter | +15.2 dBc |
 > | MASH 1-1-1 + as-built filter | −22.1 dBc |
 > | MASH 1-1-1 + revised filter | **−30.1 dBc** |
@@ -1250,7 +1291,7 @@ remaining on the spur work.
 > up to 8 VCO periods per decision, and on every `frac` except 256 the resulting tones
 > land *inside* the loop bandwidth, where they are passed with the full N ≈ 244 gain. At
 > `frac = 299` the peak phase deviation reaches 1.6 rad, above which the narrowband-FM
-> formula understates the spur — so those levels are approximate, but the conclusion is
+> formula understates the spur - so those levels are approximate, but the conclusion is
 > not: as fabricated, the part is a usable fractional-N synthesiser at one channel only.
 > Fixing it needs the step-2 phase-switching divider with MASH 1-1-1, which has never been
 > through place-and-route, so no gate netlist of it exists.
@@ -1261,7 +1302,7 @@ the pump's current pulses and VCP swung 83 mV above VDD and 55 mV below ground e
 reference cycle, pushing the current sources out of saturation. Adding an 8-unit shunt
 capacitor there, with C1 raised to 24 units and R2 doubled to hold the phase margin,
 gives **21.2 dB more rejection at 10 MHz** and keeps VCP inside both rails. The
-charge-pump up/down mismatch was never the limiting mechanism — it is +0.36 % in this
+charge-pump up/down mismatch was never the limiting mechanism - it is +0.36 % in this
 revision, against −5.8 % in the published design.
 
 <a name="pex_summary"></a>
@@ -1273,15 +1314,15 @@ revision, against −5.8 % in the published design.
 Panels (a) and (b) are the two views of the same settled window: (a) plots it as if it were
 a noise density, (b) as discrete tone levels. **Panel (b) is the trustworthy one.** The
 1 MHz marker in (a) sits in the dip just before the 2 MHz ΔΣ tone, and that dip is window
-leakage between two tones rather than a floor — which is exactly why that marker moves
+leakage between two tones rather than a floor - which is exactly why that marker moves
 with bin width and must not be quoted as phase noise ([§9.4](#pex_pn)). Rebuild this figure with
 [`make_collage.py`](xschem/top-pll/plots/make_collage.py) after re-running the plotting
 script. For the tuning panel: the post-layout curve needs V<sub>CTRL</sub> ≈ 0.99 V to
 reach 2.40 GHz, which lands almost exactly on the K<sub>VCO</sub> curve's peak (≈126 MHz/V), not the
-≈106 MHz/V mean quoted in §9.8 over the full 0.4–1.2 V sweep; pre-layout, the same 2.40 GHz needs
+≈106 MHz/V mean quoted in §9.8 over the full 0.4-1.2 V sweep; pre-layout, the same 2.40 GHz needs
 only V<sub>CTRL</sub> ≈ 0.39 V, on the curve's shallow lower slope (≈61 MHz/V). Post-layout, the loop is
 therefore roughly 2× more sensitive (MHz/V) at its actual operating point than the pre-layout
-design assumed — relevant to loop-filter phase margin, not just tuning range.
+design assumed - relevant to loop-filter phase margin, not just tuning range.
 
 <a name="pex_cmp"></a>
 ### 9.6 Comparison with Published Work
@@ -1290,13 +1331,13 @@ design assumed — relevant to loop-filter phase margin, not just tuning range.
 |------------------|-----|---------|-----------------|----------------------|------------|------------|
 | Integer-N PLL | Ring-Oscillator | 130 nm | 2.4 | −167.88 (@1 MHz) | 11.63 | 0.0495 |
 | Integer-N PLL | CMOS LC VCO | 180 nm | 2.4 | −119 (@1 MHz) | 8 | 0.96 |
-| CMOS LC-PLL | CMOS LC VCO | 65 nm | 10.3 | −95.12 (@1 MHz) | 6.8 | — |
-| Fractional-N PLL | Multi-Core VCO | 130 nm | 0.125–8.4 | −152.9 (@10 MHz) | — | — |
+| CMOS LC-PLL | CMOS LC VCO | 65 nm | 10.3 | −95.12 (@1 MHz) | 6.8 | - |
+| Fractional-N PLL | Multi-Core VCO | 130 nm | 0.125-8.4 | −152.9 (@10 MHz) | - | - |
 | Fractional-N Oversampling PLL | CMOS LC VCO | 65 nm | 2.4 | −217.8 (FOM) | 4.97 | 0.58 |
 | **Our Design [Fractional-N PLL]** | **CMOS LC VCO** | **130 nm** | **2.4** | **−100.8 (@1 MHz)** ◊ | **12.73** | **0.619** |
 
 Most entries are published silicon; this work is post-layout simulation. The contribution
-here is not a phase-noise record — it is that an LC tank with a real, EM-characterised
+here is not a phase-noise record - it is that an LC tank with a real, EM-characterised
 on-chip inductor can be built at all in a fully open-source flow.
 
 > **◊ This column is not like-for-like and the −100.8 dBc/Hz should not be read as a
@@ -1367,7 +1408,7 @@ would take weeks.
 <a name="pex_vco"></a>
 ### 9.8 LC-VCO Tuning: Pre- vs Post-Layout
 
-The LC-VCO alone was swept over V<sub>CTRL</sub> = 0 – 1.2 V in 0.1 V steps at V<sub>DD</sub> = 1.2 V,
+The LC-VCO alone was swept over V<sub>CTRL</sub> = 0 - 1.2 V in 0.1 V steps at V<sub>DD</sub> = 1.2 V,
 V<sub>BGR</sub> = 0.6 V, 27 °C, typical corner (10 ps step, frequency from 20 oscillation cycles
 after start-up). **Pre-layout** is the schematic netlist; **post-layout** is the Magic RC
 extraction of `LC_VCO_NOIND` with the EM-extracted 4 nH inductor across `OUTp`/`OUTn` (§9.1). In
@@ -1383,25 +1424,25 @@ voltage on `OUTp` starts the oscillation.
 | V<sub>CTRL</sub> for 2.40 GHz | 0.39 V | 0.99 V |
 | V<sub>CTRL</sub> for 2.48 GHz | 1.12 V | not reached |
 | Peak K<sub>VCO</sub> (near 1.0 V) | 134 MHz/V | 126 MHz/V |
-| Mean K<sub>VCO</sub>, 0.4 – 1.2 V | 112 MHz/V | 106 MHz/V |
-| Mean K<sub>VCO</sub>, 0.7 – 1.2 V | 129 MHz/V | 121 MHz/V |
+| Mean K<sub>VCO</sub>, 0.4 - 1.2 V | 112 MHz/V | 106 MHz/V |
+| Mean K<sub>VCO</sub>, 0.7 - 1.2 V | 129 MHz/V | 121 MHz/V |
 | VCO core power | 0.93 mW | 1.00 mW |
-| Tank swing at `OUTp` | 0.75 – 0.80 V<sub>pp</sub> | 0.74 – 0.77 V<sub>pp</sub> |
+| Tank swing at `OUTp` | 0.75 - 0.80 V<sub>pp</sub> | 0.74 - 0.77 V<sub>pp</sub> |
 
 <center><img src="./xschem/top-pll/plots/vco_tuning_pre_vs_post.png" width="900"></center>
-<p align="center"><em>Figure 17: LC-VCO frequency and K<sub>VCO</sub> against V<sub>CTRL</sub>, pre- and post-layout; the shaded band is 2.40 – 2.48 GHz</em></p>
+<p align="center"><em>Figure 17: LC-VCO frequency and K<sub>VCO</sub> against V<sub>CTRL</sub>, pre- and post-layout; the shaded band is 2.40 - 2.48 GHz</em></p>
 
 K<sub>VCO</sub> is not constant: it rises from about 30 MHz/V at 0 V to a peak near 1.0 V. The
-paper's ≈ 120 MHz/V corresponds to the mean slope over the operating region (0.4 – 1.2 V:
-112 MHz/V pre-layout, 106 MHz/V post-layout; 0.7 – 1.2 V: 129 and 121 MHz/V). The pre-layout
-sweep reproduces the paper's tuning curve — 2.40 GHz at 0.39 V and 2.48 GHz at 1.12 V, against
+paper's ≈ 120 MHz/V corresponds to the mean slope over the operating region (0.4 - 1.2 V:
+112 MHz/V pre-layout, 106 MHz/V post-layout; 0.7 - 1.2 V: 129 and 121 MHz/V). The pre-layout
+sweep reproduces the paper's tuning curve - 2.40 GHz at 0.39 V and 2.48 GHz at 1.12 V, against
 0.40 V and 1.10 V from the paper's points.
 
 **Post-layout shortfall.** The layout parasitics lower the frequency by about 2.5 % (≈ 60 MHz) at
 every control voltage. With V<sub>CTRL</sub> limited to 1.2 V the extracted VCO reaches 2.4256 GHz, so it
-cannot cover the top of the 2.40 – 2.48 GHz band, and the higher division ratios of the
-240 – 248 range are out of reach. This revision keeps the layout as taped out. A frequency
-recovery would need about 5 % less tank capacitance (≈ 55 – 60 fF, estimated from the 1/√C
+cannot cover the top of the 2.40 - 2.48 GHz band, and the higher division ratios of the
+240 - 248 range are out of reach. This revision keeps the layout as taped out. A frequency
+recovery would need about 5 % less tank capacitance (≈ 55 - 60 fF, estimated from the 1/√C
 scaling), which is a schematic and layout change and is left to a later revision.
 
 Data and plots: [`vco_tuning_pre.csv`](xschem/top-pll/simulations/vco_tuning_pre.csv),
@@ -1441,9 +1482,9 @@ ring and the density fill, on a 2000 µm × 2000 µm die.
 
 | Block | Position on the die (µm) | Source |
 |-------|--------------------------|--------|
-| `LC_VCO_FPLL` (this PLL, rotated 90°) | x 697 – 1363, y 754 – 1659 | [avishkaherath/LC_VCO_FPLL](https://github.com/avishkaherath/LC_VCO_FPLL) |
-| `TOP_XPCAM` | x 1435 – 1618, y 612 – 724 | [EstebanJGC/IHP__CMP9794](https://github.com/EstebanJGC/IHP__CMP9794) |
-| `multiplier_top` | x 448 – 622, y 1107 – 1386 | [LohanAtapattu/Unic_Cass_IHP](https://github.com/LohanAtapattu/Unic_Cass_IHP) |
+| `LC_VCO_FPLL` (this PLL, rotated 90°) | x 697 - 1363, y 754 - 1659 | [avishkaherath/LC_VCO_FPLL](https://github.com/avishkaherath/LC_VCO_FPLL) |
+| `TOP_XPCAM` | x 1435 - 1618, y 612 - 724 | [EstebanJGC/IHP__CMP9794](https://github.com/EstebanJGC/IHP__CMP9794) |
+| `multiplier_top` | x 448 - 622, y 1107 - 1386 | [LohanAtapattu/Unic_Cass_IHP](https://github.com/LohanAtapattu/Unic_Cass_IHP) |
 
 The integration repository reports DRC and LVS clean for the three integrated top cells and
 for the chip-level integration before fill. DRC and LVS were not re-run for the copy kept
@@ -1456,16 +1497,16 @@ density fill cells were removed from a temporary copy so that the circuit is vis
 delivered GDS is unchanged.
 
 <center><img src="./images/final-chip-layout.png" width="1000"></center>
-<p align="center"><em>Figure 20: Final chip <code>MPC0388</code> in KLayout — 2000 µm × 2000 µm, PLL and its on-chip inductor at the centre, pad ring around it</em></p>
+<p align="center"><em>Figure 20: Final chip <code>MPC0388</code> in KLayout - 2000 µm × 2000 µm, PLL and its on-chip inductor at the centre, pad ring around it</em></p>
 
 <center><img src="./images/Final_chip_uniccass.png" width="1000"></center>
-<p align="center"><em>Figure 21: Final chip — top-level schematic, top-level layout with the on-chip inductor, cross-reference, and the top-level LVS run (netlists match)</em></p>
+<p align="center"><em>Figure 21: Final chip - top-level schematic, top-level layout with the on-chip inductor, cross-reference, and the top-level LVS run (netlists match)</em></p>
 
 The wrapper mandates a fixed 17-in / 17-out pad interface. That budget is why this PLL
 loads its division ratio over a 3-wire serial interface rather than nine parallel pins.
 
 > A 2.4 GHz output through a general-purpose digital pad is the weak point of this
-> arrangement — pad and bond-wire parasitics dominate at that frequency. Plan the bench
+> arrangement - pad and bond-wire parasitics dominate at that frequency. Plan the bench
 > measurement accordingly: a divided-down output, or on-wafer probing.
 
 The final chip is in [`UNIC-CASS-2025/final-chip/`](UNIC-CASS-2025/final-chip/) (GDS and
@@ -1480,24 +1521,44 @@ documented in [`docs/README.md`](docs/README.md).
 <a name="repo"></a>
 ## 11. Repository Structure
 
+**Design source - edit these.** Everything downstream is rebuilt from here.
+
 | Path | Contents |
 |------|----------|
-| [`xschem/`](xschem/) | Schematics and symbols, grouped by block |
-| [`spice/`](spice/) | Block netlists in Xschem's **LVS mode** — the golden netlists `lvs/` compares layouts against |
-| [`simulations/`](simulations/) | Testbench netlists in Xschem's **simulation mode**, plus simulation decks |
-| [`gds/`](gds/) | Layouts — `LC_VCO_FPLL.gds` (top) and `blocks/` |
-| [`drc/`](drc/), [`lvs/`](lvs/), [`pex/`](pex/) | Archived verification runs, one directory per cell |
-| [`em/`](em/) | **Open-source inductor EM flow: GDS → OpenEMS → SPICE** |
+| [`xschem/`](xschem/) | Schematics and symbols, grouped by block. The authority for every netlist below |
+| [`gds/`](gds/) | Layouts, drawn in KLayout - `LC_VCO_FPLL.gds` (top) and `blocks/` |
+| [`em/`](em/) | Open-source inductor EM flow: GDS → OpenEMS → SPICE model |
 | [`model/`](model/) | Analytical sizing notebooks, gm/I<sub>D</sub> lookup tables, Qucs-S models |
-| [`docs/`](docs/) | Documentation and images — including [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), [`schematics/`](docs/schematics/) and [`waveforms/`](docs/waveforms/) |
+| [`analysis/`](analysis/) | Post-processing and measurement scripts - the numbers quoted in this README come from here |
+| [`docs/`](docs/) | Documentation, [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), and the figure-export scripts |
+| [`scripts/`](scripts/), [`Makefile`](Makefile) | Environment check and the one-word wrappers for the whole flow |
+
+**Generated - do not hand-edit.** Regenerate from the source above instead.
+
+| Path | Produced by |
+|------|-------------|
+| [`spice/`](spice/) | Xschem, **LVS mode**. The golden netlists `lvs/` compares layouts against. Change the schematic, re-netlist, commit the result |
+| [`simulations/`](simulations/) | Xschem, **simulation mode**, plus the hand-written simulation decks that drive them |
+| [`drc/`](drc/), [`lvs/`](lvs/), [`pex/`](pex/) | KLayout and Magic. One archived run per cell; the logs, not this README, are the source of truth |
+| [`docs/schematics/`](docs/schematics/), [`docs/layouts/`](docs/layouts/) | `make schematics` / `make layouts`. Rendered straight from `xschem/` and `gds/` |
+
+**Reference and delivery.**
+
+| Path | Contents |
+|------|----------|
 | [`archive/hfss/`](archive/hfss/) | Ansys HFSS characterisation of the inductor, kept for cross-reference against `em/` |
-| [`UNIC-CASS-2025/`](UNIC-CASS-2025/) | Mock-tapeout wrapper data and the final-chip submission (top-level GDS, schematics) |
-| `paper_submission/` | Manuscripts and figure sources (not in this repository) |
+| [`UNIC-CASS-2025/`](UNIC-CASS-2025/) | Mock-tapeout wrapper data and the final-chip submission as fabricated |
+| [`images/`](images/) | Photographs, chip renders and presentation figures |
+| `paper_submission/` | Manuscripts and figure sources (kept locally, not in this repository) |
+
+Build output is not tracked at all: LibreLane `runs/`, Verilator `obj_dir/`, `*.so`,
+`*.raw`, `*.vcd` and KLayout `backups/` are all gitignored, which is why
+[`make cosim-v1`](#quickstart) is needed once per clone.
 
 Working in this repository with an AI coding agent? See the local `CLAUDE.md` for the
 conventions, environment setup and known issues.
 
-> **Windows users:** clone with `git clone -c core.longpaths=true ...` — some archived
+> **Windows users:** clone with `git clone -c core.longpaths=true ...` - some archived
 > paths approach the 260-character limit and checkout otherwise fails partway.
 
 [Return to top](#toc)
@@ -1509,7 +1570,7 @@ conventions, environment setup and known issues.
 
 Published in the **2026 22nd International Conference on Synthesis, Modeling, Analysis
 and Simulation Methods, and Applications to Circuits Design (SMACD)**, Dresden, Germany,
-29 June – 2 July 2026.
+29 June - 2 July 2026.
 
 > M. Thiriloganathan *et al.*, "**A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop
 > Open-Source Design in 130-nm BiCMOS**," *2026 22nd International Conference on Synthesis,
@@ -1575,25 +1636,25 @@ Built with the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) open-
 
 The following open-source PLL designs were referred to during development:
 
-- Our past IHP openMPW submission (30 MHz Fractional-N PLL) — [TO_July2025](https://github.com/avishkaherath/TO_July2025/blob/main/30_MHz_Fractional_N_PLL/doc/source/designdata.rst)
-- The 2025 IHP tapeout PLL — [cmos-pll-ihp-sg13g2](https://github.com/SkillSurf/cmos-pll-ihp-sg13g2)
-- tt08-tiny-pll — [https://github.com/LegumeEmittingDiode/tt08-tiny-pll](https://github.com/LegumeEmittingDiode/tt08-tiny-pll)
+- Our past IHP openMPW submission (30 MHz Fractional-N PLL) - [TO_July2025](https://github.com/avishkaherath/TO_July2025/blob/main/30_MHz_Fractional_N_PLL/doc/source/designdata.rst)
+- The 2025 IHP tapeout PLL - [cmos-pll-ihp-sg13g2](https://github.com/SkillSurf/cmos-pll-ihp-sg13g2)
+- tt08-tiny-pll - [https://github.com/LegumeEmittingDiode/tt08-tiny-pll](https://github.com/LegumeEmittingDiode/tt08-tiny-pll)
 - Razavi papers
 
 Cited in the paper:
 
 1. N. F. Assaify *et al.*, "A ring-oscillator-based 2.4 GHz integer-N PLL design in skywater 130nm open-source technology," in *ISPACS*, 2025.
 2. B. Razavi, "Education of chip designers at a large scale: A proposal," *IEEE Solid-State Circuits Mag.*, 2024.
-3. K. Herman *et al.*, "On the versatility of the IHP BiCMOS open source and manufacturable PDK," *IEEE Solid-State Circuits Mag.*, vol. 16, no. 2, pp. 30–38, 2024.
+3. K. Herman *et al.*, "On the versatility of the IHP BiCMOS open source and manufacturable PDK," *IEEE Solid-State Circuits Mag.*, vol. 16, no. 2, pp. 30-38, 2024.
 4. D. Liao *et al.*, "A 2.4-GHz 16-phase sub-sampling fractional-N PLL with robust soft loop switching," *IEEE J. Solid-State Circuits*, 2018.
 5. G. Z. Gomez *et al.*, "Bluetooth low energy (BLE) radio design trends and considerations," *Electronics*, 2021.
 6. B. Razavi, *RF Microelectronics*. Pearson, 2011.
 7. S. S. Mohan *et al.*, "Simple accurate expressions for planar spiral inductances," *IEEE J. Solid-State Circuits*, 1999.
-8. T. Liebig *et al.*, "openEMS — a free and open source equivalent-circuit (EC) FDTD simulation platform," *Int. J. Numer. Model.*, 2013.
+8. T. Liebig *et al.*, "openEMS - a free and open source equivalent-circuit (EC) FDTD simulation platform," *Int. J. Numer. Model.*, 2013.
 9. F. Zhang *et al.*, "Design optimization and modeling of on-chip RF inductors in CMOS," in *IEEE MWSCAS*, 2009.
 10. D. Ham and A. Hajimiri, "Concepts and methods in optimization of integrated LC VCOs," *IEEE J. Solid-State Circuits*, 2001.
 11. J. Jo *et al.*, "Low phase-noise, 2.4 and 5.8 GHz dual-band frequency synthesizer with Class-C VCO and bias-controlled charge pump," *Electronics*, 2022.
-12. J. S. Gaggatur *et al.*, "A digitally programmable 9.1–11.2 GHz CMOS LC-PLL with integrated power management for X-Band FMCW radar systems," in *IEEE SPACE*, 2025.
+12. J. S. Gaggatur *et al.*, "A digitally programmable 9.1-11.2 GHz CMOS LC-PLL with integrated power management for X-Band FMCW radar systems," in *IEEE SPACE*, 2025.
 13. H. Shi *et al.*, "An ultra-wideband 125-MHz-to-8.4-GHz fractional-N PLL featuring an isolated multi-core VCO and an active-feedback doubler," *IEEE Microw. Wireless Technol. Lett.*, 2026.
 14. J. Qiu *et al.*, "A 32-kHz-reference 2.4-GHz Fractional-N oversampling PLL with 200-kHz loop bandwidth," *IEEE J. Solid-State Circuits*, 2021.
 
@@ -1604,7 +1665,7 @@ Cited in the paper:
 
 ## 14. License
 
-Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](LICENSE).
+Licensed under the **Apache License, Version 2.0** - see [`LICENSE`](LICENSE).
 You may obtain a copy at <http://www.apache.org/licenses/LICENSE-2.0>.
 
 Apache-2.0 matches the licence of the IHP SG13G2 PDK this design is built on, so

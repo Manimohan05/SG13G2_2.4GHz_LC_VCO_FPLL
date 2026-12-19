@@ -5,7 +5,7 @@ Phase Noise from PLL Transient Simulation  (Settled Window Edition)
 Computes SSB phase noise L(f) [dBc/Hz] from v(clk_out) in the ngspice
 raw file using the period-jitter (zero-crossing) method.
 
-Only the settled window T_START–T_END is analysed.  Adjust the two
+Only the settled window T_START-T_END is analysed.  Adjust the two
 constants below to match your simulation's lock time.
 
 Method
@@ -32,8 +32,8 @@ from scipy.signal import welch
 import scienceplots                          # noqa: F401  (registers styles)
 
 # ── Style ─────────────────────────────────────────────────────────────────────
-C_LINE = "#C0143C"   # crimson  – phase noise curve
-C_SPEC = "#F5A623"   # amber    – spec markers
+C_LINE = "#C0143C"   # crimson  - phase noise curve
+C_SPEC = "#F5A623"   # amber    - spec markers
 
 # ── Spec targets ──────────────────────────────────────────────────────────────
 SPECS = [
@@ -42,8 +42,8 @@ SPECS = [
 ]
 
 # ── Settled analysis window ───────────────────────────────────────────────────
-T_START = 55e-6   # 55 µs  — start of settled region
-T_END   = 75e-6   # 75 µs  — end of settled region
+T_START = 55e-6   # 55 µs  - start of settled region
+T_END   = 75e-6   # 75 µs  - end of settled region
 
 
 # ---------------------------------------------------------------------------
@@ -75,13 +75,13 @@ def parse_raw_header(filepath):
 
 
 # ---------------------------------------------------------------------------
-# 2.  Memory-efficient signal loader (memmap – only reads requested columns)
+# 2.  Memory-efficient signal loader (memmap - only reads requested columns)
 # ---------------------------------------------------------------------------
 
 def load_two_signals(filepath, sig_name, downsample=1, t_start=None, t_end=None):
     """
     Load time + one signal from a binary ngspice raw file within [t_start, t_end].
-    Uses numpy memmap — only the two needed columns are copied into RAM.
+    Uses numpy memmap - only the two needed columns are copied into RAM.
 
     Returns: t (s), v (V) arrays.
     """
@@ -207,7 +207,7 @@ def plot_phase_noise(f_off, L_dBc, f0, f_std, save_path):
 
         # Window annotation in top-left corner
         ax.text(0.03, 0.97,
-                f"Window: {T_START*1e6:.0f}–{T_END*1e6:.0f} µs\n"
+                f"Window: {T_START*1e6:.0f}-{T_END*1e6:.0f} µs\n"
                 f"$f_0$ = {f0/1e9:.4f} GHz",
                 transform=ax.transAxes, ha="left", va="top",
                 fontsize=5.5,
@@ -239,7 +239,7 @@ def main():
         sys.exit(1)
 
     print(f"Raw file : {raw_path}  ({os.path.getsize(raw_path)/1024**2:.1f} MB)")
-    print(f"Window   : {T_START*1e6:.0f} µs – {T_END*1e6:.0f} µs  (downsample=4)")
+    print(f"Window   : {T_START*1e6:.0f} µs - {T_END*1e6:.0f} µs  (downsample=4)")
 
     t, v = load_two_signals(raw_path, "v(clk_out)",
                             downsample=4, t_start=T_START, t_end=T_END)
@@ -255,7 +255,7 @@ def main():
     print(f"  {len(t_cross):,} crossings found")
 
     if len(t_cross) < 256:
-        print("Warning: fewer than 256 crossings — Welch estimate will be coarse.")
+        print("Warning: fewer than 256 crossings - Welch estimate will be coarse.")
         print("  Consider widening the window or reducing the downsample factor.")
     if len(t_cross) < 16:
         print("Error: too few crossings to estimate phase noise.")
@@ -270,8 +270,8 @@ def main():
 
     print(f"\n  Carrier f0  : {f0/1e9:.6f} GHz")
     print(f"  Freq std dev: {f_std/1e6:.3f} MHz  ({f_std/f0*1e6:.1f} ppm)")
-    print(f"  Freq range  : {f_inst.min()/1e9:.4f} – {f_inst.max()/1e9:.4f} GHz")
-    print(f"  Offset range: {f_off.min()/1e3:.1f} kHz – {f_off.max()/1e6:.0f} MHz")
+    print(f"  Freq range  : {f_inst.min()/1e9:.4f} - {f_inst.max()/1e9:.4f} GHz")
+    print(f"  Offset range: {f_off.min()/1e3:.1f} kHz - {f_off.max()/1e6:.0f} MHz")
 
     for f_s, L_s, _ in SPECS:
         idx  = np.argmin(np.abs(f_off - f_s))

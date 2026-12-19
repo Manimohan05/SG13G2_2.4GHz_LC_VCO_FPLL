@@ -25,14 +25,14 @@ R1∥R2 ≈ 26.4 kΩ instead. A type-II filter needs the small capacitor as a **
 
 With realistic coincident UP/DN reset pulses (348 ps / 331 ps, the widths measured from
 the real PFD) at the 10 MHz reference, **V_CP swings from 0.31 V to 0.77 V on every
-reference edge** — 467 mV peak-to-peak. Both current sources leave saturation during
+reference edge** - 467 mV peak-to-peak. Both current sources leave saturation during
 the pulse, so the up and down charges stop cancelling, and what is left is 4.69 mV of
 10 MHz ripple straight on the VCO control node. See `refspur_fix.png`.
 
 ## Why the earlier DC measurement missed it
 
 The DC sweep in `analysis/cp_matching/` found 5.8 % static current mismatch, predicting
-only **−105 dBc** — about 1800x too small to explain the measurement. That sweep holds
+only **−105 dBc** - about 1800x too small to explain the measurement. That sweep holds
 V_CP fixed, so it structurally cannot see a mechanism caused by V_CP *moving*. Static
 mismatch is genuinely not the problem here; the compliance excursion is.
 
@@ -43,7 +43,7 @@ Narrowband FM, K_VCO = 120 MHz/V, f_ref = 10 MHz:
     spur(dBc) = 20*log10( K_VCO * V_ripple,peak / (2*f_ref) )
 
 The as-built ripple gives −31.0 dBc against the paper's measured −40.2 dBc, i.e. the
-model is 9.2 dB pessimistic — the expected sign and size, since the deck drives fully
+model is 9.2 dB pessimistic - the expected sign and size, since the deck drives fully
 coincident UP/DN pulses whereas a PFD in lock produces partly cancelling ones. All
 numbers below are quoted as **deltas from the measured −40.2 dBc**, which removes that
 offset. The deltas are what the simulation actually measures.
@@ -101,7 +101,7 @@ from the shipped `gds/blocks/LOOP_FILTER.gds` instance placement (`layout_fit.py
 - There is a **free region of 44.7 x 96.8 µm** between the two `rppd` blocks
   (x 110.6...155.3, y -7.9...88.9).
 - **C_p = 8 units drops straight into it** as a 2x4 array on the C2 array's existing
-  22.31 µm pitch — 42.2 x 86.7 µm. C_p costs no cell growth at all.
+  22.31 µm pitch - 42.2 x 86.7 µm. C_p costs no cell growth at all.
 - **C1 16 to 20 needs a 5th row**, growing the cell from 216.4 µm to 268.4 µm (+24 %).
 
 The loop filter sits rotated inside `PFD_CP_LF` (219.1 x 260.3 µm), whose left edge is
@@ -110,7 +110,7 @@ already on the die boundary, so LF height grows the **width** of `PFD_CP_LF`:
 
 This is why the more conservative filters were rejected. Holding phase margin >= 45 deg
 at *every* corner needs C1 = 25-28 units (`robust2.py`, cheapest 1.61x capacitor area),
-which is 7 rows — cell height 216 to 372 µm (+72 %) and `PFD_CP_LF` 219 to 375 µm.
+which is 7 rows - cell height 216 to 372 µm (+72 %) and `PFD_CP_LF` 219 to 375 µm.
 That is almost certainly not placeable on this die.
 
 ## The trade that remains
@@ -126,7 +126,7 @@ explicit decision, not an oversight.**
 
 - **Halving I_CP to 24.5 µA.** Buys 6 dB of ripple for free, but lowers f_c, forcing a
   larger R1 which costs phase margin. Under the same all-corner constraint it needs
-  **2.00x** capacitor area — worse than the filter-only route, and it touches the
+  **2.00x** capacitor area - worse than the filter-only route, and it touches the
   charge pump as well.
 - **Moving C2 to be the shunt** (variant B). Drops V_CP excursion 467 to 58 mV but
   removes the post-filter, so V_CTRL ripple gets *worse*. The as-built R2-C2 post-filter

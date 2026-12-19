@@ -167,14 +167,14 @@ def time_slice(signals, t_start=None, t_stop=None):
 # ---------------------------------------------------------------------------
 
 def plot_control_voltage(signals, mask, save_path=None):
-    """Plot VCO control voltage — the primary PLL lock indicator."""
+    """Plot VCO control voltage - the primary PLL lock indicator."""
     fig, ax = plt.subplots(figsize=(12, 4))
     t = signals["time"][mask]
     vctrl = signals["v(xpll.vctrl)"][mask]
 
     ax.plot(t, vctrl, linewidth=0.5, color="#1f77b4")
     ax.set_ylabel("Voltage (V)")
-    ax.set_title("VCO Control Voltage — v(xpll.vctrl)")
+    ax.set_title("VCO Control Voltage - v(xpll.vctrl)")
     apply_time_axis(ax)
     fig.tight_layout()
     if save_path:
@@ -189,11 +189,11 @@ def plot_clocks(signals, mask, save_path=None):
 
     axes[0].plot(t, signals["v(clk_in)"][mask], linewidth=0.4, color="#2ca02c")
     axes[0].set_ylabel("V")
-    axes[0].set_title("Reference Clock — v(clk_in)")
+    axes[0].set_title("Reference Clock - v(clk_in)")
 
     axes[1].plot(t, signals["v(clk_out)"][mask], linewidth=0.4, color="#d62728")
     axes[1].set_ylabel("V")
-    axes[1].set_title("Output Clock — v(clk_out)")
+    axes[1].set_title("Output Clock - v(clk_out)")
 
     apply_time_axis(axes[1])
     apply_time_axis(axes[0], xlabel=False)
@@ -210,11 +210,11 @@ def plot_pfd_outputs(signals, mask, save_path=None):
 
     axes[0].plot(t, signals["v(xpll.up)"][mask], linewidth=0.4, color="#9467bd")
     axes[0].set_ylabel("V")
-    axes[0].set_title("PFD UP Pulse — v(xpll.up)")
+    axes[0].set_title("PFD UP Pulse - v(xpll.up)")
 
     axes[1].plot(t, signals["v(xpll.dn)"][mask], linewidth=0.4, color="#e377c2")
     axes[1].set_ylabel("V")
-    axes[1].set_title("PFD DN Pulse — v(xpll.dn)")
+    axes[1].set_title("PFD DN Pulse - v(xpll.dn)")
 
     apply_time_axis(axes[1])
     apply_time_axis(axes[0], xlabel=False)
@@ -231,7 +231,7 @@ def plot_dsm_output(signals, mask, save_path=None):
 
     ax.plot(t, signals["v(xpll.dsm_out)"][mask], linewidth=0.4, color="#ff7f0e")
     ax.set_ylabel("Voltage (V)")
-    ax.set_title("Delta-Sigma Modulator Output — v(xpll.dsm_out)")
+    ax.set_title("Delta-Sigma Modulator Output - v(xpll.dsm_out)")
     apply_time_axis(ax)
     fig.tight_layout()
     if save_path:
@@ -297,7 +297,7 @@ def plot_vco_frequency(signals, mask, save_path=None):
     t_freq, freq = extract_instantaneous_frequency(t, v_clk)
 
     if len(freq) == 0:
-        print("  WARNING: No clock edges detected — skipping frequency plot.")
+        print("  WARNING: No clock edges detected - skipping frequency plot.")
         return None
 
     freq_ghz = freq / 1e9
@@ -305,7 +305,7 @@ def plot_vco_frequency(signals, mask, save_path=None):
     fig, ax = plt.subplots(figsize=(12, 5))
     ax.plot(t_freq, freq_ghz, linewidth=0.5, color="#d62728", alpha=0.8)
     ax.set_ylabel("Frequency (GHz)")
-    ax.set_title("VCO Output Frequency — v(clk_out)")
+    ax.set_title("VCO Output Frequency - v(clk_out)")
     apply_time_axis(ax)
 
     # Annotate steady-state statistics (last 20% of data)
@@ -357,7 +357,7 @@ def plot_overview(signals, mask, save_path=None):
     # Panel 1: Control voltage
     axes[0].plot(t, signals["v(xpll.vctrl)"][mask], lw=0.5, color="#1f77b4")
     axes[0].set_ylabel("V")
-    axes[0].set_title("VCO Control Voltage — v(xpll.vctrl)")
+    axes[0].set_title("VCO Control Voltage - v(xpll.vctrl)")
 
     # Panel 2: Clocks
     axes[1].plot(t, signals["v(clk_in)"][mask], lw=0.3, alpha=0.8, label="clk_in")
@@ -389,7 +389,7 @@ def plot_overview(signals, mask, save_path=None):
     for ax in axes[:-1]:
         apply_time_axis(ax, xlabel=False)
 
-    fig.suptitle("Fractional-N PLL — Transient Simulation Overview",
+    fig.suptitle("Fractional-N PLL - Transient Simulation Overview",
                  fontsize=14, fontweight="bold", y=1.0)
     fig.tight_layout()
     if save_path:
@@ -436,7 +436,7 @@ def main():
     signals, meta = load_raw(raw_path, downsample=ds)
     mask = time_slice(signals, args.start, args.stop)
 
-    print(f"\nTime range: {signals['time'][mask][0]:.3e} – "
+    print(f"\nTime range: {signals['time'][mask][0]:.3e} - "
           f"{signals['time'][mask][-1]:.3e} s  "
           f"({np.sum(mask):,} points after slicing)")
     print(f"Signals: {', '.join(s for s in signals if s != 'time')}\n")
