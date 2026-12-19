@@ -508,6 +508,66 @@ it expecting a change.)
 
 ---
 
+## 7a. Varactor C-V and VCO start-up margin
+
+Both of these use the same trick: drive the node pair with a **differential AC current**
+and read the driving-point impedance, instead of trying to infer the quantity from a
+transient. One `op` plus one `ac` per bias point costs seconds, where a transient sweep of
+the same thing costs tens of minutes and still needs a start-up kick to leave the unstable
+equilibrium.
+
+**Sign convention, which is easy to get wrong.** `Iac OUTp OUTn AC 1` injects 1 A *into
+OUTn* and pulls 1 A out of OUTp, so the current entering OUTp is −1 A and the
+driving-point impedance is
+
+    Z_diff = -( v(OUTp) - v(OUTn) )
+
+Forget the minus sign and capacitance comes out negative and negative resistance comes out
+positive. Both decks below already include it.
+
+### Varactor C-V — `simulations/LC_VCO_varactor_tb.spice`
+
+The pair `XC2 || XC3` is driven at 2.44 GHz with `VCTRL` acting as the AC virtual ground,
+exactly as the pair sits in `LC_VCO`, and C = 1/(2*pi*f*Im Z_diff). Output:
+`simulations/varactor_cv.csv`.
+
+Result: **281.8 fF at 0 V falling to 177.7 fF at 1.2 V**. Cross-check against the tuning
+curve: the pair falls by 104.1 fF, and the measured 2.3840 -> 2.4906 GHz swing needs the
+whole tank to fall by 93.3 fF at L_diff = 4.000 nH. Agreement to 11 %, the rest being the
+varactor's own bias-dependent parasitics.
+
+### Start-up margin — `simulations/LC_VCO_startup_tb.spice`
+
+The core is flattened to the top level so `OUTp`/`OUTn` are reachable. At each tail bias,
+`Re Z_diff` is read at resonance (where `Im Z_diff` crosses zero):
+
+- `Re Z_diff < 0` - the small-signal pole pair is in the right half plane, perturbations
+  grow, the oscillator starts.
+- `Re Z_diff > 0` - losses dominate and oscillation decays.
+
+Because `Re Z` passes through a pole rather than through zero at the critical point, the
+sweep reports `Re Y = 1/Re Z`, which crosses zero smoothly, and the excess transconductance
+`gm/gcrit = (G_tank - Re Y)/G_tank` with `G_tank = 1/989 ohm`.
+
+`VBGR` is the gate of the mirror PMOS `XM7`, so **raising** it starves the core. Output:
+`simulations/startup_margin.csv`.
+
+| V_BGR | V(Vgs) | Re Z at resonance | gm/gcrit | starts |
+|---|---|---|---|---|
+| 0.60 V (nominal) | 0.306 V | −580 ohm | 2.71 | yes |
+| 0.70 V | 0.258 V | −3179 ohm | 1.31 | yes |
+| 0.757 V | 0.226 V | → infinity | 1.00 | threshold |
+| 0.80 V | 0.200 V | +2639 ohm | 0.63 | no |
+| 1.00 V | 0.034 V | +965 ohm | −0.03 | no |
+
+The far end of the sweep validates the method: once the core is starved the resonant
+resistance converges to 965 - 983 ohm, against the 989 ohm measured independently on the
+bare tank in section 5. Only the tank's own loss is left, which is what should happen.
+
+One bias per ngspice invocation. A single `.control` loop does **not** work here: `let`
+defines vectors in the current plot, and `ac` switches plot, so anything captured after
+`op` reads back empty.
+
 ## 8. Quick reference
 
 ```bash

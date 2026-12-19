@@ -1,8 +1,8 @@
 # Citation metadata for this repository.
 #
-# NOTE: the given/family split below follows the order of the paper's byline
-# (given name first). Please check it against how each author prefers to be
-# cited before relying on it.
+# The given/family split below was checked on 2026-12-18 against IEEE's own
+# metadata for the paper (Crossref record for DOI 10.1109/SMACD70206.2026.11647761)
+# and matches it author for author.
 cff-version: 1.2.0
 message: "If you use this design, or any part of it, please cite the paper below."
 title: "A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS"
@@ -14,6 +14,7 @@ abstract: >-
 type: software
 license: Apache-2.0
 repository-code: "https://github.com/Manimohan05/SG13G2_2.4GHz_LC_VCO_FPLL"
+url: "https://ieeexplore.ieee.org/document/11647761"
 keywords:
   - fractional-N PLL
   - LC-VCO
@@ -50,7 +51,39 @@ preferred-citation:
   type: conference-paper
   title: "A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS"
   year: 2026
-  collection-title: "International Conference on Synthesis, Modeling, Analysis and Simulation Methods and Applications to Circuit Design (SMACD)"
+  month: 6
+  collection-title: "2026 22nd International Conference on Synthesis, Modeling, Analysis and Simulation Methods, and Applications to Circuits Design (SMACD)"
+  conference:
+    name: "22nd International Conference on Synthesis, Modeling, Analysis and Simulation Methods, and Applications to Circuits Design (SMACD)"
+    city: "Dresden"
+    country: DE
+    date-start: 2026-06-29
+    date-end: 2026-07-02
+  publisher:
+    name: "IEEE"
+  start: 1
+  end: 4
+  doi: "10.1109/SMACD70206.2026.11647761"
+  url: "https://ieeexplore.ieee.org/document/11647761"
+  # IEEE index terms for this paper, as given by its Xplore citation export
+  keywords:
+    - "Phase locked loops"
+    - "Design methodology"
+    - "Voltage-controlled oscillators"
+    - "Inductors"
+    - "Modeling"
+    - "Printing"
+    - "Spirals"
+    - "Simulation"
+    - "Frequency"
+    - "Layout"
+    - "Fractional-N PLL"
+    - "2.4 GHz LC-VCO"
+    - "Spiral inductor"
+    - "RFIC design"
+    - "Open-source"
+    - "OpenEMS"
+    - "IHP SG13G2"
   authors:
     - family-names: Thiriloganathan
       given-names: Manimohan

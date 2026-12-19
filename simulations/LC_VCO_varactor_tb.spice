@@ -1,0 +1,50 @@
+* Differential C-V of the LC_VCO varactor pair (XC2 || XC3), at the carrier.
+*
+* Measures the capacitance the *tank* sees, not a per-device intrinsic C-V: OUTp/OUTn
+* are driven by a differential AC current and VCTRL is the AC virtual ground, which is
+* exactly how the pair sits in LC_VCO. The two sg13_hv_svaricap instances and their
+* geometry are copied from xschem/lc-vco/LC_VCO.sch.
+*
+* The DC bias on OUTp/OUTn (0.75 V) is the common-mode level the running oscillator
+* settles at; the 1 H chokes feed it without loading the AC measurement.
+*
+* Run from this directory:  ngspice -b LC_VCO_varactor_tb.spice
+* Writes varactor_cv.csv (V_CTRL, C_diff in farads).
+
+.param temp=27
+
+Vc   VCTRL 0 0.6
+Vb   SUBB  0 0
+Lp   OUTp  NP 1
+Ln   OUTn  NN 1
+Vp   NP    0 0.75
+Vn   NN    0 0.75
+Iac  OUTp  OUTn AC 1
+
+XC3 OUTp VCTRL OUTn SUBB sg13_hv_svaricap w=9.74u l=0.8u Nx=7 mm_ok=1
+XC2 OUTp VCTRL OUTn SUBB sg13_hv_svaricap w=9.74u l=0.8u Nx=7 mm_ok=1
+
+.control
+* the measurement frequency has to live in the control block, not in a .param,
+* because .param values are not visible as vectors here
+let fm = 2.44e9
+echo "V_CTRL,C_diff_F" > varactor_cv.csv
+let vc = 0
+while vc <= 1.2001
+  alter Vc dc = $&vc
+  ac lin 1 2.44e9 2.44e9
+  * Z across the pair; the AC source drives 1 A from OUTn into OUTp, so the
+  * capacitive reactance appears with a positive imaginary part here.
+  let zd = v(OUTp) - v(OUTn)
+  let cd = 1 / (2*pi*fm*imag(zd))
+  echo "$&vc,$&cd" >> varactor_cv.csv
+  destroy all
+  let vc = vc + 0.1
+end
+.endc
+
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+.end

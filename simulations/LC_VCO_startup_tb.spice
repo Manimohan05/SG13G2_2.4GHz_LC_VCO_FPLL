@@ -1,0 +1,70 @@
+* LC-VCO start-up margin: net differential resistance of the live core vs tail bias.
+*
+* The core is flattened to the top level so OUTp/OUTn can be probed directly. At each
+* VBGR an operating point is taken, then the tank+core is driven with a differential
+* AC current. At resonance (Im Z_diff = 0) the real part of Z_diff is the sum of the
+* tank's loss and the cross-coupled pair's negative resistance:
+*
+*     Re Z_diff < 0  ->  the small-signal pole pair is in the right half plane,
+*                        so any perturbation grows: the VCO starts.
+*     Re Z_diff > 0  ->  losses dominate and oscillation dies away.
+*
+* This is the Barkhausen start-up condition, and it is a linearisation about the
+* operating point, so it costs an op + one AC sweep per bias instead of a transient.
+*
+* VBGR is the gate of the mirror PMOS XM7, so RAISING it starves the core.
+* Run from this directory:  ngspice -b LC_VCO_startup_tb.spice   -> startup_margin.csv
+
+.param temp = 27
+.options rshunt=1.0e12
+
+VBGR VBGR 0 0.6
+V1   VDD  0 1.2
+Vup  VCTRL 0 0.8
+Iac  OUTp OUTn AC 1
+
+x1 OUTn OUTp 4nH_INDUCTOR
+XM5 Vx Vgs 0 0 sg13_lv_nmos w=384u l=1u ng=48 m=1 mm_ok=1
+XM4 OUTp OUTn VDD NW sg13_lv_pmos w=36u l=0.13u ng=5 m=1 mm_ok=1
+XM3 OUTn OUTp VDD NW sg13_lv_pmos w=36u l=0.13u ng=5 m=1 mm_ok=1
+XM2 OUTp OUTn Vx 0 sg13_lv_nmos w=21.99u l=0.13u ng=3 m=1 mm_ok=1
+XM1 OUTn OUTp Vx 0 sg13_lv_nmos w=21.99u l=0.13u ng=3 m=1 mm_ok=1
+XM6 Vgs Vgs 0 0 sg13_lv_nmos w=64u l=1u ng=8 m=1 mm_ok=1
+XC1 OUTn OUTp 0 cap_rfcmim w=21.9e-6 l=21.9e-6 wfeed=10.0e-6 m=1 mm_ok=1
+XC3 OUTp VCTRL OUTn 0 sg13_hv_svaricap w=9.74u l=0.8u Nx=7 mm_ok=1
+XC2 OUTp VCTRL OUTn 0 sg13_hv_svaricap w=9.74u l=0.8u Nx=7 mm_ok=1
+XM7 Vgs VBGR VDD NWa sg13_lv_pmos w=38u l=1u ng=5 m=1 mm_ok=1
+XM8 FOUT OUTp VDD NW sg13_lv_pmos w=15u l=0.13u ng=10 m=1 mm_ok=1
+XM9 FOUT OUTp 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+XM10 net1 OUTn VDD NW sg13_lv_pmos w=15u l=0.13u ng=10 m=1 mm_ok=1
+XM11 net1 OUTn 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+XR1 VDD NW ntap1 R=7.357 w=10.22e-6 l=5.87e-6 rw=0.3e-6
+XR2 VDD NW ntap1 R=7.357 w=10.22e-6 l=5.87e-6 rw=0.3e-6
+XR3 0 0 ptap1 R=2.388 w=33.9e-6 l=14.41e-6 rw=0.3e-6
+XR4 0 0 ptap1 R=8.306 w=10.09e-6 l=4.23e-6 rw=0.3e-6
+XR5 0 0 ptap1 R=8.306 w=10.09e-6 l=4.23e-6 rw=0.3e-6
+XR6 VDD NW ntap1 R=9.234 w=8.42e-6 l=4.52e-6 rw=0.3e-6
+XR7 VDD NW ntap1 R=9.234 w=8.42e-6 l=4.52e-6 rw=0.3e-6
+XR8 0 0 ptap1 R=16.59 w=3.21e-6 l=4.26e-6 rw=0.3e-6
+XR9 0 0 ptap1 R=16.59 w=3.21e-6 l=4.26e-6 rw=0.3e-6
+XR10 0 0 ptap1 R=4.768 w=10.76e-6 l=13.74e-6 rw=0.3e-6
+XR11 0 0 ptap1 R=1.636 w=12.36e-6 l=57.9e-6 rw=0.3e-6
+XR12 VDD NWa ntap1 R=5.63 w=10.62e-6 l=10.22e-6 rw=0.3e-6
+
+.control
+op
+print v(Vgs) > vgs_op.txt
+ac lin 2001 1.8e9 3.2e9
+let zd = v(OUTp) - v(OUTn)
+let zr = real(zd)
+let zi = imag(zd)
+wrdata zdiff.txt zr zi
+.endc
+
+
+.include 4nH_INDUCTOR.spice
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+.end

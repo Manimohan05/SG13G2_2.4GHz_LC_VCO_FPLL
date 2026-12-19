@@ -1,6 +1,6 @@
 ## A 2.4 GHz Type-II ∆Σ Fractional-N Phase Locked Loop (PLL) with a Type-IV Cross-Coupled Differential LC Voltage-Controlled Oscillator (VCO) for Bluetooth Low Energy Applications — [Universalization of IC Design from CASS](https://github.com/unic-cass)
 
-**Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS — IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026)
+**Paper:** [A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS — IEEE Xplore](https://ieeexplore.ieee.org/document/11647761) (SMACD 2026, Dresden) · doi:[10.1109/SMACD70206.2026.11647761](https://doi.org/10.1109/SMACD70206.2026.11647761) · [how to cite](#paper)
 
 <a name="toc"></a>
 # Table of Contents
@@ -157,12 +157,12 @@ technological are the same in both and are given once.
 
 | Parameter | Published (SMACD 2026) | Current repo result |
 |-----------|-------|-------|
-| Technology | IHP SG13G2, 130 nm SiGe BiCMOS | — |
-| Architecture | Type-II fractional-N, 1st-order digital ∆Σ | — |
-| Reference frequency | 10 MHz | — |
-| Division ratios | 240 and 248, ∆Σ-dithered | — |
-| Output frequency range | 2.4 – 2.48 GHz | — |
-| VCO tuning range | > 3.3 % | — |
+| Technology | IHP SG13G2, 130 nm SiGe BiCMOS | unchanged |
+| Architecture | Type-II fractional-N, 1st-order digital ∆Σ | unchanged |
+| Reference frequency | 10 MHz | unchanged |
+| Division ratios | 240 and 248, ∆Σ-dithered | unchanged |
+| Output frequency range | 2.4 – 2.48 GHz | 2.3840 – 2.4906 GHz at the VCO — covers the band, see [§9.8](#pex_vco) |
+| VCO tuning range | > 3.3 % | 4.4 % (see [§9.8](#pex_vco)) |
 | K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | 130.8 MHz/V (measured, see [§9.2](#pex_perf)) |
 | Loop bandwidth | 199.7 kHz | 194.6 kHz |
 | Phase margin | 60.0° | 59.4° |
@@ -171,9 +171,9 @@ technological are the same in both and are given once.
 | Fractional spur at `frac = 256` ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz — see [§9.5](#pex_spur) |
 | L(1 MHz), from the transient † | −95.4 dBc/Hz | **−104.6 dBc/Hz** |
 | Total DC power | 12.73 mW | — |
-| Die area | 930 µm × 666 µm ≈ 0.619 mm² | — |
-| Varactor capacitance swing | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> | — |
-| VCO startup | reliable down to ≈ 0.7 V tail bias | — |
+| Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged — the layout is as taped out |
+| Varactor capacitance swing ‡ | 70 – 200 fF over 1.2 V V<sub>CTRL</sub> | 177.7 – 281.8 fF over 1.2 V V<sub>CTRL</sub> |
+| VCO start-up ◇ | "reliable startup near 0.7 V" (paper §III.C) | 2.71× excess transconductance at nominal bias; start-up holds to V<sub>BGR</sub> = 0.757 V |
 
 > **The simulated charge pump is not the fabricated charge pump.** Every pre-layout figure
 > in the "Current repo result" column comes from
@@ -205,15 +205,54 @@ technological are the same in both and are given once.
 > divider, not by the filter. Details and the per-channel table:
 > [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md).
 
-A dash means the row is unchanged from the published value.
+> **‡** These two numbers are **not the same quantity**, so the ranges should not be
+> subtracted. The current figure is the *differential* capacitance presented to the tank
+> by the varactor pair `XC2` ∥ `XC3` together, measured at 2.44 GHz by driving `OUTp`/`OUTn`
+> with a differential AC current and taking C = −1/(2π·f·Im Z<sub>diff</sub>), with V<sub>CTRL</sub>
+> as the AC virtual ground. **This is the same quantity the paper reports** — paper §III.C
+> says "two parallel varicaps are used to provide a capacitance change of 70–200 fF … with
+> a voltage change of 1.2 V in V<sub>CTRL</sub>" — so the two columns disagree, and the
+> disagreement is real rather than a convention mismatch. The measured pair is the figure
+> consistent with the tuning curve: it falls by **104.1 fF** across the sweep, where the
+> measured 2.3840 → 2.4906 GHz swing needs the whole tank to fall by **93.3 fF** at
+> L<sub>diff</sub> = 4.000 nH, agreeing to 11 %. The published 130 fF swing would imply about
+> **6.2 %** tuning in the same 4.000 nH tank, against the **4.4 %** the same design actually
+> achieves, so the published range looks like the varicap model's intrinsic C–V taken
+> without the fixed parasitics that sit in parallel with it in the tank. Deck:
+> [`simulations/LC_VCO_varactor_tb.spice`](simulations/LC_VCO_varactor_tb.spice).
+
+> **◇** Measured as the small-signal start-up condition rather than by transient
+> trial-and-error: at each tail bias the core is linearised about its operating point and
+> the tank plus cross-coupled pair is driven with a differential AC current, giving the
+> net differential resistance at resonance. Negative means any perturbation grows, so the
+> oscillator starts. V<sub>BGR</sub> is the gate of the mirror PMOS `XM7`, so *raising* it
+> starves the core. At the nominal 0.6 V the core supplies **2.71 ×** the critical
+> transconductance; the margin falls to 1.31 × at 0.7 V and reaches unity at
+> **V<sub>BGR</sub> = 0.757 V**, where the tail gate bias `Vgs` is 0.226 V against 0.306 V
+> nominal. The sweep validates itself at the far end: with the core fully starved
+> (V<sub>BGR</sub> ≥ 0.95 V) the measured resonant resistance converges to 965 – 983 Ω,
+> against the **989 Ω** measured independently on the bare tank in
+> [§9.4.0](#pn_method) — the active device has stopped contributing and only the tank's own
+> loss is left.
+>
+> The published column quotes paper §III.C, which says the device sizes "are chosen to
+> ensure enough transconductance for reliable startup near 0.7 V", in a paragraph about
+> operation *under low supply voltage*. It does not say which node 0.7 V refers to, so the
+> two columns are not a like-for-like comparison and no agreement is claimed here. What is
+> measured is the quantity that actually governs start-up: the excess transconductance over
+> the tank loss. Deck and data: [`simulations/LC_VCO_startup_tb.spice`](simulations/LC_VCO_startup_tb.spice),
+> [`simulations/startup_margin.csv`](simulations/startup_margin.csv).
+
+Rows marked *unchanged* are identical to the published design — they are technological or
+geometric, and nothing in this revision touches them.
 
 > The frequency and K<sub>VCO</sub> rows are the paper's figures. Re-simulating the LC-VCO alone
 > on the extracted layout gives 2.3255 – 2.4256 GHz, so the post-layout VCO does not reach the
 > top of the band; see [§9.8](#pex_vco).
 
-The tuning range falls short of the target in the table above — 3.3 % against 8 % —
-though it still covers the intended ISM band; it is addressed under future work in
-[§9.6](#pex_cmp).
+The tuning range falls short of the 8 % design target — 3.3 % as published, 4.4 % from
+the current schematic-level sweep — though it still covers the intended ISM band; it is
+addressed under future work in [§9.6](#pex_cmp).
 
 The reference spur **now meets its −60 dBc target**, at −68.2 dBc against the
 −40.2 dBc reported in the paper; see [§9.5](#pex_spur). That figure refers to the 10 MHz
@@ -1404,15 +1443,37 @@ conventions, environment setup and known issues.
 <a name="paper"></a>
 ## 12. Publication
 
-Accepted for presentation at the **International Conference on Synthesis, Modeling,
-Analysis and Simulation Methods, and Applications to Circuit Design (SMACD) 2026**.
+Published in the **2026 22nd International Conference on Synthesis, Modeling, Analysis
+and Simulation Methods, and Applications to Circuits Design (SMACD)**, Dresden, Germany,
+29 June – 2 July 2026.
 
-> M. Thiriloganathan, S. Ranasinghe, A. Herath, R. Rameshkumar, H. Marasinghe,
-> A. Viduranga, G. Leelarathne and K. Wickremasinghe,
-> "**A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm
-> BiCMOS**," *SMACD*, 2026.
+> M. Thiriloganathan *et al.*, "**A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop
+> Open-Source Design in 130-nm BiCMOS**," *2026 22nd International Conference on Synthesis,
+> Modeling, Analysis and Simulation Methods, and Applications to Circuits Design (SMACD)*,
+> Dresden, Germany, 2026, pp. 1-4, doi: 10.1109/SMACD70206.2026.11647761.
 
 Paper: [IEEE Xplore, document 11647761](https://ieeexplore.ieee.org/document/11647761)
+ · DOI: [10.1109/SMACD70206.2026.11647761](https://doi.org/10.1109/SMACD70206.2026.11647761)
+
+**To cite this repository, cite the paper.** The same metadata is in
+[`CITATION.cff`](CITATION.cff), so GitHub's *Cite this repository* button produces this
+entry. Both are IEEE's own citation export for the paper, reproduced verbatim.
+
+```bibtex
+@INPROCEEDINGS{11647761,
+  author={Thiriloganathan, Manimohan and Ranasinghe, Shenal and Herath, Avishka and
+          Rameshkumar, Rajinthan and Marasinghe, Hansa and Viduranga, Anjana and
+          Leelarathne, Gayangana and Wickremasinghe, Kithmin},
+  booktitle={2026 22nd International Conference on Synthesis, Modeling, Analysis and Simulation Methods, and Applications to Circuits Design (SMACD)},
+  title={A 2.4 GHz LC-VCO Fractional-N Phase Locked Loop Open-Source Design in 130-nm BiCMOS},
+  year={2026},
+  volume={},
+  number={},
+  pages={1-4},
+  keywords={Phase locked loops;Design methodology;Voltage-controlled oscillators;Inductors;Modeling;Printing;Spirals;Simulation;Frequency;Layout;Fractional-N PLL;2.4 GHz LC-VCO;Spiral inductor;RFIC design;Open-source;OpenEMS;IHP SG13G2},
+  doi={10.1109/SMACD70206.2026.11647761}
+}
+```
 
 <center><img src="./images/smacd_paper.png" width="800"></center>
 <p align="center"><em>Figure 22: SMACD 2026 paper</em></p>
