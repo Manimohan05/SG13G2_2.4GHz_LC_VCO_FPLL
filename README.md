@@ -108,6 +108,52 @@ PLL with an integrated on-chip spiral inductor**.
 <center><img src="./images/block.png" width="1000"></center>
 <p align="center"><em>Figure 1: Block diagram of the fractional-N PLL</em></p>
 
+### Quick start
+
+Everything runs inside the
+[uniccass-icdesign-tools](https://github.com/unic-cass/uniccass-icdesign-tools) container,
+which ships Xschem, ngspice, KLayout, Magic, Verilator and the SG13G2 PDK. From the
+repository root, inside the container:
+
+```bash
+bash scripts/check_env.sh     # or: make check
+```
+
+That is read-only. It confirms the clone is complete, the PDK is visible, the tools are on
+the path and — the one that actually catches people — that ngspice can resolve the PDK
+device models, finishing by solving a one-transistor circuit. Every failure line says what
+to export.
+
+**Two things a fresh clone does not have, by design:**
+
+- **the co-simulated divider.** `*.so` is gitignored, so the Verilator object that
+  [`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice) loads is not in the
+  repository. Build it once with `make cosim-v1`. Without it the top-level PLL deck cannot
+  run. `check_env.sh` detects this and tells you.
+- **the model search path.** The decks ask for models by bare name
+  (`.lib cornerMOSlv.lib mos_tt`) and nothing here points at the PDK. It resolves because
+  the PDK ships a `.spiceinit` that appends its models directory to ngspice's `sourcepath`
+  and the container sets `SPICE_USERINIT_DIR` at it. If those are wrong, *every* simulation
+  fails to find its models while the repository itself is fine.
+
+A `Makefile` wraps the flow so no directory has to be remembered — each target changes into
+the one its deck expects:
+
+| Command | What it does |
+|---|---|
+| `make check` | verify the environment |
+| `make cosim-v1` | build the revision-1 divider object (once per clone) |
+| `make sim-vco` | LC-VCO alone, 500 ns |
+| `make sim-pll` | full PLL, 100 µs — **about six hours**, run it detached |
+| `make varactor` / `make tank` / `make startup` | the VCO characterisation decks |
+| `make drc` / `make lvs` | every block and the top level |
+| `make drc-LOOP_FILTER` | one cell only |
+| `make lvs-verdicts` | print the pass/fail line for every archived LVS run |
+| `make schematics` / `make layouts` | regenerate the figures |
+
+Run `make` on its own to list them all. [`docs/REPRODUCING.md`](docs/REPRODUCING.md) has
+the long-form walkthrough.
+
 [Return to top](#toc)
 
 ---
