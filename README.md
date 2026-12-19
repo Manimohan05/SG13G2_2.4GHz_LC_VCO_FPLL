@@ -446,8 +446,10 @@ up-converts into phase noise.
 A **type-IV cross-coupled topology**: complementary NMOS *and* PMOS cross-coupled pairs
 across a shared LC tank, with an NMOS tail current source.
 
-<center><img src="./xschem/lc-vco/images/VCO_v2_Sch.png" width="1000"></center>
-<p align="center"><em>Figure 2: LC-VCO schematic</em></p>
+<center><img src="./docs/schematics/lc-vco-LC_VCO.png" width="1000"></center>
+<p align="center"><em>Figure 2: LC-VCO schematic — rendered straight from
+<a href="xschem/lc-vco/LC_VCO.sch"><code>xschem/lc-vco/LC_VCO.sch</code></a>, the cell the
+PLL actually instantiates. Regenerate with <code>make schematics</code>.</em></p>
 
 | Device | Type | W / L | Fingers | Role |
 |--------|------|-------|---------|------|
@@ -620,8 +622,24 @@ Full details in [`em/README.md`](em/README.md).
 <a name="sim_var"></a>
 ### 6.2 Varactor Tuning Range
 
-<center><img src="./xschem/lc-vco/images/Varicap_Range.png" width="1000"></center>
-<p align="center"><em>Figure 6: Varactor capacitance versus control voltage — 70 fF to 200 fF over 1.2 V</em></p>
+<center><img src="./docs/img/varactor_cv_measured_vs_published.png" width="1000"></center>
+<p align="center"><em>Figure 6: Varactor capacitance versus control voltage —
+measured on this netlist against the published figure.</em></p>
+
+**These two disagree, and the measurement is the one to trust.**
+[`simulations/LC_VCO_varactor_tb.spice`](simulations/LC_VCO_varactor_tb.spice) drives the
+pair `XC2 || XC3` with a differential AC current at 2.44 GHz, with V<sub>CTRL</sub> as the
+AC virtual ground — the pair exactly as it sits inside `LC_VCO` — and reports
+**281.8 fF at 0 V falling to 177.7 fF at 1.2 V**, a swing of 104.1 fF. The paper
+(Sec. III.C) quotes 70–200 fF for the same quantity, a swing of 130 fF.
+
+The measured swing is corroborated independently by the tuning curve: 104.1 fF of varactor
+swing against the 93.3 fF the whole tank must lose to move 2.3840 → 2.4906 GHz at
+L<sub>diff</sub> = 4.000 nH — agreement to 11 %, the remainder being the varactor's own
+bias-dependent parasitics. The published 130 fF swing would instead imply 6.2 % tuning,
+against the 4.4 % actually achieved. Method and sign convention are in
+[`docs/measurement_methods.md`](docs/measurement_methods.md) §7a; the superseded figure is
+kept at [`xschem/lc-vco/images/Varicap_Range.png`](xschem/lc-vco/images/Varicap_Range.png).
 
 <a name="sim_kvco"></a>
 ### 6.3 VCO Tuning Curve and K<sub>VCO</sub>
