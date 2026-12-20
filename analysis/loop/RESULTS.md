@@ -249,7 +249,11 @@ bandwidth - and this run does not separate them. The clean experiment is to
 re-run the 100 µs transient with `dsm_and_freq_divider_rev3.so` at the new
 loop bandwidth; rev-3 is still built and selectable (see
 `xschem/dsm/src/README_cosim.md`). What rev-3 cannot do is pass LVS: it has
-never been through place-and-route, so no gate netlist of it exists.
+never been through place-and-route, so no *layout* of it exists. It has been
+synthesised - `_rev3_syn.v` and `_rev3_gate.spice` are tracked - and static
+timing on that netlist is in `xschem/dsm/src/STA_rev3.md`: it misses by 230 ps
+at the slow corner and holds 3 ps at typical, which is why place-and-route has
+not been attempted.
 
 ---
 

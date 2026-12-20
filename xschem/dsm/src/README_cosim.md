@@ -39,8 +39,17 @@ Verilator stops with `%Error-MODMISSING: Cannot find file containing module:
 
 Dithered 12-bit MASH 1-1-1 driving a step-2 phase-switching divider. Cleaner
 in-band fractional spectrum, but it has never been through place-and-route, so
-no gate netlist of it exists and the top level cannot be LVS-checked against a
+there is no layout of it and the top level cannot be LVS-checked against a
 layout while it is selected.
+
+It *has* been synthesised: `_rev3_syn.v` (518 cells, 91 flops) and
+`_rev3_gate.spice` are both tracked, produced by `_syn_rev3.ys`. What is
+missing is place-and-route, not synthesis.
+
+Before spending a LibreLane run on it, read `STA_rev3.md`: as synthesised,
+revision 3 misses timing by 230 ps at the slow corner and holds only 3 ps of
+slack at typical, so place-and-route cannot succeed on this netlist without a
+change to the first divide-by-2.
 
 ```bash
 mkdir -p /tmp/cosim_rev3 && cd /tmp/cosim_rev3
