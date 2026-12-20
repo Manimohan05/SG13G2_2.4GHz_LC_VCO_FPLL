@@ -342,7 +342,7 @@ archived evidence in this repository:
 |---------------|--------|
 | Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs - inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
-| PVT across TT/FF/SS/FS/SF | Corner libraries wired into the testbenches; only the typical corner archived |
+| PVT across TT/FF/SS/FS/SF | Loop swept over 9 MOS×RC corners (`analysis/loop/corners_asbuilt.py`): worst phase margin 53.0° at ff/wcs, none below 45°. Transient and phase-noise runs remain typical-only |
 | Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks; bandgap and charge-pump mismatch run, see below |
 | Power-down current | No power-down mode in this revision |
 

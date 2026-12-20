@@ -257,6 +257,65 @@ not been attempted.
 
 ---
 
+## 5a. Corners
+
+Run 2026-12-20 by `corners_asbuilt.py`.  Three MOS/temperature corners against
+three RC corners, nine combinations.  **Every corner holds, and the margin is
+comfortable.**
+
+The charge pump first, at the settled V_CP = 0.8387 V, with the pump
+subcircuit lifted verbatim out of `simulations/LC_VCO_FPLL_tb.spice` so it
+cannot drift from the deck that produced the published numbers:
+
+| corner | I_up | I_dn | mismatch |
+|---|---:|---:|---:|
+| ss, −40 °C | 45.05 µA | 45.45 µA | −0.89 % |
+| tt, +27 °C | 50.89 µA | 50.68 µA | +0.41 % |
+| ff, +125 °C | 50.62 µA | 50.10 µA | +1.03 % |
+
+Matching survives the corners.  The trim was set at typical and holds within
+±1.03 % everywhere, against the −5.8 % of the published pump at its *best*.
+I_CP drops 11 % at the slow corner, which costs bandwidth rather than margin.
+
+Then the loop:
+
+| MOS / temp | RC | I_CP | f_c | PM |
+|---|---|---:|---:|---:|
+| ss, −40 °C | bcs | 45.25 µA | 158.2 kHz | 64.7° |
+| ss, −40 °C | typ | 45.25 µA | 174.0 kHz | 61.4° |
+| ss, −40 °C | wcs | 45.25 µA | 188.1 kHz | 56.5° |
+| tt, +27 °C | bcs | 50.78 µA | 177.5 kHz | 63.6° |
+| **tt, +27 °C** | **typ** | **50.78 µA** | **194.6 kHz** | **59.4°** |
+| tt, +27 °C | wcs | 50.78 µA | 209.3 kHz | 53.7° |
+| ff, +125 °C | bcs | 50.36 µA | 179.2 kHz | 63.3° |
+| ff, +125 °C | typ | 50.36 µA | 196.3 kHz | 58.9° |
+| ff, +125 °C | wcs | 50.36 µA | 210.8 kHz | 53.0° |
+
+**Worst of nine: 53.0° at ff / wcs.  None below 45°.**  f_c stays inside
+158.2 – 210.8 kHz, i.e. −19 % / +8 % around typical.
+
+Two things make this trustworthy and one limits it:
+
+- **The chain validates against the archive.** tt/typ returns 59.4° and
+  194.6 kHz, which is exactly what section 1 records for this revision from a
+  completely separate script.  Nothing was tuned to make that happen.
+- **RC dominates, not MOS.** Phase margin moves 11.7° across the RC corners
+  and under 1° across the MOS corners at fixed RC - the pump only shifts I_CP,
+  and f_c with it.  Worst-case margin is a resistor-and-capacitor question.
+- **K_VCO is held at the measured 130.8 MHz/V in every row.** No corner K_VCO
+  has ever been measured for this VCO, so that is an assumption, not data.
+  f_c scales linearly with it; PM is far weaker in it, moving only through
+  where f_c lands between the zero and the poles.
+
+### This supersedes the corner table in `analysis/refspur/FINDINGS.md`
+
+That table reports 47.2 / 44.3 / 39.6° and is often read as covering this
+design.  **It does not.**  It belongs to the intermediate candidate -
+C_p = 8, C1 = 20, R2 = 2× - which was never built.  The filter that *was*
+built carries C_p = 4, C1 = 48, plus R5 and C3, and is the one measured above.
+The 39.6° figure, and the "deliberate spec relaxation" conclusion drawn from
+it, do not apply to the as-built loop.
+
 ## 6. Scripts
 
 Everything below is current and verified. Run from the repository root,
@@ -266,6 +325,7 @@ inside the container.
 |---|---|---|
 | `verify_netlists.py` | pre-simulation check: I_CP, mismatch, f_c, PM, \|F(10 MHz)\| | ~3 s |
 | `compare_designs.py` | all three loop designs on one consistent basis | ~20 s |
+| `corners_asbuilt.py` | the as-built loop over 9 MOS×RC corners - section 5a | ~40 s |
 | `measure_kvco.py` | sweeps V_CTRL, counts edges, reports the local slope | ~15 min |
 | `match_pump.py` | sizes M9/M5 against the real netlist for matched I_CP | ~3 min |
 | `pulsed_pump.py` | charge per cycle vs pulse width; fits Q_switch and I | ~10 min |
@@ -374,7 +434,10 @@ settling criterion. Quote the criterion with the number.
 2. The 2 MHz fractional spur at −16.4 dBc wants a higher-order MASH. It is
    ~90 dB above the computed noise floor at that offset, so it, and not the
    noise, is what limits this PLL.
-3. Only the typical corner has been run.
+3. ~~Only the typical corner has been run.~~ Closed 2026-12-20: nine
+   corners swept, worst phase margin 53.0° at ff/wcs, none below 45°.
+   See section 5a. The remaining corner gap is K_VCO, which is held at
+   its measured typical value in every corner.
 4. The layout is stale against the current schematics - more so than the
    R5/C3 addition alone. As extracted on 25 Sep the LOOP_FILTER layout has
    two 407.2 µm resistors where the schematic now has three (373.9, 367.0,
