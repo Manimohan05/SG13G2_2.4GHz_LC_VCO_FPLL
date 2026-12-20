@@ -796,7 +796,7 @@ names and pin count on the layout must equal those of the schematic netlist.
 | `LC_VCO_FPLL` (integrated top level) | ✅ 0 items | ✅ match | 2026-12-18, KLayout **0.30.12** |
 | `PFD_CP_LF` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `PHASE_FREQ_DET` | ✅ 0 items | ✅ match | 2026-12-01 |
-| `CHARGE_PUMP_V2` | ✅ 0 items | ❌ **mismatch** | 2026-12-01 |
+| `CHARGE_PUMP_V2` | ✅ 0 items | ✅ match | 2026-12-20 |
 | `LOOP_FILTER` | ✅ 0 items | ✅ match | 2026-11-30 |
 | `BANDGAP_REF` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `DSM_N_FREQ_DIV` | ✅ 0 items | ✅ match | 2026-12-01 |
@@ -804,27 +804,32 @@ names and pin count on the layout must equal those of the schematic netlist.
 | `LC_VCO` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `4nH_INDUCTOR` | ✅ 0 items | ℹ️ extraction only | 2026-12-01 |
 
-> [!WARNING]
-> **`CHARGE_PUMP_V2` does not currently pass LVS, and the mismatch is deliberate rather
-> than a defect.** The November 2026 charge-pump revision changed two devices -
-> MM5 from 40.7 µm/ng5 to 35.50 µm/ng4, and MM9 (`VCP`/`Vbp`/`net3`) from 163.6 µm/ng20
-> to 179.96 µm/ng22 - and it has only been applied to some artifacts:
+> [!NOTE]
+> **Every layout in this repository represents the fabricated chip, not the revised
+> schematics.** The November 2026 charge-pump revision (MM5 40.7 µm/ng5 → 35.50 µm/ng4,
+> MM9 163.6 µm/ng20 → 179.96 µm/ng22) and the third-order → fifth-order loop-filter
+> revision both live in the **schematics and block netlists only**:
 >
-> | Artifact | MM5 | MM9 |
+> | | Charge pump | Loop filter |
 > |---|---|---|
-> | `CHARGE_PUMP.sch`, `spice/CHARGE_PUMP.spice` | revised | revised |
+> | `xschem/*.sch`, `spice/<block>.spice` | revised | revised |
 > | `simulations/LC_VCO_FPLL_tb.spice` | revised | revised |
-> | `gds/blocks/CHARGE_PUMP_V2.gds` | revised | **ng = 20** |
+> | `gds/blocks/*.gds` | **pre-revision** | drawn standalone, not integrated |
 > | `spice/PFD_CP_LF.spice`, `spice/LC_VCO_FPLL.spice` | pre-revision | pre-revision |
 > | `gds/blocks/PFD_CP_LF.gds`, `gds/LC_VCO_FPLL.gds` | pre-revision | pre-revision |
 > | `UNIC-CASS-2025` final chip | pre-revision | pre-revision |
 >
-> The block layout is the only artifact carrying one half of the revision, which is why it
-> is the only block that fails. **The fabricated chip is the pre-revision design**, so
-> `gds/blocks/CHARGE_PUMP_V2.gds` should not be read as what was manufactured. Completing
-> the revision means changing the block, both parent layouts and both parent netlists
-> together; doing the block alone would leave it disagreeing with the charge pump embedded
-> in its own parents. Open work, tracked deliberately.
+> `gds/blocks/CHARGE_PUMP_V2.gds` previously carried half the revision - MM5 applied,
+> MM9 not - which is why it was the one block failing LVS. It has been returned to the
+> pre-revision geometry and now matches `spice/CHARGE_PUMP_v1.spice`, so the layout
+> hierarchy is internally consistent and describes what was manufactured.
+>
+> The revised loop filter *is* drawn, as `gds/blocks/LOOP_FILTER.gds`, and passes DRC and
+> LVS standalone - but it is 746.7 × 215.6 µm against the 219.1 × 260.3 µm `PFD_CP_LF`
+> that would contain it, and the die is 99.3 % occupied (4507 µm² free against
+> 160 955 µm² needed). Integrating either revision requires a die re-floorplan and a
+> second tapeout; neither is planned, so the split above is the intended steady state
+> rather than unfinished work.
 
 > [!NOTE]
 > **The whole table is now one KLayout version.** The two versions do not always agree -
