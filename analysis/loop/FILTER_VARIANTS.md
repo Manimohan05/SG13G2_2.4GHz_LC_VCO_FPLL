@@ -1,7 +1,7 @@
 # Is the 5th-order loop filter worth what it costs?
 
-**Short answer: no, and there is a candidate that is better on every axis that
-matters except one.** Produced by `filter_variants.py`; all rows use the as-built
+**Short answer: the 5th order is JUSTIFIED - see "Settled by transient" below. The
+first conclusion in this file was wrong.** Produced by `filter_variants.py`; all rows use the as-built
 pump (I_CP = 50.79 µA) and the measured K_VCO = 130.8 MHz/V, so differences are
 differences in the filter.
 
@@ -57,7 +57,7 @@ the UP pulse width measured from the real PFD.
 Note the refspur study's own recommendation lands at **PM 42.7°**, below the 45°
 floor. It was never checked for stability.
 
-## The candidate
+## The candidate, on AC alone (overturned below)
 
 A grid over C1 ∈ {16,20,24,32}, R1=R2 ∈ {407,500,600,700} µm, C2 ∈ {2,4} with
 Cp=8 and no R5 produced exactly one design meeting PM ≥ 55°, f_c in
@@ -80,22 +80,46 @@ Against the as-built 5th order:
 | cap area | 114 594 µm² | 50 206 µm² | **−56 %** — plausibly fits the die again |
 | \|F(10 MHz)\| | 314 Ω | 961 Ω | **−9.7 dB rejection — the risk** |
 
-## The one thing that must be checked before trusting this
+## Settled by transient: the 4th order loses
 
-**\|F(10 MHz)\| is 9.7 dB worse than the as-built filter.** The reference spur has
-two paths: the compliance excursion (which this candidate halves) and residual
-ripple passing through F at the reference frequency (which this candidate makes
-worse). Once the excursion is down in the few-mV range, the second path becomes
-the limit — so the trade is not obviously favourable.
+The candidate was run against the as-built 5th order and the published filter
+with an **identical** charge pump and identical PFD pulse emulation
+(UP 348 ps / DN 331 ps), reusing `analysis/refspur/cp_tran_F.spice` verbatim for
+everything except the filter block. The spur is read from the 10 MHz ripple on
+V_CTRL through narrowband FM, the method that reproduced −67.4 dBc from the real
+100 µs run.
 
-`verify_netlists.py` estimates the as-built spur at −60.9 dBc from AC alone;
-9.7 dB on top of that would miss the −60 dBc target. Against that, the measured
-transient puts the as-built filter at −68.2 dBc, 7 dB better than its own AC
-estimate, so the margin may absorb it.
+| filter | spur | V_CP swing | V_CTRL rms |
+|---|---:|---:|---:|
+| published (fabricated) | −32.0 dBc | 467.6 mV | 4.512 mV |
+| **as built, 5th order** | **−62.7 dBc** | 64.4 mV | 0.144 mV |
+| candidate, 4th order Cp=8 | −43.2 dBc | **33.1 mV** | 2.710 mV |
 
-**This cannot be settled by AC analysis. It needs a transient** — the
-`tb_CP_LF.spice` deck with this filter substituted, 2 µs, about 7 minutes.
-Until that is run, the candidate is a promising lead, not a recommendation.
+**The candidate is 19.5 dB worse and misses −60 dBc by 17 dB. Keep the 5th
+order.**
+
+The reason is the opposite of what the component count suggests. The candidate
+has the *smallest* V_CP excursion of the three — 33.1 mV against the 5th order's
+64.4 mV — so doubling C_p does fix the compliance mechanism better, as predicted.
+But once the excursion is down in the tens of mV the limit becomes residual
+ripple passing through the filter at the reference frequency, and there the
+candidate has 961 Ω against 314 Ω.
+
+**R5 and C3 are not fixing the compliance problem. They are providing the 10 MHz
+rejection, and one pole cannot do what two poles do.** R5 costs 3.3 dB of noise
+and buys 19.5 dB of spur. That is a good trade, and the conclusion at the top of
+this file — that the 5th order is not worth it — was wrong.
+
+**Validation of the mechanism:** this deck puts the published filter's V_CP swing
+at 467.6 mV. `analysis/refspur/FINDINGS.md` reports 467 mV from independent work.
+Agreement to 0.6 mV.
+
+## What is still open
+
+R5 is vindicated on the spur, but **C1 at m=48 remains unexplained and is still
+71 % of why the cell does not fit.** C1 sets the loop's integrating pole, not the
+10 MHz rejection, so there is no obvious reason the spur needs m=48. That is
+being swept with the 5th order held intact.
 
 ## Status
 
