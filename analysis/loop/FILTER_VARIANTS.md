@@ -126,3 +126,85 @@ being swept with the 5th order held intact.
 Nothing in the design has been changed. `filter_variants.py` builds its filters
 as throwaway netlists in `simulations/_fv_*.spice`; the schematics, the committed
 netlists and the layouts are untouched.
+
+---
+
+# Can the 5th order be made to fit? C1 swept, R5 kept
+
+The 5th order stays. The remaining question was whether **C1 = 48** is needed,
+since it is 71 % of why the cell grew and it sets the integrating pole rather
+than the 10 MHz rejection.
+
+## The spur does not need C1 = 48
+
+Five transients, same pump and PFD stimulus as above:
+
+| filter | spur | V_CP swing | cap area |
+|---|---:|---:|---:|
+| as built, Cp=4 C1=48 | −62.7 dBc | 64.4 mV | 114 594 µm² |
+| Cp=8 C1=48 | −61.9 | 41.1 | 115 982 |
+| Cp=8 C1=32 | −61.9 | 47.7 | 78 594 |
+| Cp=8 C1=24 | −61.9 | 53.8 | 59 900 |
+| Cp=8 C1=20 | −62.0 | 58.4 | 50 553 |
+
+**Flat within 0.8 dB while cap area falls 56 %.** C1 is irrelevant to the
+reference spur, as the topology predicts.
+
+## But phase margin does need it
+
+AC on the same netlists, at Cp=4 with R1 unchanged. The worst-corner column
+applies the 6.4° typ→ff/wcs spread measured in `corners_asbuilt.py`:
+
+| C1 | f_c kHz | PM | spur | cap µm² | worst corner |
+|---:|---:|---:|---:|---:|---:|
+| 48 (built) | 194.6 | 59.4° | −62.7 | 114 594 | 53.0° (measured) |
+| 32 | 193.9 | 56.8° | −61.9 | 77 206 | ~50.4° |
+| **24** | **193.5** | **54.3°** | **−61.9** | **58 512** | **~47.9°** |
+| 20 | 193.5 | 52.2° | −62.0 | 49 165 | ~45.8° |
+
+**C1 is buying stability margin, not wasting area.** That is the honest reading.
+
+## Raising R1 to compensate does not work
+
+The loop zero sits at 1/(R1·C1), so raising R1 as C1 falls ought to hold it in
+place. It backfires — R1 also raises loop gain, and f_c moves up faster than the
+zero moves down:
+
+| at C1 = 20 | R1 = 373.9 µm | ×1.5 | ×2.0 |
+|---|---:|---:|---:|
+| f_c | 193.5 kHz | 258.6 | 302.1 |
+| PM | 52.2° | **44.1°** | **34.2°** |
+
+Every R1 multiplier above 1.0 is worse at every C1. The lever does not exist.
+
+## C_p = 8 is not an improvement
+
+The refspur study recommends m=8 over the built m=4. On the full 5th order it is
+roughly neutral and slightly negative:
+
+- spur −61.9 vs −62.7 dBc — **0.8 dB worse**
+- V_CP swing 41.1 vs 64.4 mV — better, but the spur no longer cares
+- |F(10 MHz)| 167.7 vs 314.4 Ω — better
+- **PM 54.1° vs 59.4° — 5.3° worse**, because C_p adds a pole
+
+With R5+C3 already providing the rejection, doubling C_p buys nothing the
+5th order needs and costs margin. **Leave C_p at m=4.**
+
+## Conclusion
+
+Nothing meets PM ≥ 55° typical *and* cap area ≤ 57 000 µm² simultaneously. The
+closest viable option is **Cp=4, C1=24, R1/R2/R5 unchanged**: −49 % cap area and
+the same spur, for 5.1° of phase margin, landing near 47.9° at the worst corner —
+still above the 45° floor but with less room.
+
+Whether that trade is worth taking is an area-vs-margin judgement, not a
+measurement. It is not recommended here either way. What is settled:
+
+- **R5 and C3 stay** — they provide the 10 MHz rejection, worth 19.5 dB of spur.
+- **C_p stays at m=4** — m=8 costs 5.3° of PM for nothing.
+- **C1 = 48 is a phase-margin choice, not a spur requirement.** If the die
+  forces a smaller cell, C1 = 24 is where to spend it.
+- The only untested lever is **I_CP**: f_c scales with it, so a smaller pump
+  would restore margin at smaller C1 and would also help the fractional spur
+  (≈6 dB per halving of f_c, per `analysis/fracspur/FINDINGS.md`). That is a
+  pump redesign and was not attempted.
