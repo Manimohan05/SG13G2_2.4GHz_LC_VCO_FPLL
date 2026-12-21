@@ -1,8 +1,23 @@
 # VCO phase noise, measured
 
-**Result: L(1 MHz) = −116.8 dBc/Hz, from a transient that contains real device
-noise.** This is the first number for this circuit that is measured rather than
-assumed, and it changes which block dominates the PLL noise budget.
+**Result: L(1 MHz) = −120.6 dBc/Hz**, from a 10 µs transient that contains real
+device noise, validated against a noiseless control run of the same length.
+
+This is the only phase-noise figure in this project that is measured rather than
+assumed, and it is now backed by the two checks that the earlier attempt could
+not make: a **numerical floor 90–120 dB below the result**, and a **1.1 dB spread
+across FFT window lengths**.
+
+| | |
+|---|---:|
+| L(1 MHz) | **−120.6 dBc/Hz** |
+| fitted slope, 1–100 MHz | **−20.0 dB/decade** |
+| spread across three FFT lengths | **1.1 dB** |
+| margin over the numerical floor | **90–120 dB** |
+| implied Leeson noise factor *F* | **6.3** |
+| FOM | **−189.8 dBc/Hz** |
+| f_osc | 2.4334 GHz |
+| TIE rms, detrended | 1.137 ps |
 
 ## Why this had to be done outside ngspice
 
@@ -43,76 +58,139 @@ circuit). **Verified not to shift the operating point** — see below.
 
 | | vacask | ngspice (this project) | error |
 |---|---:|---:|---:|
-| f_osc | 2.4333 GHz | 2.4380 GHz | **−0.19 %** |
+| f_osc | 2.4334 GHz | 2.4380 GHz | **−0.19 %** |
 | V_amp, single-ended | 0.3937 V | 0.38925 V | +1.1 % |
 | OUTp mean | 0.7430 V | — | — |
 | Vx, tail node | 0.2975 V | — | — |
 
 The frequency error is the same **before and after** the substrate-branch patch,
 so that branch contributes nothing to the tank. The tail node sitting at 0.30 V
-confirms the bias is correct and the tail device is in saturation — the port is
-not oscillating in some degenerate mode.
+confirms the bias is correct and the tail device is in saturation.
+
+## The run
+
+Both analyses, 10 µs each, on the same starting state:
+
+```
+start   40 ns  start-up, stored as "ss"          4.9 s
+quiet   10 us  noise sources OFF - the control   1388.9 s   (0.29 GB)
+noisy   10 us  noise sources ON                 16056.4 s   (3.94 GB)
+```
+
+The control is ordered **first** in the deck. The previous attempt at this
+measurement died inside the noisy run and so never produced a control at all,
+which is the single thing that made its result unquotable. Control first means
+an interrupted run costs refinement, not interpretation.
 
 ## The measurement
 
-Zero-crossing TIE: every rising crossing of `v(OUTp)−v(OUTn)`, least-squares fit
-of the ideal carrier, residual taken as phase error, Welch PSD, `L = S_phi/2`.
+Zero-crossing TIE on `v(OUTp) − v(OUTn)`: every rising crossing, least-squares
+fit of the ideal carrier, residual taken as phase error, Welch PSD, `L = S_phi/2`.
+Identical to `analysis/pll/phasenoise.py`, applied to the tank instead of a logic
+output. The script is `pn_extract.py`; it reads both raws and reports the
+comparison in one pass.
 
-```
-cycles 11369   span 4.6717 us   f_osc 2.4334 GHz
-rms TIE (detrended) 0.939 ps
-Welch: 4 segments of 4096 cycles, bin 594.1 kHz
+### Why the number is a fit, not a bin
 
-  offset      L(f)
-   1 MHz    -116.8 dBc/Hz
-   3 MHz    -131.4
-  10 MHz    -140.6
-```
+**Reading a single bin is a bad estimator here.** With 4–22 Welch segments each
+bin is chi-squared with 2·nseg degrees of freedom, so neighbouring bins scatter
+by several dB — the raw slope between adjacent bins swings between +25 and
+−58 dB/decade purely from that variance. Bin 0 is DC and bin 1 carries whatever
+the least-squares detrend left behind, so both sit far above the true curve.
 
-## What this number is NOT yet
+So L(1 MHz) is read from a least-squares fit over **bins ≥ 3, 1–100 MHz**, which
+averages the scatter down and returns the slope as evidence:
 
-**The run is 46.7 % of what was intended.** The container restarted and killed it
-at 4.67 µs of a 10 µs target. Consequences, stated plainly:
+| nfft | points | fitted slope | L(1 MHz) | residual rms |
+|---:|---:|---:|---:|---:|
+| 2048 | 82 | −20.1 dB/dec | −120.1 | 0.9 dB |
+| 4096 | 166 | −20.0 dB/dec | −120.4 | 1.3 dB |
+| 8192 | 333 | −19.8 dB/dec | −121.2 | 2.4 dB |
 
-- At 1 MHz offset the estimate rests on **a single 594 kHz-wide bin averaged
-  over 4 Welch segments**. Treat it as **±3 dB**, not as a settled figure.
-- **The noiseless control run never executed.** Without it the simulator's own
-  numerical floor is unmeasured, so the far-out values cannot be trusted. The
-  slope flattens to −8.8 dB/decade between 3 and 10 MHz where it should be −20,
-  which is what hitting a floor looks like. **Do not quote the 3 MHz or 10 MHz
-  rows.** The 1 MHz row sits in the −20 dB/dec region and is believable.
+**mean −120.6 dBc/Hz, spread 1.1 dB.** The band stops at 100 MHz because the
+buffer's white phase noise begins to flatten the curve above that, and a 1/f²
+fit through a flattening tail biases low.
 
-To finish this properly: re-run `vco_osc.sim` to completion, and run its `quiet`
-analysis — a noiseless transient, which is far faster because it has no noise
-discontinuities to force small timesteps.
+### The two checks that make it quotable
 
-## Why it matters anyway
+**1. Window independence.** A real noise density cannot depend on FFT length.
+Across three window lengths the fitted L(1 MHz) moves by **1.1 dB**. For
+comparison, the ngspice-transient method on the same project moves by **42 dB**
+across saved runs (`analysis/pll/results/`, −68.3 to −110.4 at 1 MHz).
 
-Re-running `analysis/loop/pll_phase_noise.py --lvco -116.8` instead of the −100
-dBc/Hz placeholder **inverts which block dominates**:
+**2. The numerical floor.** The noiseless control returns TIE rms of exactly
+0.000 ps and sits 90–120 dB below the noisy run at every offset:
+
+| offset | noisy | quiet | margin |
+|---|---:|---:|---:|
+| 100 kHz | −104.2 | −197.2 | +92.9 |
+| 300 kHz | −101.4 | −202.7 | +101.3 |
+| 1 MHz | −112.6 | −231.8 | +119.1 |
+| 3 MHz | −132.9 | −246.5 | +113.7 |
+| 10 MHz | −141.8 | −253.5 | +111.7 |
+| 30 MHz | −148.6 | −263.9 | +115.3 |
+
+At that margin the floor contributes less than 0.01 dB. **Nothing in the
+reported curve is the simulator's own truncation error.** The earlier run's
+suspicious −8.8 dB/decade flattening between 3 and 10 MHz is absent here, which
+confirms it was an artefact of the truncated record rather than a real floor.
+
+### Physics cross-check
+
+With the measured tank (Q = 16.91, R_p = 989 Ω, V_diff = 0.7785 V →
+P_sig = 306.4 µW), the Leeson thermal floor at F = 1 is −128.5 dBc/Hz. The
+measured −120.6 implies:
+
+- **F = 6.3** — inside the 2…8 band a current-biased cross-coupled pair runs at.
+- **FOM = −189.8 dBc/Hz** — at the good end of published 130 nm LC-VCOs
+  (−178 to −190).
+
+Four independent facts agree: the fitted slope is −20.0 dB/decade (pure thermal
+1/f²), the result is window-independent, F is physical, and the FOM is consistent
+with the literature.
+
+## This supersedes the earlier −116.8 dBc/Hz
+
+The previous value came from a run killed at 4.67 µs with no control, and was
+read from **a single bin** — bin 2 of the nfft=4096 curve, at 1.188 MHz, quoted
+as "1 MHz". Re-measuring that same partial raw with `pn_extract.py` reproduces
+−116.8 exactly, so the two are consistent; the difference is method, not data.
+The 3 MHz and 10 MHz rows from that run, which had to be withdrawn, are now
+replaced by measured values with a known floor.
+
+## Downstream: this inverts the PLL noise budget
+
+Re-running `analysis/loop/pll_phase_noise.py --lvco -120.6`:
 
 | offset | TOTAL | VCO | filter R | pump |
 |---|---:|---:|---:|---:|
-| 100 kHz | −89.2 | −102.3 | −90.5 | −95.7 |
-| 1 MHz | −106.9 | −115.9 | −107.9 | −117.6 |
+| 100 kHz | −89.3 | −106.1 | −90.5 | −95.7 |
+| 1 MHz | −107.2 | −119.7 | −107.9 | −117.6 |
 
 ```
-with VCO assumed -100:   VCO dominates,       87 % at 1 MHz
-with VCO measured:       filter R dominates,  79 % at 1 MHz
+with VCO assumed -100:    VCO dominates,       87 % at 1 MHz
+with VCO measured -120.6: filter R dominates,  85 % at 1 MHz
 ```
 
 **R5 — the 134.1 kΩ, 1034.3 µm resistor the 5th-order revision added directly to
-the control line — is now the dominant noise source in the whole PLL.** That is
-the subject of `analysis/loop/filter_variants.py`.
+the control line — is the dominant noise source in the whole PLL**, by a wider
+margin than the preliminary number suggested. That is the subject of
+`analysis/loop/filter_variants.py`.
+
+Note that `pll_phase_noise.py` still prints `*** ASSUMED ***` beside the VCO row.
+That label is now wrong when the script is given this number; the VCO row is the
+only one that is *measured* rather than simulated from a netlist.
 
 ## Reproducing
 
 ```bash
-cd analysis/pn/vacask && vacask vco_osc.sim      # hours; writes noisy.raw
+cd analysis/pn/vacask
+vacask vco_osc.sim        # ~4.8 h total; writes quiet.raw then noisy.raw
+python3 pn_extract.py     # both curves, margin, asymptote fit
+python3 plot_pn.py        # vco_phase_noise_vacask.png
 ```
 
 `vacask.toml` points at the PDK's vacask models and OSDI. Note VACASK writes the
-raw's `No. Points` header field only on clean exit — a killed run leaves it blank
-and `vacask.rawfile.rawread` then fails. The data is still there; compute the
-record count from the file size (40 bytes per record, 270-byte header) and scan
-back past the zero-padded tail.
+raw's `No. Points` header field only on clean exit — a killed run leaves it blank.
+`pn_extract.py` handles that: it recovers the record count from the file size and
+binary-searches past the zero-padded tail, so a partial raw is still readable.

@@ -95,17 +95,24 @@ control
   // exactly the part of the spectrum being measured here.
   options tran_method="gear"
 
+  // CONTROL RUN, FIRST.  Same run, noise off.  Whatever this one shows at a
+  // given offset is numerical, not physical, and sets the floor below which
+  // the noisy result cannot be believed.
+  //
+  // It is ordered before the noisy run deliberately.  It is far cheaper (no
+  // noise discontinuities, so maxstep is actually honoured) and the first
+  // attempt at this file died in the noisy run and so never produced a
+  // control at all - which is the single thing that made the -116.8 dBc/Hz
+  // result unquotable.  Control first means a crash costs the refinement,
+  // not the interpretation.
+  analysis quiet tran (
+    stop=10u step=4p maxstep=4p ic="ss" icmode="uic"
+  )
+
   // Steady state WITH device noise.  noisefmax sets the noise bandwidth and
   // the step follows from it at ~50 points per shortest noise period.
   analysis noisy tran (
     stop=10u step=4p maxstep=4p ic="ss" icmode="uic"
     noisemode="zoh" noisefmin=100e3 noisefmax=5e9 oversample=1
-  )
-
-  // Same run, noise off.  This is the control: whatever this one shows at a
-  // given offset is numerical, not physical, and sets the floor below which
-  // the noisy result cannot be believed.
-  analysis quiet tran (
-    stop=10u step=4p maxstep=4p ic="ss" icmode="uic"
   )
 endc
