@@ -1,0 +1,3 @@
+[paths]
+include = ["/foss/pdks/ihp-sg13g2/libs.tech/vacask/models"]
+osdi = ["/foss/pdks/ihp-sg13g2/libs.tech/vacask/osdi"]

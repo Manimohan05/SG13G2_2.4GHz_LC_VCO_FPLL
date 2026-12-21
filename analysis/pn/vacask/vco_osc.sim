@@ -1,0 +1,111 @@
+LC-VCO oscillator start-up and steady state - VACASK
+
+// Purpose: get REAL phase noise.  ngspice integrates no device noise, so every
+// phase-noise figure this project has quoted came from spectrumming a
+// deterministic transient - see analysis/loop/RESULTS.md section 4.  VACASK
+// supports transient noise (noisemode/noisefmin/noisefmax), which injects
+// genuine device noise into the time-domain solution.
+//
+// The circuit is LC_VCO exactly as simulations/LC_VCO_FPLL_tb.spice carries
+// it - same devices, same widths, same fingers.  Nothing in xschem/, gds/ or
+// spice/ is touched by this file.
+//
+// ONE SUBSTITUTION, and it is not optional.  spice/4nH_INDUCTOR.spice is a
+// vector-fitted S-parameter synthesis: two 50 ohm port terminations plus
+// eighteen pole-residue sections of Ra/Ca and controlled sources.  Those
+// resistors are mathematical, not physical - they do not represent the
+// spiral's loss, they construct its S-matrix.  In a NOISELESS analysis that is
+// fine, which is why the model is correct for everything the project has used
+// it for.  In a noise analysis each one would inject 4kTR of thermal current
+// that does not exist in the real inductor.  So the tank here is a physical
+// L + series R instead, with R set to reproduce the MEASURED loaded tank Q.
+//
+//     measured (analysis/loop/vco_leeson.py defaults, from ngspice AC):
+//         f0 = 2.437968 GHz,  Q_loaded = 16.91,  R_p,diff = 989 ohm
+//
+// Lser/Rser below are swept by tune_tank.py to land on those.
+
+include "sg13g2_vacask_common.lib"
+include "cornerMOSlv.lib" section=mos_tt
+include "cornerMOShv.lib" section=mos_tt
+include "cornerCAP.lib"   section=cap_typ
+// PDK's own vacask varactor does not elaborate - see the header of this file
+include "svaricaphv_patched.lib"
+
+model v vsource
+model i isource
+model r sp_resistor
+model l sp_inductor
+
+parameters Lind=4.0n Rser=3.623 VC=0.6
+
+subckt vco ()
+  // ---- tank: physical, FLOATING two-terminal differential inductor, exactly
+  // ---- how spice/4nH_INDUCTOR.spice is wired in (x1 OUTn OUTp).  It must not
+  // ---- be centre-tapped to ground: the common mode is set by the PMOS pair
+  // ---- pulling to VDD against the NMOS pair and the tail, and grounding the
+  // ---- tap pins the tank at 0 V and stops the oscillator biasing at all.
+  l1  (OUTn tap) l l=Lind
+  r1  (tap OUTp) r r=Rser
+
+  // ---- fixed tank capacitance (real PDK RF MIM)
+  c1 (OUTn OUTp 0) cap_rfcmim w=21.9u l=21.9u wfeed=10.0u
+
+  // ---- varactors (real PDK HV s-varicap), two of nx=7
+  cv2 (OUTp VCTRL OUTn 0) sg13_hv_svaricap_vq w=9.74u l=0.8u nx=7
+  cv3 (OUTp VCTRL OUTn 0) sg13_hv_svaricap_vq w=9.74u l=0.8u nx=7
+
+  // ---- cross-coupled pair
+  m1 (OUTn OUTp Vx 0)   sg13_lv_nmos w=21.99u l=0.13u ng=3
+  m2 (OUTp OUTn Vx 0)   sg13_lv_nmos w=21.99u l=0.13u ng=3
+  m3 (OUTn OUTp VDD VDD) sg13_lv_pmos w=36u l=0.13u ng=5
+  m4 (OUTp OUTn VDD VDD) sg13_lv_pmos w=36u l=0.13u ng=5
+
+  // ---- tail current source and its mirror
+  m5 (Vx  Vgs 0 0)       sg13_lv_nmos w=384u l=1u ng=48
+  m6 (Vgs Vgs 0 0)       sg13_lv_nmos w=64u  l=1u ng=8
+  m7 (Vgs VBGR VDD VDD)  sg13_lv_pmos w=38u  l=1u ng=5
+
+  // ---- output buffer (both halves, as drawn)
+  m8  (FOUT OUTp VDD VDD) sg13_lv_pmos w=15u  l=0.13u ng=10
+  m9  (FOUT OUTp 0 0)     sg13_lv_nmos w=1.5u l=0.13u ng=1
+  m10 (net1 OUTn VDD VDD) sg13_lv_pmos w=15u  l=0.13u ng=10
+  m11 (net1 OUTn 0 0)     sg13_lv_nmos w=1.5u l=0.13u ng=1
+ends
+
+vdd   (VDD 0)   v dc=1.2
+vbgr  (VBGR 0)  v dc=0.6
+vctrl (VCTRL 0) v dc=VC
+
+// kick the tank so it starts
+ikick (OUTn OUTp) i type="pulse" val0=0 val1=200u delay=100p rise=10p fall=10p width=100p
+
+control
+  abort always
+  options reltol=1e-5 abstol=1e-13
+
+  elaborate circuit("vco")
+  save v(OUTp) v(OUTn) v(FOUT) v(Vx)
+
+  // start-up, then hold the final state for the noise runs to resume from
+  analysis start tran stop=40n step=2p maxstep=2p store="ss"
+
+  // Gear integration for the long runs.  Trapezoidal rings, and the ringing
+  // shows up as stray peaks around the carrier and its harmonics - which is
+  // exactly the part of the spectrum being measured here.
+  options tran_method="gear"
+
+  // Steady state WITH device noise.  noisefmax sets the noise bandwidth and
+  // the step follows from it at ~50 points per shortest noise period.
+  analysis noisy tran (
+    stop=10u step=4p maxstep=4p ic="ss" icmode="uic"
+    noisemode="zoh" noisefmin=100e3 noisefmax=5e9 oversample=1
+  )
+
+  // Same run, noise off.  This is the control: whatever this one shows at a
+  // given offset is numerical, not physical, and sets the floor below which
+  // the noisy result cannot be believed.
+  analysis quiet tran (
+    stop=10u step=4p maxstep=4p ic="ss" icmode="uic"
+  )
+endc
