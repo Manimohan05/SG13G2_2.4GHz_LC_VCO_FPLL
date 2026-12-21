@@ -1,0 +1,9 @@
+set ngbehavior=hsa
+set ng_nomodcheck
+setcs sourcepath = ( $sourcepath /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell_hv/spice )
+osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/cap_cmomi.osdi
+osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/cap_cmomf.osdi
