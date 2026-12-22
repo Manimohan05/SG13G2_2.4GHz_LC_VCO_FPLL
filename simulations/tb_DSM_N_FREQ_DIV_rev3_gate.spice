@@ -1,0 +1,49 @@
+* Pre-layout GATE-LEVEL simulation of the REVISION-3 divider (MASH 1-1, step 2).
+*
+* Hand-written - there is no Xschem schematic behind this deck.
+*
+* Why it exists: the rev-3 cosim object cannot be trusted for a SPECTRUM.
+* analysis/loop/RESULTS.md records that d_cosim clocks the modulator from an
+* internally generated ~freq_out and resamples it onto the SPICE timestep grid:
+* the accumulated phase error comes out right (322 ps rms RTL against 327 ps
+* cosim at order 2) but the spectrum is corrupted - and the fractional spur IS
+* a spectrum measurement. This deck removes the cosim entirely and runs the
+* synthesised cells as transistors, which is the same method that validated the
+* revision-1 cosim in tb_DSM_N_FREQ_DIV_gate.spice.
+*
+* The netlist is generated from the structural Verilog, NOT from Yosys's
+* write_spice output: _rev3_gate.spice omits the power nets and orders pins
+* inconsistently between cells (sg13g2_mux2_1 puts its output at index 2 where
+* the others put it last), which leaves all 15 mux outputs undriven. _rev3_syn.v
+* connects by name, so there is nothing to infer:
+*   cd xschem/dsm/src && python3 syn_to_spice.py _rev3_syn.v \
+*       ../../../simulations/_rev3_gate_sim.spice
+* The result is checked: 0 undriven gate inputs, 0 nets with two drivers.
+*
+* What this deck is FOR: checking that the real cells produce the same modulus
+* sequence as the behavioural MASH in analysis/fracspur/asbuilt_channel.py. It
+* is deliberately NOT long enough for a spectrum - a dithered modulator needs
+* tens of thousands of reference cycles, which is hours of transistor-level
+* time. Validate the sequence here, then take the spectrum from the model.
+.include sg13g2_stdcell.spice
+.include _rev3_gate_sim.spice
+
+V2 VDD 0 DC 1.2
+* 2.4458 GHz, the VCO rate the divider sees in the closed loop - the same
+* input tb_DSM_N_FREQ_DIV_gate.spice uses, so the two are comparable.
+V1 freq_in 0 PULSE(0 1.2 0 20p 20p 184.41p 408.827p)
+Xdut freq_in rst sclk sdata en freq_out VDD 0 DSM_N_FREQ_DIV_REV3
+
+* 15-bit word 0x2666 -> offset 2, frac 1638 -> N = 244.799805, which matches
+* the revision-1 channel (244.800000) to 2e-4. Revision 3 loads 15 bits; the
+* 9-bit stimuli_v1_244p8.cir must NOT be used here.
+.include stimuli_rev3_244p8.cir
+
+.save v(freq_out) v(freq_in)
+.control
+  tran 20p 3.2u
+  write tb_DSM_N_FREQ_DIV_rev3_gate.raw v(freq_out) v(freq_in)
+.endc
+
+.lib cornerMOSlv.lib mos_tt
+.end
