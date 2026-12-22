@@ -92,7 +92,15 @@ value="
 * to generate following file copy stimuli.test
 * to the simulation directory and run simulation -> Utile Stimuli Editor (GUI), 
 * and press 'Translate'
-.include stimuli_rev3.cir
+* REVISION 1 bench. The .so above and the stimulus below must BOTH be rev-1:
+*   rev 1 loads a 9-bit word  (shift_reg_serial  -> dsm_9bit)
+*   rev 3 loads a 15-bit word (shift_reg_serial15 -> mash111)
+* Including stimuli_rev3.cir here leaves rev 1 holding the low 9 bits of the
+* 15-bit word, 0x24d2 & 0x1ff = 210. Under rev 1, p = (DI+128)/255 needs
+* DI <= 127, so DI = 210 OVERLOADS the first-order modulator and the measured
+* mean ratio drifts to 242.58 - an artefact of the wrong word, not of rev 1.
+* stimuli_v1_244p8.cir commands N = 248 - 8*(102/255) = 244.800 exactly.
+.include stimuli_v1_244p8.cir
 "}
 C {launcher.sym} 70 -420 0 0 {name=h5
 descr="load waves" 
@@ -153,5 +161,5 @@ out_high=1.2
 C {dsm_and_freq_divider.sym} 620 -310 0 0 {name=adut
 dut=dut
 d_cosim_model= d_cosim
-model=../simulations/dsm_and_freq_divider_rev3.so}
+model=../simulations/dsm_and_freq_divider_v1.so}
 C {lab_wire.sym} 400 -350 0 0 {name=p5 sig_type=std_logic lab=freq_in}

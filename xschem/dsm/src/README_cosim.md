@@ -75,6 +75,27 @@ form; Xschem always emits them absolute.
 sed -i "s|^\*\* sch_path: $(pwd)/|** sch_path: ../|" simulations/LC_VCO_FPLL_tb.spice
 ```
 
+### The `.so` and the stimulus switch together
+
+The two revisions load configuration words of different width, so a bench that
+swaps the `.so` without swapping the `.include` is silently measuring nothing:
+
+| | shift register | word | commanded ratio |
+|---|---|---|---|
+| rev 1 | `shift_reg_serial` | 9 bit | `N = 248 - 8*(DI+128)/255`, `DI` = signed word |
+| rev 3 | `shift_reg_serial15` | 15 bit | `N = 240 + 2*offset + frac/2048` |
+
+Point the rev-1 bench at `stimuli_rev3.cir` and it keeps the low 9 bits of the
+15-bit word - `0x24d2 & 0x1ff = 210`. Revision 1 needs `DI <= 127` for
+`(DI+128)/255` to be a density at all, so `DI = 210` overloads its first-order
+modulator. The bench still runs, still oscillates and still looks plausible; the
+mean ratio just sits at 242.58 instead of the commanded value. Measured over 397
+output periods that is a 10.8-sigma miss, and it is purely the wrong word.
+
+Matching stimulus files are committed: `simulations/stimuli_v1_244p8.cir`
+(`N = 244.800`) and `stimuli_v1_245p33.cir` for revision 1, `stimuli_rev3.cir`
+for revision 3. See `analysis/dsm_sim/FINDINGS.md`.
+
 ## Build determinism
 
 Both builds are byte-reproducible with Verilator 5.052 and ngspice 47 in the
