@@ -129,6 +129,12 @@ meas tran ctrl_max max v(CTRL)
 meas tran ctrl_min min v(CTRL)
 meas tran vcp_end find v(VCP) at=6u
 meas tran vcp_max max v(VCP)
+* vcp_min completes the rail-excursion pair. The documented 6.1 mV
+* below ground used to come from reading the raw by hand; measuring
+* it here makes the claim reproducible from the deck alone. No double
+* quotes in this block - they break Xschem property parsing and the
+* netlist silently truncates here.
+meas tran vcp_min min v(VCP)
 * supply current (negative = drawn from the source), power = 1.2 V x |idd|
 meas tran idd avg i(V1) from=1u to=6u
 
