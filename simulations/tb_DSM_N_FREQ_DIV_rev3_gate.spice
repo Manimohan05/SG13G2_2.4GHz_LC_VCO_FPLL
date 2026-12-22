@@ -41,7 +41,14 @@ Xdut freq_in rst sclk sdata en freq_out VDD 0 DSM_N_FREQ_DIV_REV3
 
 .save v(freq_out) v(freq_in)
 .control
-  tran 20p 3.2u
+* 1.4 us is about 10 output periods after the 0.36 us load window. That is
+* enough to confirm the cells function at 2.4458 GHz, to see the {242, 244,
+* 246, 248} modulus set, and to pin the mean to about +-0.5 cycles. It is
+* NOT a spectrum: a dithered modulator needs tens of thousands of reference
+* cycles for that, which transistor level cannot reach at 10.8 ns/min. The
+* spur figure comes from analysis/fracspur/asbuilt_channel.py; this run
+* validates the sequence that model assumes.
+  tran 20p 1.4u
   write tb_DSM_N_FREQ_DIV_rev3_gate.raw v(freq_out) v(freq_in)
 .endc
 
