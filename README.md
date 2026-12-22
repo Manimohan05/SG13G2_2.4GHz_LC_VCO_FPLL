@@ -201,122 +201,76 @@ settling requirements. BLE needs stringent phase noise and fast settling (typica
 <a name="specs_achieved"></a>
 ### 3.1 Achieved - as published at SMACD 2026, and since
 
-The **Published** column is what the paper reports (see [§12](#paper)): post-layout
-simulation with parasitic extraction at V<sub>DD</sub> = 1.2 V, 27 °C,
-f<sub>REF</sub> = 10 MHz, carrier 2.44 GHz. Nothing in it has been changed.
+**Published** is what the paper prints: post-layout simulation with parasitic
+extraction at V<sub>DD</sub> = 1.2 V, 27 °C, f<sub>REF</sub> = 10 MHz, carrier
+2.44 GHz. **Current** is this repository's latest result. Current rows are
+**pre-layout (schematic-level)**, because the layout has not been re-extracted
+since the loop filter changed. Where a row is technological or geometric and
+nothing in this revision touches it, Current reads *unchanged*.
 
-The **Current** column is this repository's latest result. Where it differs, the
-difference comes from pre-layout work done after publication - see
-[§9.2](#pex_perf) - and those rows are **schematic-level**, because the layout has not
-been re-extracted since the loop filter changed. Rows that are purely geometric or
-technological are the same in both and are given once.
+The Current column reflects the **revised** charge pump and the **5th-order**
+loop filter, as netlisted into
+[`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice). The
+fabricated chip has the pre-revision pump and 4th-order filter - see
+[§8](#pv) for the revision state of each file.
 
-| Parameter | Published (SMACD 2026) | Current repo result |
-|-----------|-------|-------|
+| Parameter | Published (SMACD 2026) | Current |
+|---|---:|---:|
 | Technology | IHP SG13G2, 130 nm SiGe BiCMOS | unchanged |
 | Architecture | Type-II fractional-N, 1st-order digital ∆Σ | unchanged |
 | Reference frequency | 10 MHz | unchanged |
 | Division ratios | 240 and 248, ∆Σ-dithered | unchanged |
-| Output frequency range | 2.4 - 2.48 GHz | 2.3840 - 2.4906 GHz at the VCO - covers the band, see [§9.8](#pex_vco) |
-| VCO tuning range | > 3.3 % | 4.4 % (see [§9.8](#pex_vco)) |
-| K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | 130.8 MHz/V (measured, see [§9.2](#pex_perf)) |
-| Loop bandwidth | 199.7 kHz | 194.6 kHz |
-| Phase margin | 60.0° | 59.4° |
+| Output frequency range | 2.4 - 2.48 GHz | 2.3840 - 2.4906 GHz |
+| VCO tuning range | > 3.3 % | 4.4 % |
+| K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | 130.8 MHz/V (measured) |
 | Charge-pump current | 50.2 µA | 50.79 µA |
-| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** |
-| Fractional spur at `frac = 256` ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz - see [§9.5](#pex_spur) |
-| L(1 MHz), from the transient † | −95.4 dBc/Hz | **−104.6 dBc/Hz** |
-| Total DC power | 12.73 mW | - |
-| Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged - the layout is as taped out |
-| Varactor capacitance swing ‡ | 70 - 200 fF over 1.2 V V<sub>CTRL</sub> | 177.7 - 281.8 fF over 1.2 V V<sub>CTRL</sub> |
-| VCO start-up ◇ | "reliable startup near 0.7 V" (paper §III.C) | 2.71× excess transconductance at nominal bias; start-up holds to V<sub>BGR</sub> = 0.757 V |
+| UP/DN current mismatch | −5.8 % | **+0.36 %** |
+| Loop filter order | 4th | 5th |
+| **Loop bandwidth** | 199.7 kHz | **194.6 kHz** |
+| **Phase margin** | 60.0° | **59.4°** (53.0° worst of 9 corners) |
+| **Reference spur (10 MHz)** | −40.2 dBc | **−68.2 dBc** |
+| **Worst fractional spur** ※ | −17.7 dBc at 5 MHz | −16.4 dBc at 2 MHz |
+| **PLL phase noise, L(1 MHz)** † | −100.8 dBc/Hz | −104.6 dBc/Hz |
+| **VCO phase noise, L(1 MHz)** † | not reported | **−120.6 dBc/Hz** |
+| Lock time | ≈ 8 µs | 12.88 µs |
+| Total DC power | 12.73 mW | unchanged |
+| Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged |
+| Varactor capacitance swing ‡ | 70 - 200 fF | 177.7 - 281.8 fF |
+| VCO start-up ◇ | "reliable startup near 0.7 V" | holds to V<sub>BGR</sub> = 0.757 V |
 
-> [!WARNING]
-> **The simulated charge pump is not the fabricated charge pump.** Every pre-layout figure
-> in the "Current repo result" column comes from
-> [`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice), which runs the
-> revised pump - `XM9 … w=179.96u … ng=22` on line 172. The chip submitted to UNIC-CASS
-> measures **163.6 µm, ng = 20** for that device (checked directly in
-> `UNIC-CASS-2025/final-chip/MPC0388.gds.gz`). The output device width sets I<sub>CP</sub>,
-> and through it the loop bandwidth and the up/down current matching, so the charge-pump
-> current, loop bandwidth and phase-margin rows above describe a pump roughly 10 % wider
-> than the one that was manufactured. See [§8](#pv) for the full revision state.
+**Where the two columns are not directly comparable:**
 
-**†** Both columns are the same measurement done the same way: the published raw and
-this revision's raw put through
-[`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py), which uses one
-settled-window finder, one edge extractor and one Welch estimator for both, at 14.3 and
-12.0 kHz bins. That is why these two numbers can be compared and the **9.2 dB** between
-them is real. The paper prints −100.8 dBc/Hz for the same run; the difference from
-−95.4 is the analysis window, which is exactly the sensitivity described in
-[§9.4.0](#pn_method) - a level read off a transient's timing-error spectrum is
-bin-width dependent, because an ngspice transient integrates no device noise. Quote it
-only against another number produced the same way. The computed device-noise budget,
-which is a different quantity, gives **−107.3 dBc/Hz** at a −123.6 dBc/Hz VCO anchor and
-−98.5 dBc/Hz at the paper's −100 anchor.
-
-**※** Both fractional-spur figures are the `frac = 256` channel, which is the benign
-one - the tone lands at f<sub>REF</sub>/2, outside the loop. Across channels the shipped
-divider's worst case is **+15.0 dBc**, because every other `frac` puts dither tones
-inside the loop bandwidth. That is set by the first-order modulator and the step-8
-divider, not by the filter. Details and the per-channel table:
+**※** Both spur figures are the `frac = 256` channel, the benign one - its tone
+lands at f<sub>REF</sub>/2, outside the loop. Across all channels the shipped
+divider's worst case is **+15.0 dBc**, set by the first-order modulator and the
+step-8 divider, not by the filter.
 [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md).
 
-**‡** These two numbers are **not the same quantity**, so the ranges should not be
-subtracted. The current figure is the *differential* capacitance presented to the tank
-by the varactor pair `XC2` ∥ `XC3` together, measured at 2.44 GHz by driving `OUTp`/`OUTn`
-with a differential AC current and taking C = −1/(2π·f·Im Z<sub>diff</sub>), with V<sub>CTRL</sub>
-as the AC virtual ground. **This is the same quantity the paper reports** - paper §III.C
-says "two parallel varicaps are used to provide a capacitance change of 70-200 fF … with
-a voltage change of 1.2 V in V<sub>CTRL</sub>" - so the two columns disagree, and the
-disagreement is real rather than a convention mismatch. The measured pair is the figure
-consistent with the tuning curve: it falls by **104.1 fF** across the sweep, where the
-measured 2.3840 → 2.4906 GHz swing needs the whole tank to fall by **93.3 fF** at
-L<sub>diff</sub> = 4.000 nH, agreeing to 11 %. The published 130 fF swing would imply about
-**6.2 %** tuning in the same 4.000 nH tank, against the **4.4 %** the same design actually
-achieves, so the published range looks like the varicap model's intrinsic C-V taken
-without the fixed parasitics that sit in parallel with it in the tank. Deck:
-[`simulations/LC_VCO_varactor_tb.spice`](simulations/LC_VCO_varactor_tb.spice).
+**†** The two phase-noise rows are different measurements. The PLL row is read
+off a transient's timing-error spectrum, which is bin-width dependent because an
+ngspice transient integrates no device noise - so it is only meaningful against
+another number produced the same way. Re-analysed identically, the published raw
+gives −95.4 dBc/Hz against this revision's −104.6, a real **9.2 dB** gain. The
+VCO row is a genuine device-noise measurement from VACASK transient noise, not a
+transient post-process. [§9.4](#pex_pn),
+[`analysis/pn/vacask/FINDINGS.md`](analysis/pn/vacask/FINDINGS.md).
 
-**◇** Measured as the small-signal start-up condition rather than by transient
-trial-and-error: at each tail bias the core is linearised about its operating point and
-the tank plus cross-coupled pair is driven with a differential AC current, giving the
-net differential resistance at resonance. Negative means any perturbation grows, so the
-oscillator starts. V<sub>BGR</sub> is the gate of the mirror PMOS `XM7`, so *raising* it
-starves the core. At the nominal 0.6 V the core supplies **2.71 ×** the critical
-transconductance; the margin falls to 1.31 × at 0.7 V and reaches unity at
-**V<sub>BGR</sub> = 0.757 V**, where the tail gate bias `Vgs` is 0.226 V against 0.306 V
-nominal. The sweep validates itself at the far end: with the core fully starved
-(V<sub>BGR</sub> ≥ 0.95 V) the measured resonant resistance converges to 965 - 983 Ω,
-against the **989 Ω** measured independently on the bare tank in
-[§9.4.0](#pn_method) - the active device has stopped contributing and only the tank's own
-loss is left.
+**‡** The Current figure is the *differential* capacitance the varactor pair
+presents to the tank at 2.44 GHz. The paper reports the same quantity, so the
+disagreement is real rather than a convention mismatch; the measured pair is the
+one consistent with the tuning curve, falling 104.1 fF where the measured
+frequency swing needs 93.3 fF. The published range looks like the varicap's
+intrinsic C-V without the fixed tank parasitics in parallel.
 
-The published column quotes paper §III.C, which says the device sizes "are chosen to
-ensure enough transconductance for reliable startup near 0.7 V", in a paragraph about
-operation *under low supply voltage*. It does not say which node 0.7 V refers to, so the
-two columns are not a like-for-like comparison and no agreement is claimed here. What is
-measured is the quantity that actually governs start-up: the excess transconductance over
-the tank loss. Deck and data: [`simulations/LC_VCO_startup_tb.spice`](simulations/LC_VCO_startup_tb.spice),
-[`simulations/startup_margin.csv`](simulations/startup_margin.csv).
+**◇** The paper says sizes "ensure enough transconductance for reliable startup
+near 0.7 V" without naming the node, so this is not like-for-like. Current
+measures the quantity that governs start-up: excess transconductance over tank
+loss, 2.71× at the nominal 0.6 V bias, reaching unity at V<sub>BGR</sub> =
+0.757 V. [`simulations/startup_margin.csv`](simulations/startup_margin.csv).
 
-Rows marked *unchanged* are identical to the published design - they are technological or
-geometric, and nothing in this revision touches them.
+The reference spur **now meets its −60 dBc target**. The fractional spur does
+not and remains the weakest result in the project.
 
-The frequency and K<sub>VCO</sub> rows are the paper's figures. Re-simulating the LC-VCO alone
-on the extracted layout gives 2.3255 - 2.4256 GHz, so the post-layout VCO does not reach the
-top of the band; see [§9.8](#pex_vco).
-
-The tuning range falls short of the 8 % design target - 3.3 % as published, 4.4 % from
-the current schematic-level sweep - though it still covers the intended ISM band; it is
-addressed under future work in [§9.6](#pex_cmp).
-
-The reference spur **now meets its −60 dBc target**, at −68.2 dBc against the
-−40.2 dBc reported in the paper; see [§9.5](#pex_spur). That figure refers to the 10 MHz
-reference spur only. The ΔΣ modulator's own fractional tone is far larger - −16.4 dBc at
-2 MHz, against −17.7 dBc at 5 MHz in the published design - and is the dominant discrete
-spur in both. It is set by the first-order modulator, not by the loop filter, and
-removing it needs a higher-order or dithered modulator.
 
 **Spiral inductor (paper §II):**
 
@@ -942,19 +896,19 @@ grew from 16 to 24 units, R2 doubled and the pump output devices were rescaled. 
 these buy **28 dB of reference spur** while holding the loop bandwidth and phase margin
 essentially at the published values.
 
-| Parameter | Published (SMACD) | This revision | Change |
-|-----------|----------:|----------:|---|
-| Charge-pump current | 50.2 µA | **50.79 µA** | ≈ held |
-| UP/DN DC mismatch | −5.8 % | **+0.36 %** | 16× better |
-| Loop filter order | 4th | **5th** | extra pole |
-| Loop bandwidth | 199.7 kHz | **194.6 kHz** | −2.6 % |
-| Phase margin | 60.0° | **59.4°** | −0.6° |
-| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** | **28 dB better** |
-| Fractional spur at `frac = 256` ‡ | −17.7 dBc (5 MHz) | −16.4 dBc (2 MHz) | 1.3 dB worse |
-| L(1 MHz), same estimator † | −95.4 dBc/Hz | **−104.6 dBc/Hz** | 9.2 dB better |
-| Lock time | ≈ 8 µs | 12.88 µs | see note below |
-| Carrier | 2.439852 GHz | 2.448020 GHz | - |
-| 10 MHz filter rejection | reference | +21.2 dB | - |
+| Parameter | Published (SMACD 2026) | Current |
+|-----------|----------:|----------:|
+| Charge-pump current | 50.2 µA | **50.79 µA** |
+| UP/DN DC mismatch | −5.8 % | **+0.36 %** |
+| Loop filter order | 4th | **5th** |
+| Loop bandwidth | 199.7 kHz | **194.6 kHz** |
+| Phase margin | 60.0° | **59.4°** |
+| Reference spur (10 MHz) | −40.2 dBc | **−68.2 dBc** |
+| Fractional spur at `frac = 256` ‡ | −17.7 dBc (5 MHz) | −16.4 dBc (2 MHz) |
+| L(1 MHz), same estimator † | −95.4 dBc/Hz | **−104.6 dBc/Hz** |
+| Lock time | ≈ 8 µs | 12.88 µs |
+| Carrier | 2.439852 GHz | 2.448020 GHz |
+| 10 MHz filter rejection | reference | +21.2 dB |
 
 The two columns assumed different K<sub>VCO</sub> - the paper 120 MHz/V, and it had never
 been measured. Loop bandwidth scales linearly with K<sub>VCO</sub>, so
