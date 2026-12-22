@@ -82,7 +82,10 @@ C {vdd.sym} 1580 -760 0 0 {name=l1 lab=VDD}
 C {gnd.sym} 1580 -660 0 0 {name=l8 lab=GND}
 C {simulator_commands.sym} 1410 -440 0 0 {name=OP only_toplevel=true 
 value="
-.include tb_CP.save
+* tb_CP.save is NOT included here. It saves device internals as @n.xm2[...],
+* which are top-level paths in tb_CP; in this bench the same devices sit inside
+* x1, so the save list matches nothing and 'write' reports
+* 'no writable vector found'. Re-add it only with x1. prefixes.
 .param temp=27
 .option method=gear rshunt=1.0e12
 .control
