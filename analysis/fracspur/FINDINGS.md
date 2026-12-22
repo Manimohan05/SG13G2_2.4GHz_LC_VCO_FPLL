@@ -122,6 +122,60 @@ channel. The divider fix is what makes the other channels usable. They address
 different mechanisms and are both needed if the part is to be operated as a genuine
 fractional-N synthesiser across the band.
 
+## Result 5: the same question asked at the channel the chip actually runs
+
+Results 1-4 use an analytical filter whose multipliers are the *intermediate*
+third-order revision, and encode the channel as `frac/512`, which cannot express
+the ratio the part is commanded to. `asbuilt_channel.py` redoes the calculation
+with the fifth-order filter **swept in ngspice** from `LOOP_FILTER` as netlisted
+into `simulations/LC_VCO_FPLL_tb.spice`, at N = 244.800 - the one channel every
+transient in this repository uses.
+
+The revision-1 sequence is not modelled. The shipped modulator at word `0x01e6`
+has gcd(102, 255) = 51, so it runs a five-reference-cycle limit cycle, and
+`simulations/tb_DSM_N_FREQ_DIV_gate.spice` measured that cycle on the real
+standard cells as `248 240 248 248 240`. That measured sequence is the input.
+
+| divider at N = 244.800 | moduli | worst spur | peak phase |
+|---|---|---|---|
+| revision 1, shipped (step 8) | 240, 248 | **−19.0 dBc at 2.000 MHz** | 0.2232 rad |
+| revision 3, MASH 1-1 (RTL default) | 242 … 248 | **−43.8 dBc at 0.497 MHz** | 0.0129 rad |
+| revision 3, MASH 1-1-1 | 238 … 252 | −52.9 dBc at 0.808 MHz | 0.0045 rad |
+
+The rev-1 row is a check on the whole method: the 100 µs closed-loop transient
+measures −16.4 dBc at 2 MHz, so the model is 2.6 dB optimistic against a real
+simulation of the real netlist. The order-3 row is **not achievable as drawn** -
+`mash111.v` records that spanning N = 238…252 is a ±3.02 ns phase step per
+reference cycle against the detector's ~340 ps reset delay, which takes the PFD
+out of its linear range and puts phase noise 45 dB above prediction. ORDER 2 is
+the RTL default for that reason.
+
+**The usable improvement at this channel is 24.8 dB, and all of it comes from the
+divider.** The filter is already final in both rows; changing it cannot move this
+tone, which is why the reference spur went from −40.2 to −68.2 dBc while the
+fractional spur stayed at −16.4.
+
+### What the loop-bandwidth lever costs, measured rather than assumed
+
+I_CP scaled with the filter left as built, so f<sub>c</sub> and phase margin move with it:
+
+| I_CP scale | I_CP | f_c | PM | worst spur (rev 3, order 2) |
+|---:|---:|---:|---:|---:|
+| 1.000 | 50.79 µA | 194.6 kHz | 59.4° | −43.8 dBc |
+| 0.500 | 25.39 µA | 102.5 kHz | 65.9° | −50.2 dBc |
+| 0.250 | 12.70 µA | 54.1 kHz | 63.1° | −55.9 dBc |
+| 0.125 | 6.35 µA | 30.3 kHz | 53.4° | −55.0 dBc |
+
+Phase margin is **not** what breaks - it improves before it degrades. Loop
+bandwidth is: the targets are f_c ≥ 150 kHz and PM ≥ 55°, and only the unscaled
+row keeps both. The lever also stalls near −56 dBc, because the worst tone walks
+down to 22 kHz and back inside the loop, where narrowing no longer helps.
+
+Reaching −60 dBc therefore needs the divider **and** something further: a wider
+detector linear range so order 3 becomes usable, or spur cancellation. The
+f_c = 194.6 kHz / PM = 59.4° row reproduces `analysis/loop/verify_netlists.py`
+exactly, which is what makes the other three rows comparable.
+
 ## Files
 
 | file | what it is |
@@ -130,3 +184,4 @@ fractional-N synthesiser across the band.
 | `fracsweep.py` | worst spur vs channel, the main table |
 | `fracdetail.py` | phase-deviation validity check and the loop-bandwidth sweep |
 | `plot_frac.py`, `fracspur.png` | the figure |
+| `asbuilt_channel.py` | result 5: N = 244.800 through the ngspice-swept final filter |
