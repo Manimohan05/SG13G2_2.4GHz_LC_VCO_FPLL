@@ -155,8 +155,8 @@ spiceprefix=X
 }
 C {sg13g2_pr/sg13_lv_pmos.sym} 1390 -660 0 0 {name=M9
 l=2u
-w=179.96u
-ng=22
+w=163.6u
+ng=20
 m=1
 model=sg13_lv_pmos
 spiceprefix=X
@@ -181,8 +181,8 @@ spiceprefix=X
 }
 C {sg13g2_pr/sg13_lv_nmos.sym} 1390 -520 0 0 {name=M5
 l=2u
-w=35.50u
-ng=4
+w=40.7u
+ng=5
 m=1
 nrd="expr('0.29 / @W ')" nrs="expr('0.29 / @W ')"
 model=sg13_lv_nmos

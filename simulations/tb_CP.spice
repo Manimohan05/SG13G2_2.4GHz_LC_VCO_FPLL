@@ -78,12 +78,15 @@ plot v(vbp) v(vbn)
 
 .param W_PB=163.6u n_PB=20 W_PS=29.6u n_PS=5
 .param W_NB=40.7u n_NB=5 W_NS=6u n_NS=1
-* M9 and M5 are the OUTPUT devices. They are deliberately NOT equal to
-* their mirrors: the up/down branches track differently with V_CTRL, so
-* they are sized to match at the settled 0.841 V, not at the 0.60 V where
-* the published -5.8 % mismatch figure was taken.
-.param W_PO=179.96u n_PO=22
-.param W_NO=35.50u n_NO=4
+* M9 and M5 are the OUTPUT devices. These are the as-fabricated sizes,
+* equal to their mirrors. A revision that sized them to match at the
+* settled 0.841 V instead (W_PO=179.96u n_PO=22, W_NO=35.50u n_NO=4)
+* was explored and reverted: it cuts DC mismatch from -10.9 % to
+* +0.4 % but the fabricated CHARGE_PUMP_V2.gds carries these sizes,
+* and the layout is what LVS and the chip agree on. Set the two
+* params below to the revised values to re-measure that option.
+.param W_PO=163.6u n_PO=20
+.param W_NO=40.7u n_NO=5
 
 
 **** end user architecture code
