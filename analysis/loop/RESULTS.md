@@ -126,8 +126,9 @@ measures.
 ## 3. What the spur actually depends on
 
 An earlier conclusion in this repository - that the reference spur is a filter
-property and that DC mismatch does not matter - is **wrong**, and the new data
-is what disproves it.
+property and that DC mismatch does not matter - is **half wrong**, and the new
+data is what shows which half. The filter half stands: `analysis/refspur/`
+reaches −63.1 dBc by a loop-filter change alone. The mismatch half does not.
 
 | \|F(10 MHz)\| | mismatch | measured spur |
 |---:|---:|---:|
@@ -145,7 +146,14 @@ is worth roughly 10 dB here.
 It does not scale without limit. 30× better DC matching bought 10 dB, not
 30 dB, because the fixed switching-charge asymmetry measured by
 `pulsed_pump.py` - 0.23 pC up against 0.07 pC down, set by device geometry -
-is untouched and now dominates. That is the floor.
+is untouched and now dominates. That is the floor, and the filter route hits
+the same one.
+
+`analysis/refspur/FINDINGS.md` now carries the reconciliation. Its DC sweep
+holds V_CP fixed, so the 5.8 % it reports is blind to the mismatch that acts
+*during* the compliance excursion - and that is the mismatch this table moved.
+A fixed-bias number being unpredictive is not the same as matching being
+irrelevant, which is what that document used to say.
 
 ---
 

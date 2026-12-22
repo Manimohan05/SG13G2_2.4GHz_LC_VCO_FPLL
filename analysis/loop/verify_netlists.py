@@ -136,7 +136,7 @@ VDN DN 0 {dn}
     print("\n    note: the loop runs this pump in ~1 ns pulses, where a fixed")
     print("    switching charge (0.23 pC up / 0.07 pC down) dominates the")
     print("    I_CP*t_on signal charge. The DC mismatch above still matters -")
-    print("    going from -10.9 %% to +0.36 %% was worth about 10 dB of spur -")
+    print("    going from -10.9 % to +0.36 % was worth about 10 dB of spur -")
     print("    but the switching-charge asymmetry sets the floor beneath it.")
     return icp
 
@@ -185,8 +185,17 @@ X1 OUT IN 0 SUB_ LOOP_FILTER
     print("    phase margin     : %8.1f deg  %s" %
           (pm, "PASS" if pm >= 55.0 else "FAIL"))
     print("    |F(10 MHz)|      : %8.1f ohm" % g10)
-    print("    reference spur   : %8.1f dBc  %s  (estimated, +-1.5 dB)" %
-          (spur, "PASS" if spur <= -60 else "FAIL"))
+    # Not a +-1.5 dB estimate, which is what this line used to claim. The
+    # +-1.5 dB figure described how well three points tracked |F(10 MHz)|,
+    # not how well this predicts a transient. It is a one-sided bound: the
+    # filter term only, with the pump's matching ignored, so for a
+    # well-matched pump it reads HIGH. On the as-built netlists it predicts
+    # -60.9 dBc where the 100 us transient measures -68.2 - pessimistic by
+    # 7.3 dB. Quote it as a floor, and run a transient for a number.
+    print("    reference spur   : %8.1f dBc  %s  (upper bound: filter term"
+          % (spur, "PASS" if spur <= -60 else "FAIL"))
+    print("                                           only, so it reads up to ~7 dB high -")
+    print("                                           run a transient for a number.)")
 
 
 def cleanup():

@@ -33,8 +33,27 @@ the pulse, so the up and down charges stop cancelling, and what is left is 4.69 
 
 The DC sweep in `analysis/cp_matching/` found 5.8 % static current mismatch, predicting
 only **−105 dBc** - about 1800x too small to explain the measurement. That sweep holds
-V_CP fixed, so it structurally cannot see a mechanism caused by V_CP *moving*. Static
-mismatch is genuinely not the problem here; the compliance excursion is.
+V_CP fixed, so it structurally cannot see a mechanism caused by V_CP *moving*.
+
+What that justifies is narrow: **the fixed-V_CP mismatch number is not a predictive
+instrument for this spur.** It does not justify the stronger claim this section used to
+make - that matching is irrelevant. `analysis/loop/RESULTS.md` section 3 later measured
+matching directly and found it worth **about 10 dB**, by holding the filter roughly
+fixed (|F(10 MHz)| 270 → 314 Ω, I_CP 36.9 → 50.8 µA, together ~4 dB of expected
+degradation) while improving matching 30x: the spur still went −62.2 → −68.2 dBc.
+
+Both results stand, because they are about different quantities. The DC sweep reports
+mismatch at one V_CP. The mismatch that sets the spur is the instantaneous one *during*
+the pulse, while V_CP traverses 0.31 → 0.77 V with both sources out of saturation - far
+larger than 5.8 %, and invisible to a fixed-bias sweep. Better device matching improves
+the mismatch at every V_CP, the excursion included, which is why it buys 10 dB even
+though the fixed-bias number predicts −105 dBc.
+
+So the mechanism identified below - no shunt capacitor on V_CP, hence the excursion - is
+the dominant one, and the filter fix for it works on its own. Matching is a real second
+lever worth ~10 dB, not a non-factor. Both routes stop at the same floor: the
+switching-charge asymmetry measured by `analysis/loop/pulsed_pump.py`, 0.23 pC up
+against 0.07 pC down, set by device geometry.
 
 ## Calibration against the paper
 
