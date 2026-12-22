@@ -1525,9 +1525,6 @@ Build output is not tracked at all: LibreLane `runs/`, Verilator `obj_dir/`, `*.
 `*.raw`, `*.vcd` and KLayout `backups/` are all gitignored, which is why
 [`make cosim-v1`](#quickstart) is needed once per clone.
 
-Working in this repository with an AI coding agent? See the local `CLAUDE.md` for the
-conventions, environment setup and known issues.
-
 > [!NOTE]
 > **Windows users:** clone with `git clone -c core.longpaths=true ...` - some archived
 > paths approach the 260-character limit and checkout otherwise fails partway.

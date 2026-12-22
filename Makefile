@@ -26,9 +26,8 @@
 #   make layouts      render every layout to docs/layouts/
 #   make clean        remove simulator scratch files
 #
-# Verification evidence must name its tool version - see CLAUDE.md. This
-# Makefile prints the KLayout version before each DRC/LVS batch for that
-# reason.
+# Verification evidence must name its tool version, so this Makefile prints
+# the KLayout version before each DRC/LVS batch.
 
 SHELL    := /bin/bash
 PDK_ROOT ?= /foss/pdks
