@@ -247,15 +247,24 @@ converted for it. That is the route to a publishable total L(f).
 |---|---|
 | **BANDGAP_REF** | 602.35 mV settled; 600.32-602.51 mV over temperature (2.20 mV spread, **24.4 ppm/°C**) |
 | **CHARGE_PUMP** | VCP stays inside the rails at −0.0006 … 1.2078 V |
-| **CP + LOOP_FILTER** | VCP peak 1.1952 V (baseline 1.283 V); V_CTRL peak 1.1383 V |
+| **CP + LOOP_FILTER** | VCP −0.0061 … +1.2096 V; V_CTRL +0.0039 … +1.1283 V (baseline 1.283 V) |
 | **PHASE_FREQ_DET** | UP −0.0220 … +1.2228 V, DN −0.0328 … +1.2856 V |
 | **DSM_N_FREQ_DIV** | mean period 101.919 ns → **mean N = 244.6047**, instantaneous N 242 … 248 |
 | **LC_VCO** | 2.43797 GHz at V_CTRL 0.800 V, OUTp swing 778.5 mVpp |
 
 The VCP range matters: in the published filter there was no capacitor on the
 pump output, and VCP swung 83 mV above VDD and 55 mV below ground every
-reference cycle, pushing the current sources out of saturation. It now stays
-inside both rails.
+reference cycle, pushing the current sources out of saturation. The excursion
+is now 9.6 mV above VDD and 6.1 mV below ground - an 8.6x reduction, small
+enough that the sources stay in saturation, but not literally inside the rails.
+
+Every row above was re-run on 2026-12-22 against the netlists as they now
+stand. Five of the six reproduce to the last digit quoted. The CP + LOOP_FILTER
+row is the exception and moved on purpose: `simulations/tb_CP_LF.spice` was a
+stale Xschem export carrying the superseded intermediate pump (98.16 um/ng12)
+and the third-order filter, and was re-netlisted onto the final 179.96 um/ng22
+pump and the fifth-order filter. The previous figures for that row, VCP peak
+1.1952 V and V_CTRL peak 1.1383 V, described a design that is not being built.
 
 > The LC_VCO frequency above comes from a deck running `method=gear` at 10 ps,
 > which reads about **17 MHz low** - see §7.
