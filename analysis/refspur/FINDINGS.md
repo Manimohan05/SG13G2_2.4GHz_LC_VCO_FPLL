@@ -183,3 +183,57 @@ factor there is the divider architecture, not the filter.
 | `layout_fit.py` | geometric feasibility from the shipped GDS |
 | `corners_final.py`, `plot_refspur.py` | results table and the figure |
 | `refspur_fix.png` | three-panel figure for the paper |
+| `pump_vs_filter.py` | reference-spur cost of the charge-pump revert |
+
+
+## What the charge-pump revert costs in reference spur: nothing measurable
+
+Measured 2026-12-22 with `pump_vs_filter.py --vcp 0.84`, at the settled V_CTRL
+rather than the 0.60 V the published mismatch figure used. Three configurations,
+all regenerated locally so the comparison does not depend on an archived file.
+2 us transient, `mos_tt` 27 C, real PDK devices, PFD emulated in lock with the
+measured 348 ps UP / 331 ps DN reset widths - the 17 ps asymmetry is itself a
+charge-imbalance term, so it is reproduced rather than idealised.
+
+| configuration | V_CTRL ripple @ 10 MHz | V_CP p-p |
+|---|---:|---:|
+| as-fabricated pump + final 5th-order filter (the revert) | 417.0 uV | 52.1 mV |
+| revised pump + final 5th-order filter | 417.6 uV | 52.5 mV |
+
+**The revert costs +0.012 dB.** 417.0 uV against 417.6 uV is 0.14 %, which is
+below anything the run resolves. So reverting the pump to the fabricated sizes
+is free in reference-spur terms.
+
+That is not obvious, because the revert takes DC current mismatch from +0.4 %
+to -10.9 %. The reason it does not show up here is that the 10 MHz ripple is set
+by the UP/DN *timing* asymmetry and by the filter's transimpedance at 10 MHz,
+not by the DC mismatch: both pumps see the same 17 ps skew and the same
+|F(10 MHz)| = 314.4 Ohm. `verify_netlists.py` reaches the same conclusion from
+the other direction - it reports an identical -60.9 dBc reference-spur line for
+both pumps, because that line is a filter term and is blind to mismatch. The DC
+mismatch instead shows up as static phase offset, which this deck does not
+measure.
+
+### Deck A, the published-filter anchor, does not converge
+
+The third configuration - as-built pump + published filter, intended as the
+-40.2 dBc absolute anchor - **stops at 3.29 ns of a 2 us run**, before the UP/DN
+pulses start at 10 ns, so it reports the DC solution: exactly 0 uV of ripple and
+0 mV of V_CP swing. The first version of the script divided by that zero and
+printed a cheerful +129.4 dBc.
+
+The cause is physical, not a typo: the published filter puts **no capacitor on
+the pump output at all**. `spice/LOOP_FILTER_v1.spice` has C1 behind R1 and C2
+behind R2 and nothing at `IN`, so VCP is a purely resistive node driven by two
+switched current sources, and `method=gear` does not converge on it. The final
+5th-order filter adds `XCP VCP 0 cap_cmim m=4` directly at that node, which is
+what makes V1F and REVF solve.
+
+`ripple()` now raises `Truncated` unless the transient reaches 98 % of `TSTOP`,
+and the script reports deck A as non-convergent instead of inventing an anchor.
+ngspice writes whatever it reached and still exits 0, so this failure mode is
+silent by default - any deck here that reports suspiciously round numbers should
+be checked for its final timestamp first.
+
+The `_pvf_*.txt` data files are ~93 MB each and are not committed; rerun the
+script to regenerate them. The generated `_pvf_*.spice` decks are kept.
