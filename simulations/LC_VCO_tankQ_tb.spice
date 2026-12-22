@@ -16,7 +16,11 @@ Cpad OUTp OUTn {CPAD}
 Iac OUTp OUTn AC 1
 .control
 ac lin 8001 1.8e9 3.2e9
-let zd = v(OUTp) - v(OUTn)
+* Iac drives OUTp -> OUTn inside the source, so the network is fed at OUTn and
+* Z_diff = -(v(OUTp) - v(OUTn)). Getting this backwards makes a passive tank
+* report a negative resistance; the same bug was fixed in LC_VCO_startup_tb.spice.
+* |Z| and Q are unaffected by the sign - only R_p's reported sign was wrong.
+let zd = v(OUTn) - v(OUTp)
 print frequency real(zd) imag(zd) > tankq.txt
 .endc
 .include 4nH_INDUCTOR.spice
