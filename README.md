@@ -759,31 +759,18 @@ names and pin count on the layout must equal those of the schematic netlist.
 | `4nH_INDUCTOR` | ✅ 0 items | ℹ️ extraction only | 2026-12-01 |
 
 > [!NOTE]
-> **Every layout in this repository represents the fabricated chip, not the revised
-> schematics.** The November 2026 charge-pump revision (MM5 40.7 µm/ng5 → 35.50 µm/ng4,
-> MM9 163.6 µm/ng20 → 179.96 µm/ng22) and the third-order → fifth-order loop-filter
-> revision both live in the **schematics and block netlists only**:
+> **The charge pump matches its layout; the loop filter does not.** As of 2026-12-22 the
+> charge-pump schematic was reverted to the fabricated sizes (`M9` 163.6 µm/ng20, `M5`
+> 40.7 µm/ng5), so schematic, netlist and layout agree and `make lvs-CHARGE_PUMP` passes
+> against `spice/CHARGE_PUMP.spice` directly.
 >
-> | | Charge pump | Loop filter |
-> |---|---|---|
-> | `xschem/*.sch`, `spice/<block>.spice` | revised | revised |
-> | `simulations/LC_VCO_FPLL_tb.spice` | revised | revised |
-> | `gds/blocks/*.gds` | **pre-revision** | drawn standalone, not integrated |
-> | `spice/PFD_CP_LF.spice`, `spice/LC_VCO_FPLL.spice` | pre-revision | pre-revision |
-> | `gds/blocks/PFD_CP_LF.gds`, `gds/LC_VCO_FPLL.gds` | pre-revision | pre-revision |
-> | `UNIC-CASS-2025` final chip | pre-revision | pre-revision |
->
-> `gds/blocks/CHARGE_PUMP_V2.gds` previously carried half the revision - MM5 applied,
-> MM9 not - which is why it was the one block failing LVS. It has been returned to the
-> pre-revision geometry and now matches `spice/CHARGE_PUMP_v1.spice`, so the layout
-> hierarchy is internally consistent and describes what was manufactured.
->
-> The revised loop filter *is* drawn, as `gds/blocks/LOOP_FILTER.gds`, and passes DRC and
-> LVS standalone - but it is 746.7 × 215.6 µm against the 219.1 × 260.3 µm `PFD_CP_LF`
-> that would contain it, and the die is 99.3 % occupied (4507 µm² free against
-> 160 955 µm² needed). Integrating either revision requires a die re-floorplan and a
-> second tapeout; neither is planned, so the split above is the intended steady state
-> rather than unfinished work.
+> The fifth-order loop filter is the one block whose schematic is ahead of its layout. It
+> *is* drawn, as `gds/blocks/LOOP_FILTER.gds`, and passes DRC and LVS standalone - but at
+> 746.7 × 215.6 µm it does not fit the 219.1 × 260.3 µm `PFD_CP_LF` that would contain it,
+> and the die is 99.3 % occupied (4507 µm² free against 160 955 µm² needed). Integrating it
+> needs a die re-floorplan and a second tapeout, so `gds/LC_VCO_FPLL.gds`,
+> `spice/PFD_CP_LF.spice` and the `UNIC-CASS-2025` final chip keep the third-order filter.
+> That is the intended steady state, not unfinished work.
 
 > [!NOTE]
 > **The whole table is now one KLayout version.** The two versions do not always agree -
