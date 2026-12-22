@@ -1,0 +1,16 @@
+22-Dec-2026 18:51:36 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+22-Dec-2026 18:51:36 | INFO    | Running SG13G2 LVS checks on design /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/gds/blocks/CHARGE_PUMP_V2.gds on cell CHARGE_PUMP
+22-Dec-2026 18:51:49 | INFO    | ==============================================================================
+22-Dec-2026 18:51:49 | INFO    | Important Summary
+22-Dec-2026 18:51:49 | INFO    | +------------------+--------------------------------------------------------------------------------+
+22-Dec-2026 18:51:49 | INFO    | | Status           | PASS                                                                           |
+22-Dec-2026 18:51:49 | INFO    | | Mode             | COMPARE                                                                        |
+22-Dec-2026 18:51:49 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                                        |
+22-Dec-2026 18:51:49 | INFO    | | Layout           | CHARGE_PUMP_V2.gds                                                             |
+22-Dec-2026 18:51:49 | INFO    | | Top Cell         | CHARGE_PUMP                                                                    |
+22-Dec-2026 18:51:49 | INFO    | | Results Dir      | /foss/designs/unicasss-tools/SG13G2_2.4GHz_LC_VCO_FPLL/lvs/lvs_run_CHARGE_PUMP |
+22-Dec-2026 18:51:49 | INFO    | | Warnings         | 0                                                                              |
+22-Dec-2026 18:51:49 | INFO    | | Errors           | 0                                                                              |
+22-Dec-2026 18:51:49 | INFO    | | Run Time (s)     | 12.951                                                                         |
+22-Dec-2026 18:51:49 | INFO    | +------------------+--------------------------------------------------------------------------------+
+22-Dec-2026 18:51:49 | INFO    | ==============================================================================
