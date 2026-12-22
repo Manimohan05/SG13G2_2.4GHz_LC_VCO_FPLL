@@ -1,0 +1,44 @@
+* Pre-layout GATE-LEVEL simulation of the as-fabricated DSM_N_FREQ_DIV (revision 1).
+*
+* Hand-written - there is no Xschem schematic behind this deck.
+*
+* Why it exists: every other divider bench in this repo drives a d_cosim object
+* (tb_DSM_N_FREQ_DIV.spice, dsm_with_mdiv_tb.spice, dsm_with_mdiv_rev3_tb.spice),
+* so the 542 standard cells the divider is actually built from had never been
+* exercised as transistors. This deck closes that gap and validates the cosim.
+*
+* The stdcell library is included FIRST on purpose. spice/DSM_N_FREQ_DIV_v1.spice
+* is an LVS netlist: it carries its own copies of all 84 cells it uses, written
+* in the M-device form (MN11 ... sg13_lv_nmos), which ngspice cannot bind because
+* the PDK ships sg13_lv_nmos as a subcircuit wrapping a PSP103 instance. ngspice
+* takes the FIRST definition of a .subckt and ignores later ones, so including the
+* real X-form library ahead of the netlist makes the LVS copies lose the
+* redefinition race and the LVS netlist becomes simulatable unmodified.
+*
+* Resolved through sourcepath, which simulations/.spiceinit sets - do not hardcode
+* /foss/pdks here, newer container images use /opt/pdks.
+.include sg13g2_stdcell.spice
+.include ../spice/DSM_N_FREQ_DIV_v1.spice
+
+V2 VDD 0 DC 1.2
+* 2.4458 GHz, the VCO rate the divider sees in the closed loop.
+V1 freq_in 0 PULSE(0 1.2 0 20p 20p 184.41p 408.827p)
+* The subckt's GND port goes straight to node 0; a V source between them is a
+* shorted VSRC and ngspice refuses to elaborate.
+Xdut freq_in rst sclk sdata en freq_out VDD 0 DSM_N_FREQ_DIV
+
+* 9-bit word 0x01e6 -> DI = -26 -> N = 248 - 8*(102/255) = 244.800 exactly.
+* Revision 1 loads 9 bits; stimuli_rev3.cir is a 15-bit word and must NOT be
+* used here - see analysis/dsm_sim/FINDINGS.md.
+.include stimuli_v1_244p8.cir
+
+.save v(freq_out) v(freq_in)
+.control
+* 20 ps is as coarse as the 184 ps input high time tolerates; 2 ps makes the run
+* about three hours for no change in the measured ratios.
+  tran 20p 1.6u
+  write tb_DSM_N_FREQ_DIV_gate.raw v(freq_out) v(freq_in)
+.endc
+
+.lib cornerMOSlv.lib mos_tt
+.end
