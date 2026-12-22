@@ -13,7 +13,17 @@
 * operating point, so it costs an op + one AC sweep per bias instead of a transient.
 *
 * VBGR is the gate of the mirror PMOS XM7, so RAISING it starves the core.
-* Run from this directory:  ngspice -b LC_VCO_startup_tb.spice   -> startup_margin.csv
+*
+* THIS DECK IS ONE BIAS POINT - the value on the VBGR card below. It writes
+* vgs_op.txt and zdiff.txt and nothing else. The VBGR sweep that this header
+* used to promise, and the startup_margin.csv it produces, are driven by
+*
+*     python3 analysis/startup/sweep_startup.py
+*
+* which re-emits this deck once per bias. The CSV was previously not
+* reproducible from anything committed.
+*
+* Run from this directory:  ngspice -b LC_VCO_startup_tb.spice
 
 .param temp = 27
 .options rshunt=1.0e12
@@ -55,7 +65,10 @@ XR12 VDD NWa ntap1 R=5.63 w=10.62e-6 l=10.22e-6 rw=0.3e-6
 op
 print v(Vgs) > vgs_op.txt
 ac lin 2001 1.8e9 3.2e9
-let zd = v(OUTp) - v(OUTn)
+* Iac drives OUTp -> OUTn inside the source, so the network is fed at OUTn and
+* Z_diff = -(v(OUTp) - v(OUTn)). Getting this backwards makes a passive tank
+* look like a negative resistance; see analysis/startup/sweep_startup.py.
+let zd = v(OUTn) - v(OUTp)
 let zr = real(zd)
 let zi = imag(zd)
 wrdata zdiff.txt zr zi
