@@ -18,31 +18,40 @@ VCO anchor, −107.3 at a −123.6 one). See §4.
 Columns are: the SMACD 2026 paper, the current `main` (commit `ad831ea`), and
 the revision built here. Every "new" number is measured, not projected.
 
-| Parameter | Published | Committed `ad831ea` | **New (rev2)** |
+| Parameter | Published | Committed `ad831ea` | **Final** |
 |---|---:|---:|---:|
 | **Charge pump** | | | |
-| I_CP | 50.2 µA | 36.9 µA | **50.79 µA** |
-| UP/DN DC mismatch | −5.8 % | −10.9 % | **+0.36 %** |
-| M9 (PMOS, up) | 163.6 µm / ng 20 | 98.16 µm / ng 12 | 179.96 µm / ng 22 |
-| M5 (NMOS, down) | 40.7 µm / ng 5 | 24.42 µm / ng 3 | 35.50 µm / ng 4 |
+| I_CP | 50.2 µA | 36.9 µA | **51.08 µA** |
+| UP/DN DC mismatch | −5.8 % | −10.9 % | **−10.92 %** |
+| M9 (PMOS, up) | 163.6 µm / ng 20 | 98.16 µm / ng 12 | **163.6 µm / ng 20** |
+| M5 (NMOS, down) | 40.7 µm / ng 5 | 24.42 µm / ng 3 | **40.7 µm / ng 5** |
 | **Loop** - as each source reported it | | | |
 | Filter order | 4th | 4th | **5th** |
-| Loop bandwidth | 199.7 kHz | 137.3 kHz | **194.6 kHz** |
-| Phase margin | 60.0° | 50.3° | **59.4°** |
+| Loop bandwidth | 199.7 kHz | 137.3 kHz | **195.6 kHz** |
+| Phase margin | 60.0° | 50.3° | **59.3°** |
 | K_VCO assumed | 120 MHz/V | 128.6 MHz/V | **130.8 measured** |
 | \|F(10 MHz)\| | 3789 Ω | 270 Ω | 314 Ω |
 | Total poly resistance | - | 158.4 kΩ | 230.2 kΩ |
 | **Measured from a 100 µs closed-loop transient** | | | |
-| Reference spur (10 MHz) | −40.2 dBc | −62.2 dBc | **−68.2 dBc** |
-| Worst fractional spur | −17.7 dBc @ 5 MHz | −20.8 dBc @ 2 MHz | −16.4 dBc @ 2 MHz |
-| Carrier | - | 2.448003 GHz | 2.448020 GHz |
-| Lock time | ≈ 8 µs | 9.7 µs | 12.88 µs |
+| Reference spur (10 MHz) | −40.2 dBc | −62.2 dBc | **−66.7 dBc** |
+| Worst fractional spur | −17.7 dBc @ 5 MHz | −20.8 dBc @ 2 MHz | −16.5 dBc @ 2 MHz |
+| Carrier | - | 2.448003 GHz | 2.448019 GHz |
+| Lock time | ≈ 8 µs | 9.7 µs | 13.25 µs |
 | Settled V_CTRL | - | 0.841 V | 0.8387 V |
 | Period jitter | - | 0.09 ps rms | 0.10 ps rms |
-| RMS TIE, settled | not reported | 51.8 ps | 211.0 ps |
+| RMS TIE, settled | not reported | 51.8 ps | 198.4 ps |
 | **Phase noise @ 1 MHz** | | | |
-| TIE-spectrum method | −100.8 dBc/Hz | −111.4 dBc/Hz | −104.6 dBc/Hz |
+| TIE-spectrum method ※ | −100.8 dBc/Hz | −111.4 dBc/Hz | −124.9 dBc/Hz |
 | Simulated noise budget | not computed | not computed | **−98.5 to −107.2** |
+
+※ Do not read that row as a 20 dB improvement. It is a line spectrum, not a
+noise floor - a transient integrates no device noise - and it moves with FFT
+bin width. On this same run the two-segment cross-check at double the bin width
+says −109.0 dBc/Hz, 16 dB away from the −124.9 in the table; on the previous
+run the two figures were −104.6 and −106.6. The row is kept only because the
+published number was obtained this way. The **simulated noise budget** row
+beneath it is the one to use, and it is unchanged by the pump revert
+(−107.3 dBc/Hz at 1 MHz, filter resistors dominating).
 
 ### 1a. The same three loops on ONE basis
 
@@ -61,7 +70,7 @@ At the **measured** K_VCO = 130.8 MHz/V:
 |---|---:|---:|---:|---:|---:|
 | published, SMACD 2026 | 50.22 µA | 214.4 kHz | 59.3° | 17309 Ω | 3622 Ω |
 | committed on main | 36.93 µA | 146.5 kHz | 48.7° | 5121 Ω | 251 Ω |
-| **as built** | **50.79 µA** | **194.6 kHz** | **59.4°** | 9664 Ω | 314 Ω |
+| **as built** | **51.08 µA** | **195.6 kHz** | **59.3°** | 9664 Ω | 314 Ω |
 
 Against the published design:
 
@@ -125,35 +134,49 @@ measures.
 
 ## 3. What the spur actually depends on
 
-An earlier conclusion in this repository - that the reference spur is a filter
-property and that DC mismatch does not matter - is **half wrong**, and the new
-data is what shows which half. The filter half stands: `analysis/refspur/`
-reaches −63.1 dBc by a loop-filter change alone. The mismatch half does not.
+**The reference spur is a loop-filter property. DC matching is worth about a
+decibel.** This section used to say the opposite, and the controlled experiment
+is what settled it.
 
-| \|F(10 MHz)\| | mismatch | measured spur |
-|---:|---:|---:|
-| 3789 Ω | −5.8 % | −40.2 dBc |
-| 1837 Ω | −10.9 % | −44.1 dBc |
-| 270 Ω | −10.9 % | −62.2 dBc |
-| **314 Ω** | **+0.36 %** | **−68.2 dBc** |
+The evidence that misled it was a sequence of runs, each differing from the
+last in more than one variable:
 
-The first three track |F(10 MHz)| within 1.5 dB, which is where the old
-conclusion came from. The fourth breaks it: |F| went **up** 270 → 314 Ω and
-I_CP went **up** 36.9 → 50.8 µA, together worth about 4 dB of **degradation** -
-yet the spur improved 6 dB. Matching is the only other variable, so matching
-is worth roughly 10 dB here.
+| \|F(10 MHz)\| | mismatch | I_CP | measured spur |
+|---:|---:|---:|---:|
+| 3789 Ω | −5.8 % | 50.2 µA | −40.2 dBc |
+| 1837 Ω | −10.9 % | - | −44.1 dBc |
+| 270 Ω | −10.9 % | 36.9 µA | −62.2 dBc |
+| 314 Ω | +0.36 % | 50.8 µA | −68.2 dBc |
+| **314 Ω** | **−10.92 %** | **51.08 µA** | **−66.7 dBc** |
 
-It does not scale without limit. 30× better DC matching bought 10 dB, not
-30 dB, because the fixed switching-charge asymmetry measured by
-`pulsed_pump.py` - 0.23 pC up against 0.07 pC down, set by device geometry -
-is untouched and now dominates. That is the floor, and the filter route hits
-the same one.
+The first three track |F(10 MHz)| within 1.5 dB. The fourth looked like it
+broke that: |F| went up 270 → 314 Ω and I_CP up 36.9 → 50.8 µA, worth about
+4 dB of degradation, yet the spur improved 6 dB. Matching was the only other
+variable that moved, so matching was credited with roughly 10 dB.
 
-`analysis/refspur/FINDINGS.md` now carries the reconciliation. Its DC sweep
-holds V_CP fixed, so the 5.8 % it reports is blind to the mismatch that acts
-*during* the compliance excursion - and that is the mismatch this table moved.
-A fixed-bias number being unpredictive is not the same as matching being
-irrelevant, which is what that document used to say.
+**The fifth row is the control, and it withdraws that credit.** It is the
+fourth row's deck with the pump reverted to −10.92 % and *nothing else*
+changed - same filter, same divider, same stimuli, same 100 µs transient. The
+spur moves 1.5 dB, not 10. Measured the other way, from V_CTRL ripple rather
+than the output spectrum, it moves −0.8 dB: the two methods disagree on the
+sign. In the standalone CP+LF deck
+(`analysis/refspur/pump_vs_filter.py`) the same revert costs **+0.012 dB**.
+
+So the 6 dB improvement in row four was the filter revision, not the matching,
+and the 4 dB of predicted degradation from |F| and I_CP was not there to be
+cancelled. What remains is the mechanism `pulsed_pump.py` measured: the loop
+pulses this pump for ~1 ns, where the fixed switching-charge asymmetry -
+0.23 pC up against 0.07 pC down, set by device geometry - dominates the
+I_CP·t_on signal charge. DC mismatch barely reaches the output; it appears as
+static phase offset, which no spur measurement sees.
+
+`analysis/refspur/FINDINGS.md` was right the first time, and its DC sweep being
+unpredictive of the spur is consistent with this, not an artefact of holding
+V_CP fixed.
+
+This is also why reverting the pump to its fabricated sizes cost nothing worth
+having, and bought schematic/netlist/layout agreement. See
+`RESULTS_100u_asbuilt_pump.txt`.
 
 ---
 

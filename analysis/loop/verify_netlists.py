@@ -23,23 +23,27 @@ The measured calibration points are:
       3789 ohm    -5.8 %      -40.2 dBc    published
       1837 ohm   -10.9 %      -44.1 dBc    intermediate
        270 ohm   -10.9 %      -62.2 dBc    previous revision
-       314 ohm    +0.36 %     -68.2 dBc    as built, 100 us run
+       314 ohm    +0.36 %     -68.2 dBc    revised pump, 100 us run
+       314 ohm   -10.92 %     -66.7 dBc    AS BUILT, 100 us run
 
-An earlier version of this file claimed the spur was a filter property and
-that DC mismatch did not matter, because the first three points track
-|F(10 MHz)| within 1.5 dB. The fourth point disproves it. Going from 270 to
-314 ohm and from 36.9 to 50.8 uA should have cost about 4 dB; the spur
-instead IMPROVED 6 dB. The only other change was matching, so matching is
-worth roughly 10 dB here.
+The last two rows are the same deck with only the pump changed, so they are
+the controlled experiment: DC mismatch is worth about 1.5 dB by the output
+spectrum, -0.8 dB by V_CTRL ripple, and +0.012 dB in the standalone CP+LF
+deck. The methods disagree on the sign. Matching is not what sets this spur.
 
-It does not scale indefinitely: 30x better DC matching bought 10 dB, not
-30 dB, because the fixed switching-charge asymmetry measured by
-pulsed_pump.py (0.23 pC up against 0.07 pC down, set by device geometry) is
-untouched and now dominates. Treat that as the floor.
+An earlier version of this file argued the opposite, from the fourth row
+alone: going from 270 to 314 ohm and from 36.9 to 50.8 uA should have cost
+4 dB, the spur instead improved 6 dB, and matching was the only other
+variable, so matching was credited with 10 dB. The fifth row withdraws that
+credit - the improvement was the filter revision. What is left is the
+mechanism pulsed_pump.py measures: the loop pulses this pump for ~1 ns,
+where the fixed switching-charge asymmetry (0.23 pC up against 0.07 pC down,
+set by device geometry) dominates the I_CP*t_on signal charge, so DC
+mismatch barely reaches the output. It appears as static phase offset
+instead.
 
-The estimate below uses the filter term only and is therefore PESSIMISTIC
-for a well-matched pump - it predicted -60.9 dBc where the transient
-measured -68.2. Only a transient settles it.
+The estimate below uses the filter term only and so reads low - it predicts
+-60.9 dBc where the transient measures -66.7. Only a transient settles it.
 
     python3 verify_netlists.py              # run both checks
     python3 verify_netlists.py --vctrl 0.82 # pump at a different operating pt
@@ -162,9 +166,13 @@ VDN DN 0 {dn}
     print("    net current : %8.3f uA" % (abs(res["both"]) * 1e6))
     print("\n    note: the loop runs this pump in ~1 ns pulses, where a fixed")
     print("    switching charge (0.23 pC up / 0.07 pC down) dominates the")
-    print("    I_CP*t_on signal charge. The DC mismatch above still matters -")
-    print("    going from -10.9 % to +0.36 % was worth about 10 dB of spur -")
-    print("    but the switching-charge asymmetry sets the floor beneath it.")
+    print("    I_CP*t_on signal charge, so the DC mismatch above costs far")
+    print("    less spur than it looks like it should. Measured, not")
+    print("    estimated: going from +0.36 % back to -10.9 % moved the")
+    print("    reference spur by under 1 dB in the 100 us closed-loop run")
+    print("    and by 0.012 dB in the CP+LF deck. See")
+    print("    analysis/loop/RESULTS_100u_asbuilt_pump.txt. The mismatch")
+    print("    shows up as static phase offset, which no spur sees.")
     return icp
 
 

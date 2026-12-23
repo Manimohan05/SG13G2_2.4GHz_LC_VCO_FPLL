@@ -32,7 +32,7 @@ The VCO term is the only one not computed from the netlist, because ngspice
 cannot do oscillator noise analysis. Replacing it needs a Hajimiri ISF
 extraction or vacask PSS+pnoise. Everything else here is simulated.
 
-Deterministic content - the delta-sigma tones and the -68.2 dBc reference
+Deterministic content - the delta-sigma tones and the -66.7 dBc reference
 spur - is measured from the 100 us raw by plot_pll_results.py and is NOT
 part of this budget. The two are complementary, not alternatives.
 
@@ -51,7 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SIMS = os.path.join(ROOT, "simulations")
 
-ICP = 50.79e-6        # measured, verify_netlists.py
+ICP = 51.08e-6        # measured, verify_netlists.py (as-fabricated pump)
 KVCO = 130.8e6        # measure_kvco.py, local slope at V_CTRL=0.8387
 NDIV = 244.8
 VCTRL = 0.8387        # measured settled value, 100 us raw
@@ -203,7 +203,7 @@ def main():
     print()
     print("  The VCO row is the ONLY assumed input. The filter and pump rows")
     print("  are ngspice .noise on the real netlists with PDK device models.")
-    print("  Deterministic content - the delta-sigma tones and the -68.2 dBc")
+    print("  Deterministic content - the delta-sigma tones and the -66.7 dBc")
     print("  reference spur - is measured from the 100 us raw, not modelled")
     print("  here. Add it alongside, do not compare against it.")
     print("=" * 74)

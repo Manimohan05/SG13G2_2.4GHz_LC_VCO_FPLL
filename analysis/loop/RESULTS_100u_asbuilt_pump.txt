@@ -1,0 +1,129 @@
+
+========================================================================
+  100 us integrated PLL run - THE FINALISED CONFIGURATION
+  finished  : 2026-12-23 01:30 CET
+  deck      : simulations/LC_VCO_FPLL_tb.spice   (tran 10p 100u)
+              run as simulations/_int_v1pump.spice, which differs from the
+              committed deck only in the output filename
+  divider   : dsm_and_freq_divider_v1.so, N = 244.8      (revision 1)
+  pump      : M9 163.6u/ng20, M5 40.7u/ng5               AS FABRICATED
+              I_CP 51.08 uA, DC mismatch -10.92 %
+  filter    : 5th order, R5 = 1034.3 um rppd, C3 present REVISED
+  pre-run   : f_c 195.6 kHz, PM 59.3 deg, |F(10 MHz)| 314.4 ohm
+              (analysis/loop/verify_netlists.py, re-run after the revert)
+========================================================================
+
+  WHAT THIS RUN IS FOR
+
+  The charge pump was reverted to its as-fabricated sizes on 2026-12-22 so
+  that schematic, netlist and layout finally agree.  This is the first
+  100 us closed-loop run of the resulting design:  as-fabricated pump +
+  fifth-order loop filter + revision-1 divider.  It replaces
+  RESULTS_100u_rev2.txt as the reference integrated result.
+
+  simulated time reached : 9.99999e-05 s  (target 100e-6)   COMPLETE
+  rawfile : simulations/tb_LC_VCO_FPLL_100u_v1pump_5thLF.raw  1312 MB
+            12,283,793 points
+  wall    : 6 h 18 min, single-threaded (OMP_NUM_THREADS=1, KLU)
+
+  simulator messages: one "singular matrix" warning on a PSP103 internal
+  noise node (xpll.x6.xm20 ... #NOI) during the DC operating point, and
+  nothing after it.  No timestep failures, no convergence failures.
+
+  ---- xschem/top-pll/plots/plot_pll_results.py -----------------------
+  file      : tb_LC_VCO_FPLL_100u_v1pump_5thLF.raw
+  span      : 0.0 - 100.0 us, 12,283,793 points
+  lock      : 13.25 us,  settled 0.83870 V
+  analysed  : 17.2 - 100.0 us
+  carrier   : 2.448019 GHz, 202,636 edges
+  TIE rms   : 198.41 ps  (absolute, over the analysed window)
+  period jit: 0.10 ps rms  (cycle-to-cycle, window independent)
+  bin width : 12.1 kHz  (periodogram; 2-segment cross-check at 24.2 kHz)
+
+  deterministic content at each offset - NOT phase noise:
+  a transient integrates no device noise, so this is a LINE
+  spectrum: these values move with bin width. Use the
+  integrated tones below, and the noise budget for L(f).
+
+      offset           S_phi/2
+     100 kHz      -84.8 dBc/Hz   <- 2-seg says -75.7
+     300 kHz      -93.7 dBc/Hz   <- 2-seg says -84.8
+       1 MHz     -124.9 dBc/Hz   <- 2-seg says -109.0
+       3 MHz     -113.3 dBc/Hz   <- 2-seg says -116.4
+      10 MHz     -109.4 dBc/Hz   <- 2-seg says -111.2
+
+  reference spur : -66.7 dBc at 9.9909 MHz
+
+  dominant discrete tones (integrated, resolution independent)
+     frequency       level
+     2.0054 MHz    -16.5 dBc
+     0.3987 MHz    -26.3 dBc
+     0.3262 MHz    -29.2 dBc
+     3.9988 MHz    -30.3 dBc
+     0.4712 MHz    -32.9 dBc
+     0.2537 MHz    -35.7 dBc
+     0.5678 MHz    -38.6 dBc
+     0.1933 MHz    -38.6 dBc
+
+  ---- analysis/loop/vctrl_ripple.py, 80-100 us -----------------------
+  mean V_CTRL   : 0.83924 V
+  drift         : -1.606 mV  (last - first, 1 us averages)
+  peak-to-peak  : 28.880 mV      rms 6.089 mV
+
+  ripple component          amplitude      -> spur
+  ------------------------------------------------
+  10 MHz reference          0.0635 mV     -67.6 dBc
+  2 MHz fractional          4.3482 mV     -16.9 dBc
+  < 500 kHz (350 kHz)       0.2813 mV     -25.6 dBc
+
+  ---- WHAT THE PUMP REVERT COST, measured both ways ------------------
+
+  Against tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw, which is the same deck
+  with the revised pump and is otherwise identical:
+
+                              revised pump   as fabricated   change
+    lock                         12.88 us       13.25 us     +0.37 us
+    settled V_CTRL               0.83870 V      0.83870 V      none
+    carrier                   2.448020 GHz   2.448019 GHz     -1 kHz
+    TIE rms                      210.99 ps      198.41 ps     -12.6 ps
+    period jitter                  0.10 ps        0.10 ps      none
+    reference spur, output      -68.2 dBc      -66.7 dBc     +1.5 dB
+    reference spur, ripple      -66.8 dBc      -67.6 dBc     -0.8 dB
+    worst fractional tone       -16.4 dBc      -16.5 dBc     -0.1 dB
+    worst tone below 500 kHz    -25.6 dBc      -26.3 dBc     -0.7 dB
+
+  The two routes to the reference spur disagree on the SIGN of the change
+  and agree on its size: about 1 dB, which is inside the 1.4 dB the two
+  methods are known to differ by on the same file.  The honest statement
+  is that the reference spur is unchanged at about -67 dBc, against a
+  -60 dBc target.
+
+  This confirms the standalone CP+LF measurement
+  (analysis/refspur/pump_vs_filter.py), which put the cost at +0.012 dB:
+  417.0 uV of V_CTRL ripple with the as-fabricated pump against 417.6 uV
+  with the revised one.  The reason the -10.9 % DC mismatch does not show
+  up is that the 10 MHz ripple is set by the UP/DN switching-charge
+  asymmetry and by |F(10 MHz)| = 314.4 ohm, and both pumps share those.
+  The mismatch appears as static phase offset instead, which no spur
+  measurement sees.
+
+  Note: analysis/loop/verify_netlists.py still prints a note saying the
+  mismatch change "was worth about 10 dB of spur".  That estimate predates
+  these transients and is wrong; the note has been corrected in the
+  script.
+
+  ---- WHAT IS STILL OPEN ---------------------------------------------
+
+  The worst spur in the design remains the -16.5 dBc fractional tone at
+  2 MHz = f_REF/5.  It is the revision-1 first-order modulator driving the
+  240/248 dual-modulus divider, and this run keeps that divider, so the
+  tone is expected and is not a regression: the published design had the
+  same mechanism one octave up at -17.7 dBc.  Removing it needs the
+  higher-order modulator of revision 3, which misses timing by 0.23 ns at
+  the slow corner and has never been placed and routed.  See
+  analysis/dsm_sim/FINDINGS.md and STA_rev3.md.
+
+  Phase noise is NOT in this file.  A transient integrates no device
+  noise; the L(f) numbers above are deterministic line spectra and move
+  with bin width.  The noise budget is analysis/loop/pll_phase_noise.py.
+========================================================================

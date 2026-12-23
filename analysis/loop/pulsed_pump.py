@@ -12,10 +12,13 @@ The loop balances that fixed charge by skewing the UP and DN pulse widths
 apart, which is the static phase offset and the missing UP pulses seen in
 the transient.
 
-It sets a FLOOR under the reference spur, but it is not the whole story:
-re-sizing the pump from -10.9 % to +0.36 % DC mismatch improved the measured
-spur by about 10 dB (-62.2 -> -68.2 dBc). So DC matching matters, and this
-asymmetry is why 30x better matching bought 10 dB rather than 30 dB.
+This asymmetry is what SETS the reference spur, and it is why DC matching
+barely moves it. Re-sizing the pump between -10.9 % and +0.36 % DC mismatch,
+with everything else held fixed, changes the measured spur by about 1 dB
+(-66.7 against -68.2 dBc by the output spectrum, and the other way round by
+V_CTRL ripple). An earlier version of this comment credited that re-sizing
+with 10 dB; that came from comparing runs whose filter had also changed.
+See analysis/loop/RESULTS.md section 3.
 
 Fit of the measured charge against pulse width gives
 

@@ -18,21 +18,30 @@ Reproduce any of it with [`REPRODUCING.md`](REPRODUCING.md).
 
 | Parameter | Result | Target | |
 |---|---:|---:|---|
-| Charge-pump current | **50.79 µA** | ≥ 50 µA | pass |
-| UP/DN DC mismatch | **+0.36 %** | - | published design: −5.8 % |
-| Loop bandwidth f<sub>c</sub> | **194.6 kHz** | near published | −9.2 % vs published |
-| Phase margin | **59.4°** | near published | +0.2° vs published |
-| Reference spur (10 MHz) | **−68.2 dBc** | −60 dBc | pass |
-| Carrier | **2.448020 GHz** | 2.4480 GHz | +8.2 ppm |
-| Lock time | **12.88 µs** | - | |
+| Charge-pump current | **51.08 µA** | ≥ 50 µA | pass |
+| UP/DN DC mismatch | **−10.92 %** | - | as fabricated; published design: −5.8 % |
+| Loop bandwidth f<sub>c</sub> | **195.6 kHz** | near published | −8.7 % vs published |
+| Phase margin | **59.3°** | near published | +0.1° vs published |
+| Reference spur (10 MHz) | **−66.7 dBc** | −60 dBc | pass |
+| Carrier | **2.448019 GHz** | 2.4480 GHz | +7.8 ppm |
+| Lock time | **13.25 µs** | - | |
 | Settled V<sub>CTRL</sub> | **0.839 V** | - | published run: 0.780 V |
-| Worst fractional spur | −16.4 dBc at 2 MHz | - | published: −17.7 dBc at 5 MHz |
+| Worst fractional spur | −16.5 dBc at 2 MHz | - | published: −17.7 dBc at 5 MHz |
 | L(1 MHz), device noise | **−107.3 dBc/Hz** | - | simulated budget, VCO assumed - see §5 |
 | L(100 kHz), device noise | −89.3 dBc/Hz | - | filter resistors dominate (76 %) |
 
 The two co-author constraints - keep loop bandwidth and phase margin near the
-published values - are met: **PM +0.2°, f<sub>c</sub> −9.2 %**, against the
+published values - are met: **PM +0.1°, f<sub>c</sub> −8.7 %**, against the
 committed November revision's −10.6° and −31.7 %.
+
+> **Which charge pump these numbers belong to.** The pump was reverted to its
+> as-fabricated sizes on 2026-12-22, so schematic, netlist and layout now agree
+> and the −10.92 % DC mismatch above is the fabricated one. The revision that
+> cut the mismatch to +0.36 % was measured against this one in the same deck and
+> in the same 100 µs run, and is worth **under 1 dB** of reference spur - the
+> ripple at 10 MHz is set by the pump's switching-charge asymmetry and by
+> |F(10 MHz)|, which both versions share. See
+> `analysis/loop/RESULTS_100u_asbuilt_pump.txt`.
 
 > **On the phase-noise rows.** They come from the computed device-noise budget,
 > not from the transient. Reading a noise floor off this transient is not
@@ -57,7 +66,7 @@ T(s) = I_CP · K_VCO · F(s) / (N · s)
 |---|---:|---:|---:|---:|---:|
 | published, SMACD 2026 | 50.22 µA | 214.4 kHz | 59.3° | 17 309 Ω | 3621.7 Ω |
 | committed `ad831ea` | 36.93 µA | 146.5 kHz | 48.7° | 5 121 Ω | 250.6 Ω |
-| **this revision** | **50.79 µA** | **194.6 kHz** | **59.4°** | **9 664 Ω** | **314.4 Ω** |
+| **this revision** | **51.08 µA** | **195.6 kHz** | **59.3°** | **9 664 Ω** | **314.4 Ω** |
 
 All three measured on **one basis** - same AC sweep, same measured
 K<sub>VCO</sub> = 130.8 MHz/V - so differences are differences in the design,
@@ -81,27 +90,28 @@ chain.
 
 ## 3. Closed loop, 100 µs transient
 
-`simulations/LC_VCO_FPLL_tb.spice`, `tran 10p 100u`, 12 283 665 points,
-1313 MB. Analysed over 16.7-100 µs.
+`simulations/LC_VCO_FPLL_tb.spice`, `tran 10p 100u`, 12 283 793 points,
+1312 MB. Analysed over 17.2-100 µs. Raw file
+`simulations/tb_LC_VCO_FPLL_100u_v1pump_5thLF.raw`, 6 h 18 min single-threaded.
 
 | | |
 |---|---:|
-| Carrier | 2.448020 GHz (203 830 edges) |
-| Lock | 12.88 µs |
+| Carrier | 2.448019 GHz (202 636 edges) |
+| Lock | 13.25 µs |
 | Settled V<sub>CTRL</sub> | 0.83870 V |
-| **Reference spur** | **−68.2 dBc at 10.0044 MHz** |
+| **Reference spur** | **−66.7 dBc at 9.9909 MHz** |
 | Period jitter (cycle-to-cycle) | 0.10 ps rms |
-| TIE rms (absolute) | 210.99 ps |
+| TIE rms (absolute) | 198.41 ps |
 
 **Dominant discrete tones** - integrated, resolution independent:
 
 | offset | level | origin |
 |---:|---:|---|
-| 2.0057 MHz | **−16.4 dBc** | ΔΣ limit cycle, f<sub>REF</sub>/5 |
-| 0.3603 MHz | −25.6 dBc | loop-bandwidth edge |
-| 3.9994 MHz | −30.4 dBc | 2nd harmonic of the 2 MHz tone |
-| 0.2642 MHz | −31.8 dBc | |
-| 10.0044 MHz | −68.2 dBc | reference |
+| 2.0054 MHz | **−16.5 dBc** | ΔΣ limit cycle, f<sub>REF</sub>/5 |
+| 0.3987 MHz | −26.3 dBc | loop-bandwidth edge |
+| 0.3262 MHz | −29.2 dBc | |
+| 3.9988 MHz | −30.3 dBc | 2nd harmonic of the 2 MHz tone |
+| 9.9909 MHz | −66.7 dBc | reference |
 
 The 2 MHz tone is the first-order modulator driving the 240/248 dual-modulus
 divider - the published configuration. It is not a regression: the published
@@ -120,11 +130,11 @@ way: `L = 20·log₁₀(K_VCO·V_pk / 2f_m)`.
 | component | published run | **this revision** |
 |---|---:|---:|
 | mean level | 0.780 V | **0.839 V** |
-| 10 MHz reference | 1.626 mV → −39.5 dBc | **0.070 mV → −66.8 dBc** |
-| 2 MHz fractional | 0.001 mV → −87.4 dBc | 4.437 mV → −16.8 dBc |
-| below 500 kHz | 0.083 mV @ 50 kHz → −19.3 dBc | **0.148 mV @ 350 kHz → −31.2 dBc** |
-| drift over the window | −0.64 mV | −1.34 mV |
-| peak-to-peak | 27.3 mV | 29.2 mV |
+| 10 MHz reference | 1.626 mV → −39.5 dBc | **0.064 mV → −67.6 dBc** |
+| 2 MHz fractional | 0.001 mV → −87.4 dBc | 4.348 mV → −16.9 dBc |
+| below 500 kHz | 0.083 mV @ 50 kHz → −19.3 dBc | **0.281 mV @ 350 kHz → −25.6 dBc** |
+| drift over the window | −0.64 mV | −1.61 mV |
+| peak-to-peak | 27.3 mV | 28.9 mV |
 
 Three readings:
 
@@ -134,11 +144,19 @@ Three readings:
   tracked as a slip every 25.5 µs. Here it has moved out to 350 kHz and dropped
   12 dB.
 - The 29 mV peak-to-peak is almost entirely the 2 MHz tone. The 10 MHz
-  component within it is 0.070 mV.
+  component within it is 0.064 mV.
 
-**Cross-check:** ripple→sideband gives −66.8 dBc where the output spectrum gives
-−68.2 dBc, and −39.5 dBc for the published run against the paper's −40.2 dBc.
-Two different signals, two methods, agreeing inside 1.4 dB.
+**Cross-check:** ripple→sideband gives −67.6 dBc where the output spectrum gives
+−66.7 dBc, and −39.5 dBc for the published run against the paper's −40.2 dBc.
+Two different signals, two methods, agreeing inside 1 dB.
+
+> **Read the two reference-spur numbers as one.** The two methods bracket the
+> same quantity and are known to disagree by up to ~1.4 dB on the same rawfile,
+> so the result to quote is **about −67 dBc** against a −60 dBc target, not
+> either figure to the decimal. They also disagree on the *sign* of the change
+> from the revised pump to the as-fabricated one (−0.8 dB by ripple, +1.5 dB by
+> output spectrum), which is the clearest statement that the revert changed
+> nothing measurable.
 
 ---
 
@@ -193,10 +211,10 @@ exactly that, but it has never been through place-and-route.
 
 | offset | level |
 |---:|---:|
-| 2.0057 MHz | **−16.4 dBc** |
-| 0.3603 MHz | −25.6 dBc |
-| 3.9994 MHz | −30.4 dBc |
-| 10.0044 MHz | **−68.2 dBc** (reference) |
+| 2.0054 MHz | **−16.5 dBc** |
+| 0.3987 MHz | −26.3 dBc |
+| 3.9988 MHz | −30.3 dBc |
+| 9.9909 MHz | **−66.7 dBc** (reference) |
 
 **2. The device-noise budget - ngspice `.noise` on the real netlists.**
 
@@ -330,7 +348,8 @@ Verified device by device:
   `VSS`→`GND` net naming differ.
 - **BANDGAP_REF** - byte-identical netlist.
 
-Changed: `CHARGE_PUMP` (M9 98.16→179.96 µm, M5 24.42→35.50 µm), `LOOP_FILTER`
+Changed: `CHARGE_PUMP` (M9 98.16→163.6 µm, M5 24.42→40.7 µm - back to the
+fabricated sizes, so the netlist now matches `CHARGE_PUMP_V2.gds`), `LOOP_FILTER`
 (4th→5th order), and the top level's divider model selection.
 
 ---
@@ -340,7 +359,7 @@ Changed: `CHARGE_PUMP` (M9 98.16→179.96 µm, M5 24.42→35.50 µm), `LOOP_FILT
 - **Filter noise.** R5's 134 kΩ raised noise at V_CTRL from 43.9 to
   58.8 nV/√Hz at 200 kHz and now dominates above 100 kHz. The only genuine
   regression of this revision.
-- **2 MHz fractional spur** at −16.4 dBc needs a higher-order or dithered
+- **2 MHz fractional spur** at −16.5 dBc needs a higher-order or dithered
   modulator. Revision 3 is built and selectable but has no gate netlist.
 - **VCO phase noise is assumed, not simulated.** Closing it needs Hajimiri ISF
   extraction or a PSS/pnoise tool.

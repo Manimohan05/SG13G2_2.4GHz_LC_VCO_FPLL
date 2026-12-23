@@ -121,6 +121,8 @@ def main():
         ax.semilogx(r["f"], r["L"], color=c, lw=1.1, label=r["label"], zorder=3)
     for r, c, dy in zip(runs, (C_PUB, C_CUR), (34, -34)):
         v = at(r["f"], r["L"], 1e6)
+        print("  L(1 MHz), same estimator : %-26s %+.1f dBc/Hz"
+              % (r["label"], v))
         ax.plot([1e6], [v], "o", color=c, ms=6, zorder=6)
         ax.annotate("%.1f dBc/Hz @ 1 MHz" % v, (1e6, v),
                     textcoords="offset points", xytext=(-46, dy), color=c,

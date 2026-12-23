@@ -4,6 +4,11 @@ sys.path.insert(0,"analysis/pll")
 from rawread import read_raw
 FREF, NCMD = 10e6, 240+2*2+1234/2048
 RAW = sys.argv[1] if len(sys.argv)>1 else "simulations/tb_LC_VCO_FPLL_100u_rev3.raw"
+# Optional second argument: the commanded divide ratio. The default above is
+# the rev-3 word (244.602539); runs driven by stimuli_v1_244p8.cir command
+# 244.8 instead, and the frequency error is meaningless against the wrong one.
+if len(sys.argv) > 2:
+    NCMD = float(sys.argv[2])
 n,d = read_raw(RAW); c={k:i for i,k in enumerate(n)}
 t  = d[:,0]; vc = d[:,c['v(xpll.vctrl)']]; vcp = d[:,c['v(xpll.vcp)']]
 clk= d[:,c['v(clk_out)']]
