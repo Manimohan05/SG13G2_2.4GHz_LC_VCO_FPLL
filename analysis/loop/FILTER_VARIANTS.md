@@ -16,9 +16,10 @@ published filter. Without it a current pulse has nothing to charge and develops
 **R5 and C3 are what make the filter 5th order. Neither was asked for by that
 study.** And they are not free:
 
-- With VCO phase noise now measured at −116.8 dBc/Hz (`analysis/pn/vacask/`),
-  filter resistance is **79 % of the noise budget at 1 MHz**, and R5 is the
-  resistor the revision added.
+- With VCO phase noise now measured at −120.6 dBc/Hz (`analysis/pn/vacask/`),
+  filter resistance is **85 % of the noise budget at 1 MHz**, and R5 is the
+  resistor the revision added. (The −116.8 dBc/Hz this line used to quote is
+  the same data read by an older method and is superseded there.)
 - The cell grew from 258.27 × 212.11 µm to **746.72 × 215.55 µm** and stopped
   fitting the 219.11 × 260.29 µm `PFD_CP_LF` slot, which is what blocks
   integration.
