@@ -929,26 +929,22 @@ through place-and-route, so no gate netlist of it exists and the top level canno
 LVS-checked while it is selected. Both figures are the `frac = 256` channel - see
 [§9.5](#pex_spur) for why that matters.
 
-**† Both numbers in that row come from one script and one estimator, which is what
-makes them comparable.** It is a level read off the spectrum of CLK\_OUT's timing error
-([`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py), Figure 15a). An
-ngspice transient integrates no device noise, so the spectrum is a line spectrum of
-deterministic content and its absolute level depends on FFT bin width - the same raw
-gives −86.3 dBc/Hz at 100 kHz with 12 kHz bins and −74.4 dBc/Hz with 24 kHz bins
-([`analysis/loop/binwidth_test.py`](analysis/loop/binwidth_test.py)). Quote such a level
-only against another produced the same way; the paper's own −100.8 dBc/Hz came from a
-different window on the same run, which is why it differs from the −95.4 here. The same
-caution applies to the −124.9 in the right-hand column: at double the bin width this run
-reads −109.0 dBc/Hz. **Do not read the 29 dB gap as a 29 dB improvement** - the two runs
-differ by far less than that, and the gap is mostly the published run's in-band tones
-sitting on top of its curve.
-[`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) computes the
-separate, physically meaningful budget - filter and charge-pump noise from ngspice
-`.noise` on the actual netlists - putting L(1 MHz) at **−98.5 dBc/Hz** with the paper's
+**† That row is the simulated device-noise budget, not the paper's estimator.**
+[`analysis/loop/pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) takes filter and
+charge-pump noise from ngspice `.noise` on the actual netlists and combines them through
+the loop transfer functions, putting L(1 MHz) at **−98.5 dBc/Hz** with the paper's
 −100 dBc/Hz VCO anchor or **−107.3 dBc/Hz** with a −123.6 dBc/Hz one, the spread being
 the VCO term, which ngspice cannot simulate and which
-[`vco_leeson.py`](analysis/loop/vco_leeson.py) bounds from the measured tank. Full
-method: [§9.4.0](#pn_method).
+[`vco_leeson.py`](analysis/loop/vco_leeson.py) bounds from the measured tank. The
+published column says *not computed* because the paper reported a different quantity: a
+level read off the spectrum of CLK\_OUT's timing error
+([`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py), Figure 15a).
+An ngspice transient integrates no device noise, so that spectrum is a line spectrum of
+deterministic content and its absolute level depends on FFT bin width - the same raw
+gives −86.3 dBc/Hz at 100 kHz with 12 kHz bins and −74.4 dBc/Hz with 24 kHz bins
+([`analysis/loop/binwidth_test.py`](analysis/loop/binwidth_test.py)). §9.4 keeps the
+like-for-like version of that comparison, with the same caution attached. Full method:
+[§9.4.0](#pn_method).
 
 Measured from a 100 µs closed-loop transient with
 [`xschem/top-pll/plots/plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py),
