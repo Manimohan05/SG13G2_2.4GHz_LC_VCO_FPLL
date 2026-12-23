@@ -151,6 +151,19 @@ def main():
     ap.add_argument("--lvco", type=float, default=-100.0,
                     help="VCO L(f) at 1 MHz in dBc/Hz, -20 dB/dec "
                          "(default -100, the paper anchor)")
+    ap.add_argument("--lref", type=float, default=None,
+                    help="reference L(f) at 10 kHz in dBc/Hz. Supplying it "
+                         "switches on the reference/divider term, which is "
+                         "multiplied by N^2 = +47.8 dB in band. Omitted "
+                         "(the default) that term is left out, which is what "
+                         "every number in this repository has assumed.")
+    ap.add_argument("--lref-slope", type=float, default=-30.0,
+                    dest="lref_slope",
+                    help="dB/decade of the reference close in (default -30, "
+                         "the usual XO flicker slope)")
+    ap.add_argument("--lref-floor", type=float, default=-160.0,
+                    dest="lref_floor",
+                    help="reference far-out floor in dBc/Hz (default -160)")
     ap.add_argument("--duty", type=float, default=0.01,
                     help="pump on-time fraction t_on/T_ref "
                          "(default 0.01, from ~1 ns pulses at 100 ns)")
@@ -171,7 +184,19 @@ def main():
     c_vco = s_vco * np.abs(cl) ** 2
     c_fil = (vn ** 2) * np.abs(v2p * cl) ** 2
     c_cp = (inz ** 2) * a.duty * np.abs(F * v2p * cl) ** 2
-    tot = c_vco + c_fil + c_cp
+
+    # Reference and divider noise ride the LOW-pass N*T/(1+T), so in band
+    # they are amplified by N^2 = 47.8 dB. Off by default: this project has
+    # no crystal picked, and inventing one would put a number in the budget
+    # that no measurement backs.
+    if a.lref is None:
+        c_ref = np.zeros_like(f)
+    else:
+        l_ref = np.maximum(a.lref + a.lref_slope * np.log10(f / 1e4),
+                           a.lref_floor)
+        c_ref = (10 ** (l_ref / 10.0) * 2.0) * (NDIV ** 2) * np.abs(T * cl) ** 2
+
+    tot = c_vco + c_fil + c_cp + c_ref
 
     def dbc(x):
         return 10 * np.log10(np.maximum(x, 1e-300) / 2.0)
@@ -185,18 +210,30 @@ def main():
           % a.lvco)
     print("  pump duty %.3f" % a.duty)
     print()
-    print("  %9s %11s %11s %11s %11s"
-          % ("offset", "TOTAL", "VCO", "filter R", "pump"))
-    print("  " + "-" * 58)
+    if a.lref is None:
+        print("  reference/divider  NOT INCLUDED (pass --lref to add it)")
+    else:
+        print("  reference %.1f dBc/Hz at 10 kHz, %.0f dB/dec, floor %.1f"
+              % (a.lref, a.lref_slope, a.lref_floor))
+    print()
+    cols = ["offset", "TOTAL", "VCO", "filter R", "pump"]
+    if a.lref is not None:
+        cols.append("ref x N")
+    print("  " + "%9s" % cols[0] + "".join("%11s" % c for c in cols[1:]))
+    print("  " + "-" * (9 + 11 * (len(cols) - 1)))
     for t in (1e3, 1e4, 1e5, 2e5, 1e6, 3e6, 1e7):
         i = int(np.argmin(np.abs(f - t)))
-        print("  %9s %10.1f %10.1f %10.1f %10.1f"
-              % (label(t), dbc(tot[i]), dbc(c_vco[i]),
-                 dbc(c_fil[i]), dbc(c_cp[i])))
+        row = "  %9s %10.1f %10.1f %10.1f %10.1f" % (
+            label(t), dbc(tot[i]), dbc(c_vco[i]), dbc(c_fil[i]), dbc(c_cp[i]))
+        if a.lref is not None:
+            row += " %10.1f" % dbc(c_ref[i])
+        print(row)
     print()
     for t in (1e5, 1e6):
         i = int(np.argmin(np.abs(f - t)))
         parts = {"VCO": c_vco[i], "filter R": c_fil[i], "pump": c_cp[i]}
+        if a.lref is not None:
+            parts["reference"] = c_ref[i]
         k = max(parts, key=parts.get)
         print("  at %-8s dominated by %-9s  %.0f %% of the noise power"
               % (label(t), k, 100 * parts[k] / tot[i]))

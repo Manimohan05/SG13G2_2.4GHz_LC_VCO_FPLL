@@ -162,6 +162,11 @@ Two different signals, two methods, agreeing inside 1 dB.
 
 ## 5. Phase noise
 
+> The full derivation - transfer functions, every input traced to its source,
+> 1 MHz worked by hand, and the sensitivity to the one assumed term - is
+> [`phase_noise_calculation.md`](phase_noise_calculation.md). This section is
+> the evidence for *why* it has to be a budget.
+
 ### Why the transient cannot give a noise floor for this design
 
 The figures quoted for this PLL across revisions - −100.8, −104.6, −104.7,

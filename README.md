@@ -935,7 +935,9 @@ charge-pump noise from ngspice `.noise` on the actual netlists and combines them
 the loop transfer functions, putting L(1 MHz) at **−98.5 dBc/Hz** with the paper's
 −100 dBc/Hz VCO anchor or **−107.3 dBc/Hz** with a −123.6 dBc/Hz one, the spread being
 the VCO term, which ngspice cannot simulate and which
-[`vco_leeson.py`](analysis/loop/vco_leeson.py) bounds from the measured tank. The
+[`vco_leeson.py`](analysis/loop/vco_leeson.py) bounds from the measured tank. The full
+derivation, with every transfer function and one offset worked by hand, is
+[`docs/phase_noise_calculation.md`](docs/phase_noise_calculation.md). The
 published column says *not computed* because the paper reported a different quantity: a
 level read off the spectrum of CLK\_OUT's timing error
 ([`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py), Figure 15a).
@@ -1499,7 +1501,7 @@ documented in [`docs/README.md`](docs/README.md).
 | [`em/`](em/) | Open-source inductor EM flow: GDS → OpenEMS → SPICE model |
 | [`model/`](model/) | Analytical sizing notebooks, gm/I<sub>D</sub> lookup tables, Qucs-S models |
 | [`analysis/`](analysis/) | Post-processing and measurement scripts - the numbers quoted in this README come from here |
-| [`docs/`](docs/) | Documentation, [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), and the figure-export scripts |
+| [`docs/`](docs/) | Documentation, [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), [`phase_noise_calculation.md`](docs/phase_noise_calculation.md), and the figure-export scripts |
 | [`scripts/`](scripts/), [`Makefile`](Makefile) | Environment check and the one-word wrappers for the whole flow |
 
 **Generated - do not hand-edit.** Regenerate from the source above instead.
