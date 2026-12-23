@@ -230,6 +230,57 @@ step against the PFD's ~340 ps reset delay. That reasoning does not survive the
 table: it would condemn the shipped part too. The *observation* stands; the
 explanation should be the accumulated phase error, not the reset delay.
 
+## Result 7: the closed-loop run refutes result 6 — rev 3 is a regression
+
+Revision 3 was simulated in the full loop: `_int_rev3.spice`, 100 us, as-
+fabricated pump + fifth-order filter + the compiled `ORDER(2)` cosim object,
+completing to 1.00000e-04 with 12 302 095 rows and no convergence errors.
+Both runs below are measured the same way, over 80-100 us, which is settled in
+both (rev 1 locks at 13.25 us, rev 3 at 72.21 us); V_CTRL is detrended first so
+residual settling cannot masquerade as a tone.
+
+| | revision 1 (shipped) | revision 3 |
+|---|---:|---:|
+| worst output tone | **-16.5 dBc** at 2.000 MHz | **+1.1 dBc** at 0.500 MHz |
+| second tone | -22.6 dBc at 0.350 MHz | -2.6 dBc at 0.250 MHz |
+| tone near 2 MHz | -16.5 dBc at 2.000 MHz | -25.5 dBc at 2.200 MHz |
+| TIE rms, 80-100 us | 15.43 ps | 118.49 ps |
+| V_CTRL rms, detrended | 6.089 mV | 8.019 mV |
+| lock | 13.25 us | 72.21 us |
+| reference spur | -66.7 dBc | -66.7 dBc |
+| carrier | 2.448000 GHz | 2.448000 GHz |
+
+**Revision 3 is 17.6 dB worse, not 27 dB better.** It does exactly what result 6
+predicted in the 2 MHz region — the tone there drops about 9 dB — and then puts
+a far larger comb at 250 and 500 kHz, on the shoulder of the 196 kHz loop where
+the divider's quantisation is still passed with most of the N = 244.8 gain. The
+carrier and the reference spur are untouched, so the loop is locked and the
+pump is innocent; this is the divider's own spectrum.
+
+This is the same mechanism that result 6 recorded as the dither trap, and the
+mistake was failing to apply it to revision 3 itself. Energy moved out of
+2 MHz, where the filter kills it, has to land somewhere, and it landed inside
+the loop.
+
+### The Python model of the RTL is not trustworthy for this
+
+`isolate.py` predicted -43.8 dBc at 0.497 MHz. The frequency is right to 0.6 %
+and the level is wrong by 45 dB. The model reproduces the shipped divider well
+(-19.2 predicted against -16.5 measured), so the loop maths and the swept filter
+are not the problem: the Python `mash111()` does not reproduce what the compiled
+RTL actually emits. The measured comb at 250/400/500/600/700/900 kHz is a short
+limit cycle that the model's accumulator and LFSR do not produce.
+
+Treat `isolate.py` as an attribution tool for *relative* effects only. Any
+absolute number has to come from the compiled object in a closed-loop run.
+
+### Standing conclusion
+
+The shipped revision-1 divider remains the best configuration measured. Do not
+integrate revision 3 as it stands. The modulus step is still the largest lever
+result 6 found, but a step-2 modulator only helps if its own output spectrum is
+clean inside the loop bandwidth, and this one is not.
+
 ## Files
 
 | file | what it is |
@@ -240,3 +291,4 @@ explanation should be the accumulated phase error, not the reset delay.
 | `plot_frac.py`, `fracspur.png` | the figure |
 | `asbuilt_channel.py` | result 5: N = 244.800 through the ngspice-swept final filter |
 | `isolate.py` | result 6: which of the three divider changes does the work |
+| `simulations/tb_LC_VCO_FPLL_100u_rev3_5thLF.raw` | result 7: the rev-3 closed-loop run (not committed, 1.4 GB) |
