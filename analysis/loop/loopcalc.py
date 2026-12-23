@@ -159,7 +159,7 @@ COMMITTED = Loop(                              # main, commit ad831ea
     r2=105.6e3, c2=cmim(18.63, 18.63, 4))
 
 AS_BUILT = Loop(                               # 5th order, this revision
-    icp=50.79e-6, kvco=KVCO, n=NDIV,
+    icp=51.08e-6, kvco=KVCO, n=NDIV,
     ccp=cmim(18.63, 18.63, 4),
     r1=373.9 * RPPD, c1=cmim(48.34, 48.34, 48),
     r2=367.0 * RPPD, c2=cmim(18.63, 18.63, 2),

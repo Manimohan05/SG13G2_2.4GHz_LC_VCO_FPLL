@@ -46,7 +46,7 @@ import blocknetlist                                             # noqa: E402
 
 FREF = 10e6
 KVCO = 130.8e6      # measured local slope at the settled V_CTRL, as in verify_netlists.py
-ICP = 50.79e-6      # measured UP/DN average, as in verify_netlists.py
+ICP = 51.08e-6      # measured UP/DN average, as in verify_netlists.py
 NDIV = 244.8
 
 LIBS = """.lib cornerMOSlv.lib mos_tt

@@ -136,8 +136,8 @@ python3 analysis/loop/compare_designs.py --kvco 120
 Expected, on the current revision:
 
 ```
-I_CP            50.79 uA      DC mismatch  +0.36 %
-loop bandwidth  194.6 kHz     phase margin  59.4 deg
+I_CP            51.08 uA      DC mismatch  -10.92 %
+loop bandwidth  195.6 kHz     phase margin  59.3 deg
 ```
 
 ### From a finished closed-loop run

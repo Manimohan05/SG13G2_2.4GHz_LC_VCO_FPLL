@@ -43,7 +43,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compare_designs import (DESIGNS, KVCO, NDIV, SIMS, LIBS, netlist, loop)
 
-ICP = 50.79e-6          # as-built pump, verify_netlists.py
+ICP = 51.08e-6          # as-built pump, verify_netlists.py
 TON = 348e-12           # UP pulse width, refspur/FINDINGS.md
 FREF = 10e6
 RSHEET_LEN = {}         # filled per design

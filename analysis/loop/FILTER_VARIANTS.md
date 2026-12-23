@@ -2,7 +2,7 @@
 
 **Short answer: the 5th order is JUSTIFIED - see "Settled by transient" below. The
 first conclusion in this file was wrong.** Produced by `filter_variants.py`; all rows use the as-built
-pump (I_CP = 50.79 µA) and the measured K_VCO = 130.8 MHz/V, so differences are
+pump (I_CP = 51.08 µA) and the measured K_VCO = 130.8 MHz/V, so differences are
 differences in the filter.
 
 ## The question
@@ -44,11 +44,18 @@ the *area* problem. They need fixing together, not interchangeably.
 
 | design | f_c kHz | PM ° | \|F(10M)\| Ω | ΔV_CP mV | Vn@1MHz nV/√Hz | poly µm | cap µm² |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| published (fabricated) | 216.5 | 59.2 | 3621.7 | **1341** | 23.6 | 814 | 38 776 |
-| as built, 5th order | 194.6 | 59.4 | 314.4 | 4.2 | **39.5** | 1775 | **114 594** |
-| 4th, built R/C + Cp=8 | 194.0 | 63.7 | 1057.7 | 2.1 | 26.5 | 741 | 115 635 |
-| 4th, pub R/C + Cp=8 | 194.7 | 47.0 | 507.9 | 2.1 | 20.9 | 814 | 41 553 |
-| refspur study's own | 189.2 | 42.7 | 250.6 | 2.1 | 21.0 | 1222 | 50 900 |
+| published (fabricated) | 217.6 | 59.2 | 3621.7 | **1349** | 23.6 | 814 | 38 776 |
+| as built, 5th order | 195.6 | 59.3 | 314.4 | 4.2 | **39.5** | 1775 | **114 594** |
+| 4th, built R/C + Cp=8 | 195.0 | 63.6 | 1057.7 | 2.1 | 26.5 | 741 | 115 635 |
+| 4th, pub R/C + Cp=8 | 195.6 | 46.9 | 507.9 | 2.1 | 20.9 | 814 | 41 553 |
+| refspur study's own | 190.1 | 42.6 | 250.6 | 2.1 | 21.0 | 1222 | 50 900 |
+
+> The two sweeps further down this file (the 4th-order candidate and the C1
+> sweep) were computed at the previous I_CP of 50.79 µA. Loop bandwidth scales
+> linearly with I_CP, so every f_c in them reads about 0.5 % low and the phase
+> margins are within 0.1°. Both are comparisons between rows at one I_CP, so
+> the conclusions are unaffected; re-run `filter_variants.py` if absolute
+> numbers are needed.
 
 ΔV_CP is the first-order excursion on the pump output per reference edge —
 `I_CP·t_on/C_p` with a shunt cap, `I_CP·(R1∥R2)` without one. t_on = 348 ps is

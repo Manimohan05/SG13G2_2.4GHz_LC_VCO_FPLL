@@ -52,7 +52,7 @@ DESIGNS = [
     ("committed on main (ad831ea)", 36.93e-6, dict(
         ccp=8, r1=407.2, c1=(48.34, 24), r2=814.4, c2=(18.63, 4),
         r3=None, c3=None)),
-    ("as built, this revision", 50.79e-6, dict(
+    ("as built, this revision", 51.08e-6, dict(
         ccp=4, r1=373.9, c1=(48.34, 48), r2=367.0, c2=(18.63, 2),
         r3=1034.3, c3=(18.63, 1))),
 ]
