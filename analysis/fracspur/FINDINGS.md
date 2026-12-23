@@ -176,6 +176,60 @@ detector linear range so order 3 becomes usable, or spur cancellation. The
 f_c = 194.6 kHz / PM = 59.4° row reproduces `analysis/loop/verify_netlists.py`
 exactly, which is what makes the other three rows comparable.
 
+## Result 6: which parameter actually sets the spur
+
+Results 1-5 compare revision 1 against revision 3, which changes three things
+at once. `isolate.py` varies them one at a time, all at N = 244.8 through the
+same ngspice-swept fifth-order filter:
+
+| variant | worst spur | at | phase step | accum rms |
+|---|---:|---:|---:|---:|
+| revision 1, as shipped (measured cycle) | −19.2 dBc | 2.000 MHz | 1961 ps | 2.44 cyc |
+| order 1, step 8, 12-bit dithered | **−2.2 dBc** | 0.022 MHz | 1961 ps | 2.31 cyc |
+| order 1, step 2, 12-bit dithered | −33.5 dBc | 2.000 MHz | 490 ps | 0.58 cyc |
+| MASH 1-1, step 8, dithered | −31.3 dBc | 0.282 MHz | 5229 ps | 3.28 cyc |
+| MASH 1-1, step 2, **no** dither | −34.3 dBc | 0.349 MHz | 1307 ps | 0.81 cyc |
+| **MASH 1-1, step 2, dithered — revision 3** | **−43.8 dBc** | 0.497 MHz | 1307 ps | 0.81 cyc |
+| MASH 1-1-1, step 2, dithered | −52.9 dBc | 0.808 MHz | 2941 ps | 1.41 cyc |
+
+**No single parameter does it. The three interact, and one of them is a trap.**
+
+- **Modulus step 8 → 2 is the largest single lever: 14.3 dB.** One modulus
+  decision moves the feedback edge by 8 VCO periods in revision 1 and by 2 in
+  revision 3.
+- **Shaping adds 10.3 dB** on top of that (order 1 → MASH 1-1 at step 2).
+  A first-order modulator gets *no* shaping benefit, because the divider's own
+  integration cancels one order and leaves (1−z⁻¹)⁰.
+- **Dither adds a further 9.4 dB**, and only matters once the step is small.
+
+**The trap: dithering revision 1 as it stands makes the spur 17 dB WORSE.**
+Row two is the shipped divider with nothing changed but a 12-bit dithered word:
+−19.2 → −2.2 dBc. The shipped five-cycle limit cycle parks all the quantisation
+energy at f_REF/5 = 2 MHz, an order of magnitude outside the 196 kHz loop
+bandwidth, where the filter removes most of it. Dither breaks that limit cycle
+and spreads the energy down to 22 kHz — *inside* the loop, where it is passed
+with the full N = 244.8 gain. The shipped design's behaviour at this channel is
+partly luck, and "add dither" is the wrong first move.
+
+That is also why the step must come down first: at step 8 the MASH row needs a
+5.2 ns phase step, 2.7× what the fabricated part already demands.
+
+### On the phase-step numbers
+
+The per-cycle step on its own proves nothing. Revision 1 moves the edge
+**1961 ps** and works on silicon, so it — not a fixed threshold — is the
+yardstick. MASH 1-1 at 1307 ps is **gentler than what already ships**.
+MASH 1-1-1 at 2941 ps is not, and was measured to cycle-slip in a closed-loop
+run (UP high for ~195 ns of a 100 ns period, phase noise 45 dB above
+prediction; see `xschem/dsm/src/mash111.v`). The accumulated phase error is the
+metric that separates them — 0.81 VCO cycles rms for order 2 against 1.41 here,
+reproducing the 0.81 that `mash111.v` quotes.
+
+An earlier version of that header explained the order-3 failure as a ±3.02 ns
+step against the PFD's ~340 ps reset delay. That reasoning does not survive the
+table: it would condemn the shipped part too. The *observation* stands; the
+explanation should be the accumulated phase error, not the reset delay.
+
 ## Files
 
 | file | what it is |
@@ -185,3 +239,4 @@ exactly, which is what makes the other three rows comparable.
 | `fracdetail.py` | phase-deviation validity check and the loop-bandwidth sweep |
 | `plot_frac.py`, `fracspur.png` | the figure |
 | `asbuilt_channel.py` | result 5: N = 244.800 through the ngspice-swept final filter |
+| `isolate.py` | result 6: which of the three divider changes does the work |
