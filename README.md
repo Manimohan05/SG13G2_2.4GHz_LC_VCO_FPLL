@@ -923,10 +923,12 @@ measurement chain reproduces the published numbers.
 **‡ That row moves with the modulator, not with the loop.** Both columns run rev-1, a
 first-order modulator driving the 240/248 dual-modulus divider, so the comparison is
 like for like and the fractional spur is essentially unchanged (−17.7 → −16.5 dBc). The
-rev-3 dithered 12-bit MASH 1-1-1 divider is built and selectable
-([`xschem/dsm/src/README_cosim.md`](xschem/dsm/src/README_cosim.md)) but has never been
-through place-and-route, so no gate netlist of it exists and the top level cannot be
-LVS-checked while it is selected. Both figures are the `frac = 256` channel - see
+rev-3 divider is built and selectable
+([`xschem/dsm/src/README_cosim.md`](xschem/dsm/src/README_cosim.md)) - as compiled it is a
+dithered 12-bit MASH **1-1** (`ORDER(2)`), not 1-1-1 - but it has never been through
+place-and-route, so no gate netlist of it exists and the top level cannot be LVS-checked
+while it is selected. **It has now been run in the full loop and it makes this row worse,
+not better**: see [§9.5](#pex_spur). Both figures are the `frac = 256` channel - see
 [§9.5](#pex_spur) for why that matters.
 
 **† That row is the simulated device-noise budget, not the paper's estimator.**
@@ -1145,7 +1147,10 @@ N = 244.8 = **1224/5**, so its quantisation error is periodic over 5 reference c
 and produces a **line spectrum** - tones at multiples of 2 MHz with no floor between
 them. "The level away from the tones" is window leakage plus estimator variance, which
 is why the figures quoted for this design span 17 dB. A dithered MASH would break the
-periodicity and create a real shaped floor; revision 3 does, but has no gate netlist.
+periodicity and create a real shaped floor. Revision 3 was run in the full loop to check
+exactly that: it *does* break the 5-cycle periodicity, but the energy it frees lands at
+250 - 500 kHz, inside the loop, and the worst tone gets **17.6 dB worse**. See
+[§9.5](#pex_spur).
 
 Reproduce with `python3 analysis/loop/binwidth_test.py`.
 
@@ -1231,11 +1236,28 @@ flat, but 2 MHz is only ~15× the loop bandwidth, so the filter attenuates it by
 amount and it survives at −16.5 dBc. The published design had the same problem one octave
 up (−17.7 dBc at 5 MHz), so this is not a regression - but neither is it fixed.
 
-Removing it needs a higher-order or dithered modulator, which spreads the limit cycle into
-a shaped noise floor instead of concentrating it in one tone; a MASH 1-1 implementation is
-already in [`xschem/dsm/src/mash111.v`](xschem/dsm/src/mash111.v) and is selectable by the
-`ORDER` parameter, but it is not the configuration measured here. This is the main item
-remaining on the spur work.
+Removing it needs a modulator that spreads the limit cycle into a shaped noise floor
+instead of concentrating it in one tone. The MASH 1-1 in
+[`xschem/dsm/src/mash111.v`](xschem/dsm/src/mash111.v), selectable by the `ORDER`
+parameter, is the obvious candidate and **has now been measured in the full loop - it is
+a 17.6 dB regression, not a fix.**
+
+| measured over 80 - 100 us | rev 1 (shipped) | rev 3 |
+|---|---:|---:|
+| worst output tone | −16.5 dBc at 2.000 MHz | **+1.1 dBc at 0.500 MHz** |
+| tone near 2 MHz | −16.5 dBc | −25.5 dBc |
+| TIE rms | 15.43 ps | 118.49 ps |
+| reference spur | −66.7 dBc | −66.7 dBc |
+
+The 2 MHz tone does drop about 9 dB, as intended. The problem is where the energy goes:
+out of 2 MHz, where the filter kills it, and into 250 - 500 kHz on the shoulder of the
+196 kHz loop, where it keeps most of the N = 244.8 gain. Carrier and reference spur are
+untouched, so the loop is locked and the pump is innocent - this is the divider's own
+spectrum. Full record in
+[`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md) result 7.
+
+So this remains the main item on the spur work, and the next step is not "enable rev 3"
+but finding why the compiled modulator limit-cycles at f<sub>REF</sub>/20.
 
 > [!WARNING]
 > **Every spur figure on this page is one channel, and it is the benign one.** All the

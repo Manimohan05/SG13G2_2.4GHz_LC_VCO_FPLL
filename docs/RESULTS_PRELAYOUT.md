@@ -116,8 +116,10 @@ chain.
 The 2 MHz tone is the first-order modulator driving the 240/248 dual-modulus
 divider - the published configuration. It is not a regression: the published
 design had the same mechanism one octave up at −17.7 dBc. Removing it needs a
-higher-order or dithered modulator (revision 3 exists and is selectable, but has
-never been through place-and-route so it cannot be LVS-checked).
+higher-order or dithered modulator. Revision 3 exists and is selectable, but it has
+never been through place-and-route so it cannot be LVS-checked - and it has now been
+run in the full loop, where it moves the worst tone to **+1.1 dBc at 500 kHz**, a
+17.6 dB regression. It is not the fix.
 
 ---
 
@@ -207,8 +209,10 @@ no device-noise floor in the data either.
 The method itself (edge times → TIE → excess phase → PSD) is standard and
 correct. It simply has nothing between the tones to find here. Note that a
 **dithered MASH would break the periodicity** and create a genuine shaped
-noise floor that this same analysis could then measure; revision 3 does
-exactly that, but it has never been through place-and-route.
+noise floor that this same analysis could then measure. Revision 3 was run in the
+full loop to test that: the periodicity does break, but the freed energy lands at
+250 - 500 kHz inside the loop and the worst tone ends up 17.6 dB higher. Breaking
+the limit cycle is necessary but not sufficient - where the energy lands decides it.
 
 ### What is legitimately measurable
 
@@ -365,7 +369,10 @@ fabricated sizes, so the netlist now matches `CHARGE_PUMP_V2.gds`), `LOOP_FILTER
   58.8 nV/√Hz at 200 kHz and now dominates above 100 kHz. The only genuine
   regression of this revision.
 - **2 MHz fractional spur** at −16.5 dBc needs a higher-order or dithered
-  modulator. Revision 3 is built and selectable but has no gate netlist.
+  modulator. Revision 3 is built and selectable but has no gate netlist, and the
+  100 us closed-loop run shows it is a **17.6 dB regression** (+1.1 dBc at
+  500 kHz), so it is not the answer as it stands - see
+  [`../analysis/fracspur/FINDINGS.md`](../analysis/fracspur/FINDINGS.md) result 7.
 - **VCO phase noise is assumed, not simulated.** Closing it needs Hajimiri ISF
   extraction or a PSS/pnoise tool.
 - **Only the typical corner** is covered here.
