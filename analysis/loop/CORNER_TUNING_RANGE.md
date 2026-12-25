@@ -6,7 +6,10 @@ tuning sweep at four corners (`kvco_corners.py`, 13 s per point).
 
 **Result: the PLL cannot acquire lock when the capacitance corner is at worst
 case.  It runs out of VCO tuning range, not out of phase margin.**  This is a
-*capacitance* limit at nominal temperature, not a cold-corner effect.
+*capacitance* limit that appears at **27 °C, inside the specified 20–50 °C
+range**, with nominal transistors and nominal resistors.  It is not a
+cold-corner effect; the −40 °C transient that first exposed it is itself an
+over-stress well outside spec, and cold in fact helps by 4.4 MHz.
 
 ## 1. What the integrated run did
 
@@ -119,8 +122,12 @@ from 1.05 V upward at this corner.
 - **`tran 5p 1200n` is 8× wasted work.** It needs >15 min per point for a
   number `tran 10p 400n` gets in 13 s.  Frequency was verified identical at
   400 n, 800 n, 1600 n and 3200 n before the cheap deck was trusted.
-- **No temperature range is stated anywhere in this repo.**  The −40 °C in the
-  integrated run was a choice, not a specification.  It turned out not to matter.
+- **The −40 °C in the integrated run is far outside specification.**  The spec
+  table in README section 3 gives the temperature range as 20 / 27 / 50 °C, so
+  that transient is an over-stress, not a qualification corner.  It does not
+  weaken the conclusion, because the decisive measurement — `capwcs`, 22.1 MHz
+  short — is at **27 °C, the nominal temperature**, with nominal transistors and
+  nominal resistors.  The failure does not need a cold corner to appear.
 
 ## 7. What this does and does not change
 
