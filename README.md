@@ -1148,9 +1148,11 @@ and produces a **line spectrum** - tones at multiples of 2 MHz with no floor bet
 them. "The level away from the tones" is window leakage plus estimator variance, which
 is why the figures quoted for this design span 17 dB. A dithered MASH would break the
 periodicity and create a real shaped floor. Revision 3 was run in the full loop to check
-exactly that: it *does* break the 5-cycle periodicity, but the energy it frees lands at
-250 - 500 kHz, inside the loop, and the worst tone gets **17.6 dB worse**. See
-[§9.5](#pex_spur).
+exactly that: it *does* break the 5-cycle periodicity and *does* produce a real floor, yet
+in-band phase error still gets **17.9 dB worse** (TIE rms 15.43 → 120.51 ps). The reason
+is not the modulator - its sequence is the cleaner of the two - but the phase detector,
+whose gain rises 5.6 × near lock and so retunes the loop to PM = 11.4° when the modulator
+presents smaller phase errors. See [§9.5](#pex_spur).
 
 Reproduce with `python3 analysis/loop/binwidth_test.py`.
 
@@ -1240,24 +1242,83 @@ Removing it needs a modulator that spreads the limit cycle into a shaped noise f
 instead of concentrating it in one tone. The MASH 1-1 in
 [`xschem/dsm/src/mash111.v`](xschem/dsm/src/mash111.v), selectable by the `ORDER`
 parameter, is the obvious candidate and **has now been measured in the full loop - it is
-a 17.6 dB regression, not a fix.**
+a 17.9 dB regression, not a fix, with a matched pump or without one.**
 
-| measured over 80 - 100 us | rev 1 (shipped) | rev 3 |
-|---|---:|---:|
-| worst output tone | −16.5 dBc at 2.000 MHz | **+1.1 dBc at 0.500 MHz** |
-| tone near 2 MHz | −16.5 dBc | −25.5 dBc |
-| TIE rms | 15.43 ps | 118.49 ps |
-| reference spur | −66.7 dBc | −66.7 dBc |
+| measured over 80 - 100 us | rev 1 (shipped) | rev 3 | rev 3 + matched pump |
+|---|---:|---:|---:|
+| worst output bin | −16.5 dBc at 2.000 MHz | **+1.1 dBc at 0.500 MHz** | **+1.3 dBc at 0.500 MHz** |
+| bin near 2 MHz | −16.5 dBc | −25.5 dBc | −25.7 dBc |
+| TIE rms | 15.43 ps | 118.49 ps | 120.51 ps |
+| reference spur | −66.7 dBc | −66.7 dBc | −66.7 dBc |
 
-The 2 MHz tone does drop about 9 dB, as intended. The problem is where the energy goes:
-out of 2 MHz, where the filter kills it, and into 250 - 500 kHz on the shoulder of the
-196 kHz loop, where it keeps most of the N = 244.8 gain. Carrier and reference spur are
-untouched, so the loop is locked and the pump is innocent - this is the divider's own
-spectrum. Full record in
+The 2 MHz tone does drop about 9 dB, as intended, and the energy reappears at
+250 - 500 kHz. **That is not the divider's own spectrum - it is the loop peaking**, and
+the distinction took a direct measurement of the phase detector to settle. See the
+mechanism below. Full record in
 [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md) result 7.
 
-So this remains the main item on the spur work, and the next step is not "enable rev 3"
-but finding why the compiled modulator limit-cycles at f<sub>REF</sub>/20.
+**The charge pump was then eliminated as a cause.** The same 100 us run was repeated with
+the revised, current-matched pump devices restored, on the hypothesis that −10.9 %
+mismatch was intermodulating the modulator's shaped noise down to baseband. It moved the
+worst bin by **+0.2 dB** - the wrong way - and left the reference spur unchanged. Pump
+matching is not the lever here.
+
+Two cautions on reading the rev-3 columns. First, revision 3 is *dithered*, so what it
+produces is a noise floor rather than a line, and a floor's apparent dBc level falls 3 dB
+every time the analysis window doubles - the −16.5 dBc of revision 1 is a genuine
+resolution-independent tone, the +1.1/+1.3 dBc are 50 kHz-bin floor readings, and the two
+are not the same kind of number. The honest comparison is **TIE rms, which is
+window-independent: 15.43 ps against 120.51 ps, a factor of 7.81 or 17.9 dB**, and it
+agrees with the dBc columns. Second, the compiled object is `ORDER(2)`, which injects the
+dither into accumulator 2 where the cancellation network shapes it only to first order;
+the `0.0279 rad / 1.8 ps` figure that `dsm_and_freq_divider.v` quotes as "as built"
+belongs to the `ORDER(3)` accumulator-3 configuration, which has never been simulated in
+closed loop.
+
+**The mechanism, measured.** The phase detector was then characterised directly:
+`analysis/fracspur/pfd_curve.py` sweeps the real `PHASE_FREQ_DET` + `CHARGE_PUMP`
+subcircuits over ±3 ns of input phase error and integrates the charge delivered per
+reference cycle, 35 points. The result (`pfd_curve.csv`) is a **strongly compressive**
+characteristic, not a dead zone:
+
+| | |
+|---|---:|
+| lock point, where Q = 0 | **+179.8 ps** |
+| small-signal gain there | **286.0 µA** = 5.60 × nominal |
+| asymptotic gain at ±3 ns | 49.2 µA = 0.96 × nominal |
+| gain variation across the range | **5.8 ×** |
+
+The asymptotic value recovers the independently measured I<sub>CP</sub> = 51.08 µA to
+4 %, which validates the sweep. The cause is already recorded at
+`analysis/loop/verify_netlists.py:41` - a fixed switching charge of 0.23 pC up and
+0.07 pC down that dominates I<sub>CP</sub>·t<sub>on</sub> at small phase errors.
+
+This explains revision 3 completely. Its modulus sequence is *cleaner* than revision 1's
+(standard deviation 1.45 against 3.92 VCO cycles), so it presents **smaller** phase
+errors to the detector - which puts it in the high-gain region. Fitting the gain that
+reproduces each measured TIE gives 72 µA for revision 1 and **318 µA for revision 3, a
+factor of 4.4**. At 318 µA the loop runs at f<sub>c</sub> = 751 kHz with
+**PM = 11.4°**. The 250 - 500 kHz "floor" is that peaking, and the 72.21 µs lock time
+against revision 1's 13.25 µs is the same thing seen in the time domain.
+
+Re-tuned to the same operating point the two are nearly equal, and revision 3 is still
+the worse of them - at f<sub>c</sub> = 200 kHz and PM = 58.9°, TIE is 11.34 ps for
+revision 1 against 12.62 ps for revision 3. **So revision 3 is not the answer even after
+re-tuning, and the next step is not `ORDER = 3`.**
+
+> **Design rule this leaves behind.** Because the detector gain varies 5.8 × with phase
+> error, *any* change to the modulator silently retunes the loop. I<sub>CP</sub> must be
+> rescaled whenever the modulator changes, or f<sub>c</sub> and PM move without anyone
+> touching the filter.
+
+The filter was checked last, and is also exhausted: re-proportioning its five components
+under f<sub>c</sub> = 200 kHz and PM ≥ 58°, over 2400 candidates swept in ngspice, is
+worth **0.6 dB** - see
+[`analysis/fracspur/FILTER_FINAL.md`](analysis/fracspur/FILTER_FINAL.md). At fixed
+f<sub>c</sub> and PM the fractional tone of a fixed-order loop is an invariant. The
+remaining levers all need silicon that does not exist: an active 2 MHz notch (~13 dB), or
+a higher reference frequency (~22.7 dB for 10 → 20 MHz). Full record in
+[`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md) result 8.
 
 > [!WARNING]
 > **Every spur figure on this page is one channel, and it is the benign one.** All the

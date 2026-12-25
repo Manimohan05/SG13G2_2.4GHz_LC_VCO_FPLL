@@ -210,9 +210,17 @@ The method itself (edge times → TIE → excess phase → PSD) is standard and
 correct. It simply has nothing between the tones to find here. Note that a
 **dithered MASH would break the periodicity** and create a genuine shaped
 noise floor that this same analysis could then measure. Revision 3 was run in the
-full loop to test that: the periodicity does break, but the freed energy lands at
-250 - 500 kHz inside the loop and the worst tone ends up 17.6 dB higher. Breaking
-the limit cycle is necessary but not sufficient - where the energy lands decides it.
+full loop to test that: the periodicity does break and a real floor does appear,
+but in-band phase error ends up 17.9 dB higher (TIE rms 15.43 → 120.51 ps).
+Repeating the run with a current-matched charge pump changed it by +0.2 dB, so
+mismatch is not the cause either. The cause is the **phase detector**: its gain
+rises 5.6× near lock, so revision 3's smaller phase errors retune the loop to
+f<sub>c</sub> = 751 kHz and PM = 11.4°, and the 250 - 500 kHz "floor" is that
+peaking. Re-tuned back to f<sub>c</sub> = 200 kHz and PM = 58.9° the two dividers
+nearly converge and revision 3 is still the worse of them, 12.62 against
+11.34 ps. Breaking the limit cycle is necessary but not sufficient - the loop
+the modulator is dropped into decides the outcome. See
+[`../analysis/fracspur/FINDINGS.md`](../analysis/fracspur/FINDINGS.md) result 9.
 
 ### What is legitimately measurable
 
@@ -368,11 +376,17 @@ fabricated sizes, so the netlist now matches `CHARGE_PUMP_V2.gds`), `LOOP_FILTER
 - **Filter noise.** R5's 134 kΩ raised noise at V_CTRL from 43.9 to
   58.8 nV/√Hz at 200 kHz and now dominates above 100 kHz. The only genuine
   regression of this revision.
-- **2 MHz fractional spur** at −16.5 dBc needs a higher-order or dithered
-  modulator. Revision 3 is built and selectable but has no gate netlist, and the
-  100 us closed-loop run shows it is a **17.6 dB regression** (+1.1 dBc at
-  500 kHz), so it is not the answer as it stands - see
-  [`../analysis/fracspur/FINDINGS.md`](../analysis/fracspur/FINDINGS.md) result 7.
+- **2 MHz fractional spur** at −16.5 dBc. **This is now closed as far as this die
+  goes.** Three candidate fixes were measured and all three failed: a dithered
+  revision-3 modulator is a 17.9 dB regression (and still worse than revision 1
+  after re-tuning, 12.62 vs 11.34 ps); a current-matched charge pump moves it
+  +0.2 dB, the wrong way; and re-proportioning the five loop-filter components
+  under f_c = 200 kHz and PM ≥ 58°, over 2400 ngspice-swept candidates, is worth
+  0.6 dB. At fixed f_c and PM the fractional tone of a fixed-order loop is an
+  invariant. The two levers that remain - an active 2 MHz notch (~13 dB) and
+  f_ref 10 → 20 MHz (~22.7 dB) - both need a second tapeout. See
+  [`../analysis/fracspur/FINDINGS.md`](../analysis/fracspur/FINDINGS.md) result 9
+  and [`../analysis/fracspur/FILTER_FINAL.md`](../analysis/fracspur/FILTER_FINAL.md).
 - **VCO phase noise is assumed, not simulated.** Closing it needs Hajimiri ISF
   extraction or a PSS/pnoise tool.
 - **Only the typical corner** is covered here.
