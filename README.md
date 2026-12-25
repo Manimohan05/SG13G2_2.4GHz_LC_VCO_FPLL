@@ -208,11 +208,16 @@ extraction at V<sub>DD</sub> = 1.2 V, 27 °C, f<sub>REF</sub> = 10 MHz, carrier
 since the loop filter changed. Where a row is technological or geometric and
 nothing in this revision touches it, Current reads *unchanged*.
 
-The Current column reflects the **revised** charge pump and the **5th-order**
-loop filter, as netlisted into
+The Current column reflects the **as-fabricated** charge pump and the
+**5th-order** loop filter, as netlisted into
 [`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice). The
-fabricated chip has the pre-revision pump and 4th-order filter - see
-[§8](#pv) for the revision state of each file.
+charge-pump revision was **reverted on 2026-12-22** so that schematic, netlist
+and layout agree, which is why the mismatch row below reads −10.92 % and not
+the +0.4 % the revision achieved; the revised sizes survive only as `.param`
+alternatives in [`xschem/charge-pump/tb_CP.sch`](xschem/charge-pump/tb_CP.sch).
+The fabricated chip therefore differs from this column in the **loop filter
+only**, which is 4th order on silicon - see [§8](#pv) for the revision state of
+each file.
 
 | Parameter | Published (SMACD 2026) | Current |
 |---|---:|---:|
@@ -237,6 +242,18 @@ fabricated chip has the pre-revision pump and 4th-order filter - see
 | Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged |
 | Varactor capacitance swing ‡ | 70 - 200 fF | 177.7 - 281.8 fF |
 | VCO start-up ◇ | "reliable startup near 0.7 V" | holds to V<sub>BGR</sub> = 0.757 V |
+
+> [!WARNING]
+> **Every Current row is the typical corner.** Measured 2026-12-25: a full
+> 100 µs transient at worst-case capacitance **does not lock**. The VCO tops out
+> 22.1 MHz below the 2.448 GHz carrier with V<sub>CTRL</sub> pinned at the 1.2 V
+> supply and the phase detector asserting UP 50 % of the time. This happens at
+> **27 °C with nominal transistors and nominal resistors** — it is a capacitance
+> limit, not a cold-corner effect. Typical carries only ~49 MHz of tuning
+> headroom at the rail and worst-case capacitance consumes all of it. The
+> nine-corner phase-margin sweep quoted above (53.0° worst) is small-signal and
+> presumes a lock point exists. Full record in
+> [`analysis/loop/CORNER_TUNING_RANGE.md`](analysis/loop/CORNER_TUNING_RANGE.md).
 
 **Where the two columns are not directly comparable:**
 
