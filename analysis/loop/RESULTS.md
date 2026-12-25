@@ -290,6 +290,17 @@ not been attempted.
 
 ## 5a. Corners
 
+> **Superseded in part, 2026-12-25.**  The "every corner holds" claim below is
+> a *small-signal* result and it does not survive a full transient.  A 100 µs
+> integrated run at `mos_ss`/`res_wcs`/`cap_wcs`/`hbt_wcs`, −40 °C **does not
+> lock**: V_CTRL saturates at the 1.2 V supply with the PFD asserting UP 50 %
+> of the time and CLK_FB 63.7 kHz short of the reference.  Worst-case
+> capacitance alone, at 27 °C, is enough to do it.  The nine rows below are
+> still correct about *stability about a lock point*; they presume a lock point
+> exists, and at `cap_wcs` none does.  K_VCO at the rail is also 98.5–111.7
+> MHz/V, not the 130.8 MHz/V held fixed here, so f_c below is 20–25 % high.
+> See `CORNER_TUNING_RANGE.md`.
+
 Run 2026-12-20 by `corners_asbuilt.py`.  Three MOS/temperature corners against
 three RC corners, nine combinations.  **Every corner holds, and the margin is
 comfortable.**
@@ -358,6 +369,7 @@ inside the container.
 | `compare_designs.py` | all three loop designs on one consistent basis | ~20 s |
 | `corners_asbuilt.py` | the as-built loop over 9 MOS×RC corners - section 5a | ~40 s |
 | `measure_kvco.py` | sweeps V_CTRL, counts edges, reports the local slope | ~15 min |
+| `kvco_corners.py` | tuning curve and K_VCO per corner, to the 1.2 V rail - `CORNER_TUNING_RANGE.md` | ~13 s/point |
 | `match_pump.py` | sizes M9/M5 against the real netlist for matched I_CP | ~3 min |
 | `pulsed_pump.py` | charge per cycle vs pulse width; fits Q_switch and I | ~10 min |
 | `pll_phase_noise.py` | closed-loop noise budget from per-block `.noise` | ~10 s |
@@ -465,10 +477,16 @@ settling criterion. Quote the criterion with the number.
 2. The 2 MHz fractional spur at −16.4 dBc wants a higher-order MASH. It is
    ~90 dB above the computed noise floor at that offset, so it, and not the
    noise, is what limits this PLL.
-3. ~~Only the typical corner has been run.~~ Closed 2026-12-20: nine
-   corners swept, worst phase margin 53.0° at ff/wcs, none below 45°.
-   See section 5a. The remaining corner gap is K_VCO, which is held at
-   its measured typical value in every corner.
+3. **Reopened 2026-12-25 — the corner question is not closed, it is
+   answered the other way.** Nine corners were swept small-signal on
+   2026-12-20 (worst PM 53.0° at ff/wcs, none below 45°, section 5a), but
+   that sweep held K_VCO at its typical value and so presumed a lock point.
+   A full transient at the slow corner does not lock at all: the VCO runs out
+   of tuning range against the 1.2 V supply. Worst-case capacitance alone, at
+   27 °C, costs 22.1 MHz against a 2.448 GHz target that typical clears by
+   only ~49 MHz. Measured K_VCO at the rail is 98.5–111.7 MHz/V. Full record
+   in `CORNER_TUNING_RANGE.md`. The fix is a tank change, so it belongs with
+   the second-tapeout items.
 4. The layout is stale against the current schematics - more so than the
    R5/C3 addition alone. As extracted on 25 Sep the LOOP_FILTER layout has
    two 407.2 µm resistors where the schematic now has three (373.9, 367.0,

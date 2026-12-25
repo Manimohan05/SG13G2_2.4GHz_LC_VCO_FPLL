@@ -389,6 +389,12 @@ fabricated sizes, so the netlist now matches `CHARGE_PUMP_V2.gds`), `LOOP_FILTER
   and [`../analysis/fracspur/FILTER_FINAL.md`](../analysis/fracspur/FILTER_FINAL.md).
 - **VCO phase noise is assumed, not simulated.** Closing it needs Hajimiri ISF
   extraction or a PSS/pnoise tool.
-- **Only the typical corner** is covered here.
+- **Only the typical corner** is covered here, and the one corner that has now
+  been run in full does not lock. A 100 µs transient at `mos_ss`/`res_wcs`/
+  `cap_wcs`/`hbt_wcs`, −40 °C saturates V_CTRL at the 1.2 V supply, 15.3 MHz
+  short of the 2.448 GHz carrier, with the PFD asserting UP 50 % of the time.
+  Worst-case capacitance *alone*, at 27 °C, is enough to cause it — temperature
+  is not the culprit. Typical carries only ~49 MHz of tuning headroom at the
+  rail. See `analysis/loop/CORNER_TUNING_RANGE.md`.
 - **The layout is stale** against this filter and must be updated before DRC,
   LVS and PEX can be re-run.
