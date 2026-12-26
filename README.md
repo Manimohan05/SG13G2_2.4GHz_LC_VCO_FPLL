@@ -767,6 +767,20 @@ IHP SG13G2 rule decks (`main` and `sg13g2_maximal` tables for DRC, density rules
 **LVS was run with strict port checking** - no `--ignore_top_ports_mismatch` - so pin
 names and pin count on the layout must equal those of the schematic netlist.
 
+> [!NOTE]
+> **Re-swept from scratch on 2026-12-26** - every block layout re-run on KLayout 0.30.12,
+> DRC with `--no_density` and LVS with `--run_mode=deep --no_parallel_res`, into a
+> scratch directory so the archived runs below could not be mistaken for the new result.
+> **All nine reproduce exactly**: 0 DRC items each, eight LVS matches, `4nH_INDUCTOR`
+> extraction-only by design. DRC took 7.5 min for the nine, LVS 1.7 min.
+>
+> The archived runs were left in place rather than replaced, because replacing identical
+> results would only add large binary churn. Two things were checked while re-sweeping:
+> no archived run is older than the layout it covers (the closest is `LOOP_FILTER`, run
+> the same day its GDS was rebuilt), and LVS is genuinely comparing devices rather than
+> passing on an empty cell - the `LC_VCO` extraction yields 26 devices (11 MOS, 2
+> varactors, 1 MIM capacitor, 12 substrate and well tap rings).
+
 | Cell | DRC | LVS | Archived run |
 |------|-----|-----|--------------|
 | `LC_VCO_FPLL` (integrated top level) | ✅ 0 items | ✅ match | 2026-12-18, KLayout **0.30.12** |
