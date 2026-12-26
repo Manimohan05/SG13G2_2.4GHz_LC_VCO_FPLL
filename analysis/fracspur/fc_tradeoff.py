@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 """Trade loop bandwidth against the 2 MHz fractional spur.
 
+!! TESTED AND REJECTED, 2026-12-26.  The prediction below is optimistic and the
+trade is a net REGRESSION.  A 100 us closed-loop transient at I_CP = 24.546 uA
+(simulations/_int_lowbw.spice, both loops verified locked with zero edge
+deficit) gives only +2.7 dB at 2 MHz, not the +6.4 dB this script predicts, and
+raises a real 350 kHz tone from -27.2 to -12.7 dBc.  The worst spur therefore
+goes from -16.9 to -12.7 dBc: 4.2 dB WORSE.  The mechanism is unexplained; the
+detector operating point was measured and barely moves, so the result-7
+nonlinearity is not the cause.  See FINDINGS.md result 10.
+
+Keep this script for the f_c-to-I_CP mapping and the phase-margin trend, which
+are sound.  Do NOT quote its spur column as achievable.
+
 WHY THIS EXISTS.  Every previous attempt on the fractional spur held f_c at
 200 kHz:
 

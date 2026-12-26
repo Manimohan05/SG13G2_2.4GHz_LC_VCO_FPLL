@@ -498,6 +498,87 @@ levers both need a second tapeout:
 | active 2 MHz notch in the filter | ~13 dB | new analog + a buffer; the filter already does not fit |
 | f_ref 10 → 20 MHz | ~22.7 dB | divider redesign (16.7 dB from moving the tone, 6.0 dB from halving N) |
 
+
+## Result 10: lowering the loop bandwidth is a net regression
+
+Run 2026-12-25/26.  Result 4 named loop bandwidth as "the remaining lever" and
+`lf_optimise.py` never tested it — every filter search held f_c at 200 kHz, which
+is where the "at fixed f_c and PM the fractional tone of a fixed-order loop is an
+invariant" conclusion came from.  The invariance is real but it is an invariance
+*at fixed f_c*.  f_c itself is free: the spec allows 80–300 kHz, the design sits
+at 195.6 kHz, and the 2 MHz tone is far outside the loop.
+
+`fc_tradeoff.py` predicted +6.4 dB at f_c ≈ 100 kHz, with phase margin *rising*
+to 66° and the reference tone improving 6.3 dB as a bonus.  It was tested
+properly: `simulations/_int_lowbw.spice`, a 100 µs transient differing from the
+committed top-level deck by exactly three lines — pump mirror widths XM9
+163.6→58.896 µm and XM5 40.7→14.652 µm, plus the rawfile name.  I_CP measured by
+DC at the settled V_CP: **24.546 µA**, against 51.072 µA as-built.  6 h 38 m,
+exit 0, zero convergence errors.
+
+**Both runs are genuinely locked**, which makes the comparison clean: carrier
+2.448000 vs 2.448002 GHz, and a **zero** reference-to-feedback edge deficit over
+40 µs in both.  The loops settle at the same place — mean V_CTRL 0.83870 vs
+0.83875 V — so K_VCO is identical and nothing else moved.
+
+Same script, same 60–100 µs window:
+
+| component | as-built, 51.07 µA | low-BW, 24.55 µA | change |
+|---|---:|---:|---:|
+| 10 MHz reference | −67.6 dBc | −70.4 dBc | +2.8 dB |
+| 2 MHz fractional | −16.9 dBc | −19.6 dBc | +2.7 dB |
+| **350 kHz** | −27.2 dBc | **−12.7 dBc** | **−14.5 dB** |
+
+**The worst spur goes from −16.9 dBc to −12.7 dBc: a 4.2 dB regression.**  The
+2 MHz tone did improve, but by **+2.7 dB against the +6.4 dB predicted** — the
+analytic channel model overestimated the benefit by more than half, and should
+not be trusted for this trade without that correction.
+
+The 350 kHz component is a **real tone, not a noise floor.**  Checked the way
+this project learned to check, by varying the window:
+
+| window | as-built A(350 kHz) | low-BW A(350 kHz) |
+|---|---:|---:|
+| 10 µs | 0.0622 mV | 1.1166 mV |
+| 20 µs | 0.2813 mV | 1.2464 mV |
+| 40 µs | 0.2332 mV | 1.2451 mV |
+
+The low-bandwidth amplitude is flat across a 4× window change, which is what a
+tone does; noise-like content would fall ~3 dB per doubling.  The 2 MHz tone is
+flat in both runs too (4.39/4.35/4.36 mV and 3.21/3.19/3.20 mV), so the +2.7 dB
+is equally real.  In the as-built run the 350 kHz content is an order of
+magnitude smaller and not a stable tone at all.
+
+### Two things this result does NOT establish
+
+**The mechanism is unknown.**  The obvious guess — that cutting pump current
+makes the loop lean on the detector's nonlinear near-lock region, the result-7
+mechanism — is **refuted by measurement**.  The detector barely moves: UP
+asserted 646→547 ps and DN 902→984 ps out of a 100 ns reference period, narrow
+pulses in both cases.  It does not change regime.  Why a 350 kHz tone appears
+when loop gain is halved, at an offset *above* the new f_c where a well-behaved
+loop should attenuate it *more*, is not explained.  Sampled-loop instability is
+an unlikely candidate at f_c/f_ref = 1/100.  This is the open question.
+
+**There is still no trustworthy lock-time comparison.**  A ±2 mV cycle-mean
+criterion returns 27.39 µs as-built and 24.92 µs low-BW — i.e. the lower
+bandwidth locking *faster*, which is backwards.  That is the criterion failing,
+not a result: 29 mV of 2 MHz ripple means a ±2 mV band on a 1 µs mean barely
+closes, the same trap as `analyse_pll.py`.  The as-built design locks at
+13.25 µs by `plot_pll_results.py`.  So the `1/f_c` extrapolation used to argue
+the 100 kHz point was inside the 40 µs limit remains **unverified in both
+directions**.
+
+### Standing
+
+This is the fourth measured attempt on the fractional spur and the fourth
+failure: dithered higher-order modulator −17.9 dB (result 7), matched pump
++0.2 dB the wrong way (result 8), filter re-proportioning +0.6 dB
+(`FILTER_FINAL.md`), loop bandwidth −4.2 dB net (here).  Unlike the first three,
+this one has no explanation attached, so it is the one worth reopening if the
+spur is ever revisited.  **Do not reinstate the claim that lowering f_c helps.**
+
+
 ## Files
 
 | file | what it is |
@@ -521,3 +602,5 @@ levers both need a second tapeout:
 | `lf_model.py` | lumped filter model - kept to document that it is 21 % wrong at 2 MHz |
 | `lf_sweep.py` | many filter variants stamped into one ngspice AC sweep |
 | `lf_optimise.py`, `FILTER_FINAL.md` | the constrained filter search and its negative result |
+| `fc_tradeoff.py` | result 10: loop bandwidth vs the fractional tone, and the pump current each f_c needs |
+| `simulations/_int_lowbw.spice` | result 10: the reduced-pump 100 µs deck (scratch, gitignored) |
