@@ -35,11 +35,11 @@ the revision built here. Every "new" number is measured, not projected.
 | **Measured from a 100 µs closed-loop transient** | | | |
 | Reference spur (10 MHz) | −40.2 dBc | −62.2 dBc | **−66.7 dBc** |
 | Worst fractional spur | −17.7 dBc @ 5 MHz | −20.8 dBc @ 2 MHz | −16.5 dBc @ 2 MHz |
-| Carrier | - | 2.448003 GHz | 2.448019 GHz |
+| Carrier (settled window) | - | 2.448003 GHz | 2.448000 GHz |
 | Lock time | ≈ 8 µs | 9.7 µs | 13.25 µs |
 | Settled V_CTRL | - | 0.841 V | 0.8387 V |
 | Period jitter | - | 0.09 ps rms | 0.10 ps rms |
-| RMS TIE, settled | not reported | 51.8 ps | 198.4 ps |
+| RMS TIE, settled | not reported | 51.8 ps | 15.4 ps (198.4 ps if the window starts at 17.2 µs) |
 | **Phase noise @ 1 MHz** | | | |
 | TIE-spectrum method ※ | −100.8 dBc/Hz | −111.4 dBc/Hz | −124.9 dBc/Hz |
 | Simulated noise budget | not computed | not computed | **−98.5 to −107.2** |

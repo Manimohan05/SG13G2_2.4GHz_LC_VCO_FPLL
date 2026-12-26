@@ -919,7 +919,7 @@ explored and reverted, because measured against this filter it was worth under 1
 | Fractional spur at `frac = 256` ‡ | −17.7 dBc (5 MHz) | −16.5 dBc (2 MHz) |
 | L(1 MHz), simulated noise budget † | not computed | **−107.3 dBc/Hz** |
 | Lock time | ≈ 8 µs | 13.25 µs |
-| Carrier | 2.439852 GHz | 2.448019 GHz |
+| Carrier | 2.439852 GHz | 2.448000 GHz |
 | 10 MHz filter rejection | reference | +21.2 dB |
 
 The two columns assumed different K<sub>VCO</sub> - the paper 120 MHz/V, and it had never
@@ -999,7 +999,11 @@ simulated on its own, covers 2.3255 - 2.4256 GHz with K<sub>VCO</sub> ≈ 106 MH
 <p align="center"><em>Figure 14: Control voltage over the full 100 µs closed-loop run (schematic level, this revision) - overshoot, lock at 13.25 µs, and a flat settled line at 0.839 V. The periodic disturbance seen in the published run is absent</em></p>
 
 The loop locks at 13.25 µs and settles at V<sub>CTRL</sub> = 0.839 V, giving an output of
-2.448019 GHz. The published run settled at 0.780 V and locked in about 8 µs.
+2.448000 GHz - exactly 244.8 x 10 MHz, as a locked type-II loop must. (Earlier revisions
+of this page said 2.448019 GHz; that figure averaged in the acquisition tail. See
+[`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) for the window-by-window
+measurement and for the −0.63 ns static phase offset that the charge-pump mismatch
+produces.) The published run settled at 0.780 V and locked in about 8 µs.
 
 **The periodic disturbance is gone, and it is measured, not assumed.** The published run
 showed a slip every 25.5 µs: with the control word used then, the first-order modulator's
@@ -1112,7 +1116,7 @@ Produced by [`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py
 
 | | published (SMACD 2026) | this revision |
 |---|---:|---:|
-| carrier | 2.439852 GHz | 2.448019 GHz |
+| carrier | 2.439852 GHz | 2.448000 GHz |
 | settled V<sub>CTRL</sub> | 0.77947 V | 0.83870 V |
 | L(1 MHz), same estimator | −95.4 dBc/Hz | **−124.9 dBc/Hz** |
 | strongest tone | **+6.8 dBc at 0.114 MHz** | −16.5 dBc at 2.005 MHz |

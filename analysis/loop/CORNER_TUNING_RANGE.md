@@ -19,7 +19,7 @@ Same `tran 10p 100u`, same `method=gear`, same cosim object, same stimulus.
 
 | | typical | slow corner |
 |---|---:|---:|
-| carrier | 2.448019 GHz | **2.432727 GHz** |
+| carrier | 2.448000 GHz | **2.432727 GHz** |
 | settled V_CTRL | 0.83870 V | **1.20954 V** |
 | CLK_FB | 10 MHz | **9.936290 MHz** |
 | PFD UP duty | ~1 % | **50.5 %** |
@@ -71,12 +71,12 @@ drives the divider.  The offset was measured at two corners rather than assumed:
 
 | corner | V_CTRL | standalone | integrated | offset |
 |---|---:|---:|---:|---:|
-| typ | 0.8387 V | 2.4567 GHz | 2.448019 GHz | **−8.7 MHz** |
+| typ | 0.8387 V | 2.4567 GHz | 2.448000 GHz | **−8.7 MHz** |
 | slow40 | 1.2095 V | 2.4462 GHz | 2.432727 GHz | **−13.5 MHz** |
 
 Applying it to the frequency at the rail:
 
-| corner | effective f at rail | margin vs 2.448019 GHz | locks? |
+| corner | effective f at rail | margin vs 2.448000 GHz | locks? |
 |---|---:|---:|:--|
 | typ | ~2.497 GHz | **+49 MHz** | yes |
 | capwcs | ~2.415 GHz | **−33 MHz** | **no** |

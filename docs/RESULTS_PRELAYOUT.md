@@ -23,7 +23,7 @@ Reproduce any of it with [`REPRODUCING.md`](REPRODUCING.md).
 | Loop bandwidth f<sub>c</sub> | **195.6 kHz** | near published | −8.7 % vs published |
 | Phase margin | **59.3°** | near published | +0.1° vs published |
 | Reference spur (10 MHz) | **−66.7 dBc** | −60 dBc | pass |
-| Carrier | **2.448019 GHz** | 2.4480 GHz | +7.8 ppm |
+| Carrier | **2.448000 GHz** | 2.4480 GHz | exact, see note |
 | Lock time | **13.25 µs** | - | |
 | Settled V<sub>CTRL</sub> | **0.839 V** | - | published run: 0.780 V |
 | Worst fractional spur | −16.5 dBc at 2 MHz | - | published: −17.7 dBc at 5 MHz |
@@ -96,12 +96,48 @@ chain.
 
 | | |
 |---|---:|
-| Carrier | 2.448019 GHz (202 636 edges) |
+| Carrier | 2.448019 GHz (202 636 edges, 17.2-100 µs) |
+| Carrier, settled window only | **2.448000 GHz** (97 920 edges, 60-100 µs) |
 | Lock | 13.25 µs |
 | Settled V<sub>CTRL</sub> | 0.83870 V |
 | **Reference spur** | **−66.7 dBc at 9.9909 MHz** |
 | Period jitter (cycle-to-cycle) | 0.10 ps rms |
-| TIE rms (absolute) | 198.41 ps |
+| TIE rms, 17.2-100 µs | 198.41 ps |
+| TIE rms, settled window | 15.44 ps |
+| Static phase offset, settled | **−0.63 ns** |
+
+#### Note on the carrier: 2.448019 GHz was a window artifact
+
+A locked type-II PLL produces exactly N x f_ref, and this one does. The
+2.448019 GHz figure averages in the acquisition tail, because its window
+starts at 17.2 µs. Measured from successive start times on the same raw:
+
+| window | carrier | vs 2.448 GHz |
+|---|---:|---:|
+| 13.25-100 µs | 2.448066 GHz | +26.9 ppm |
+| 17.2-100 µs | 2.448041 GHz | +16.7 ppm |
+| 40-100 µs | 2.448003 GHz | +1.1 ppm |
+| 60-100 µs | **2.448000 GHz** | **−0.1 ppm** |
+
+So the "+7.8 ppm carrier deviation" recorded here previously does not exist.
+Lock was verified directly rather than inferred from V_CTRL: the reference-to-
+feedback timing error decays monotonically from +45.8 ns to a constant
+**−0.63 ns** and then holds (−0.628 / −0.631 / −0.632 / −0.619 ns at
+60 / 70 / 80 / 90 µs), with a residual drift of 0.0327 ps per reference cycle.
+There are no cycle slips anywhere in the run - every CLK_FB period over the
+full 100 µs lies between 96.81 and 103.75 ns, in the repeating five-cycle
+pattern the modulator demands.
+
+That −0.63 ns floor is the **static phase offset**, and it is the first direct
+measurement of it. It is what the −10.92 % charge-pump mismatch turns into in
+a locked loop: the pump has to sit at a non-zero phase error for the up and
+down charge per cycle to balance. `verify_netlists.py` has always asserted the
+mismatch "shows up as static phase offset, which no spur sees" - this is the
+number behind that claim.
+
+The same window effect inflates the TIE figure: 198.41 ps over 17.2-100 µs
+against 15.44 ps over the settled window. Both are above; neither is wrong,
+but only the second describes the locked loop.
 
 **Dominant discrete tones** - integrated, resolution independent:
 
