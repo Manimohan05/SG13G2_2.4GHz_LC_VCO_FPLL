@@ -910,9 +910,22 @@ instances, which ngspice can bind to the PDK model.
 > [!NOTE]
 > **How to read the numbers in this section.** **Published (SMACD 2026)** is what the
 > paper prints - post-layout, parasitic-extracted, unaltered. **This revision** is the
-> current design, closed-loop schematic-level simulation. The layout has not been
-> re-extracted since the loop filter gained R5 and C3, so `gds/` and the archived `pex/`
-> runs are stale with respect to the right-hand column.
+> current design, closed-loop schematic-level simulation.
+>
+> **Which extractions are stale, precisely** - checked 2026-12-26, because the blanket
+> claim that used to stand here was wrong. The **standalone** `LOOP_FILTER` layout *is*
+> the revised fifth-order design, and its extraction was made from it: the netlist
+> carries RR1 48.5 k, RR2 47.6 k and **RR5 134.1 k** with four capacitors, C1 at m=48.
+> What is still pre-revision is the **composite** `PFD_CP_LF` and the top level, which
+> hold two 52.81 k resistors, two capacitors and C1 at m=16. So
+> `pex/LOOP_FILTER__LOOP_FILTER` is current, while `pex/PFD_CP_LF__PFD_CP_LF`,
+> `gds/blocks/PFD_CP_LF.gds` and `gds/LC_VCO_FPLL.gds` are the stale ones with respect
+> to the right-hand column.
+>
+> Post-layout results for the blocks that do have a current extraction are in
+> [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md), measured
+> 2026-12-26. The headline there: the VCO loses **60 MHz** to interconnect parasitics,
+> and the phase detector draws **22 % more current**.
 
 **What changed, and why.** The loop filter: a shunt capacitor was added on the
 charge-pump output, C1 grew from 16 to 24 units and R2 doubled. That is worth
