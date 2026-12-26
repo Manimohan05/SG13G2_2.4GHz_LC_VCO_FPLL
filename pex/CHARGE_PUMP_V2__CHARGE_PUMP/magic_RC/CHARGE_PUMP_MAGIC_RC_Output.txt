@@ -1,5 +1,5 @@
 
-Magic 8.3 revision 681 - Compiled on Tue Aug 25 11:50:23 AM CEST 2026.
+Magic 8.3 revision 685 - Compiled on Thu Oct 15 02:29:39 PM CEST 2026.
 Starting magic under Tcl interpreter
 Using the terminal as the console.
 WARNING: RLIMIT_NOFILE is above 1024 and Tcl_Version<9 this may cause runtime issues [rlim_cur=1048576]
@@ -16,7 +16,7 @@ The following types are not handled by extraction and will be treated as non-ele
     pblock sealcont difffill nemitter hvnemitter hvisodiffres sealvia1 sealvia2 sealvia3 sealvia4 sealvia5 sealvia6 pillar solder seal glass thruvia inductor 
 Scaled tech values by 2 / 1 to match internal grid scaling
 Loading ihp-sg13g2 Device Generator Menu ...
-Loading "CHARGE_PUMP_MAGIC_RC_Script.tcl" from command line.
+Loading "run.tcl" from command line.
 Warning: Calma reading is not undoable!  I hope that's OK.
 Library written using GDS-II Release 6.0
 Library name: LIB
