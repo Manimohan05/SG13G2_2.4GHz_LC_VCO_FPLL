@@ -1,0 +1,4 @@
+# ngspice stdout: node dumps and per-step progress lines. The .err files are
+# kept - they hold the wall-clock and peak-memory figures cited in RESULTS.md,
+# and any convergence warnings.
+logs/*.log

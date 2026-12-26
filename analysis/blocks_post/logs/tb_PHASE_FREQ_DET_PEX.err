@@ -1,0 +1,11 @@
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Warning: command 'plot' is not available during batch simulation, ignored!
+    You may use Gnuplot instead.
+
+
+Warning: command 'plot' is not available during batch simulation, ignored!
+    You may use Gnuplot instead.
+
+1.00 s wall, 26880 KB peak
