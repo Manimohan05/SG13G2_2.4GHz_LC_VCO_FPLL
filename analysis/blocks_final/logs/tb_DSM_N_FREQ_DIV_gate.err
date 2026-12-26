@@ -100,4 +100,4 @@ Warning : voltage source vsdata has non-increasing PWL time points.
 Warning : voltage source vsdata has non-increasing PWL time points.
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
-4649.61 s wall, 191844 KB peak
+4577.29 s wall, 191472 KB peak

@@ -13,4 +13,4 @@ Warning: command 'plot' is not available during batch simulation, ignored!
 Warning: command 'plot' is not available during batch simulation, ignored!
     You may use Gnuplot instead.
 
-3.75 s wall, 24960 KB peak
+1.00 s wall, 24704 KB peak

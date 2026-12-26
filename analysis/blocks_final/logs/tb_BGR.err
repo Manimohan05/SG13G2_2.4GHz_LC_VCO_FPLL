@@ -50,4 +50,4 @@ Warning from checkvalid: vector i(vmeas) is not available or has zero length.
 Warning: command 'plot' is not available during batch simulation, ignored!
     You may use Gnuplot instead.
 
-5.82 s wall, 23808 KB peak
+0.85 s wall, 23424 KB peak
