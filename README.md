@@ -1464,26 +1464,50 @@ run). Conditions: V<sub>DD</sub> = 1.2 V, 27 °C, typical corner, ngspice. Each 
 schematic (`tb_<BLOCK>.sch` and `tb_<BLOCK>_PEX.sch`) whose waveform viewer shows the same
 signals as its ngspice popup plots.
 
+**Re-measured 2026-12-26.** Both sides were re-run from scratch on the decks as they
+now stand - pre-layout in [`analysis/blocks_final/`](analysis/blocks_final/), post-layout
+in [`analysis/blocks_post/`](analysis/blocks_post/). Rows marked † were not re-run and
+carry their original 2026-09 values.
+
 | Block | Metric | Pre-layout | Post-layout | Difference |
 |-------|--------|-----------:|------------:|-----------:|
-| Bandgap reference | Output at 27 °C | 0.6024 V | 0.6026 V | +0.04 % |
-| | Supply current | 183 µA | 183 µA | 0.0 % |
-| Phase-frequency detector | `UP` average | 0.916 V | 0.901 V | −1.7 % |
-| | `DN` average | 0.040 V | 0.057 V | +44 % (17 mV) |
-| | `UP` second rising edge | 3.17 ns | 3.31 ns | +4.4 % |
-| | `DN` second rising edge | 12.90 ns | 12.94 ns | +0.4 % |
-| | Supply current (100 MHz test stimulus) | 20.0 µA | 25.8 µA | +29 % |
-| Charge pump + loop filter | `CTRL` after 6 µs | 0.0770 V | 0.0691 V | −10 % |
-| | `CTRL` peak | 1.176 V | 1.177 V | +0.1 % |
-| | `VCP` peak | 1.283 V | 1.281 V | −0.2 % |
-| | Supply current | 102.5 µA | 102.3 µA | −0.2 % |
-| PFD + charge pump + loop filter (`PFD_CP_LF`) | `VCTRL` after 300 ns | 0.892 V | 0.877 V | −1.8 % |
-| LC-VCO (with the EM-extracted inductor) | Oscillation frequency at V<sub>ctrl</sub> = 0.6 V | 2.416 GHz | 2.356 GHz | −2.5 % |
-| | Output swing (`OUTp`) | 0.769 V<sub>pp</sub> | 0.749 V<sub>pp</sub> | −2.6 % |
-| | Supply power | 0.93 mW | 1.00 mW | +8.6 % |
-| ∆Σ modulator + divider (2.4 GHz, 1.2 V clock) | First output rising edge | 80.02 ns | 78.72 ns | −1.6 % |
-| | First output falling edge | 131.69 ns | 130.35 ns | −1.0 % |
-| | Output period (division ratio) | 103.334 ns (248.0) | 103.335 ns (248.0) | 0.0 % |
+| Bandgap reference | V<sub>BGR</sub> at 27 °C | 602.352 mV | 603.355 mV | +1.00 mV (+0.17 %) |
+| | Supply current | 182.934 µA | 182.805 µA | −0.129 µA (−0.07 %) |
+| Phase-frequency detector | `UP` average | 0.916218 V | 0.901994 V | −14.2 mV (−1.55 %) |
+| | `DN` average | 0.039745 V | 0.053296 V | +13.6 mV (+34.1 %) |
+| | `UP` second rising edge | 3.174 ns | 3.302 ns | +4.0 % |
+| | `DN` second rising edge | 12.896 ns | 12.938 ns | +0.3 % |
+| | Supply current | 20.007 µA | 24.428 µA | **+4.42 µA (+22.1 %)** |
+| Charge pump + loop filter | `CTRL` peak | 1.12354 V | 1.12451 V | +0.97 mV |
+| | `CTRL` minimum | 4.019 mV | 5.333 mV | +1.31 mV |
+| | `VCP` peak | 1.20868 V | 1.20811 V | −0.57 mV |
+| | Supply current | 104.752 µA | 104.584 µA | −0.168 µA (−0.16 %) |
+| PFD + charge pump + loop filter (`PFD_CP_LF`) † | `VCTRL` after 300 ns | 0.892 V | 0.877 V | −1.8 % |
+| LC-VCO (with the EM-extracted inductor) | Spectral peak | 2.437439 GHz | **2.377439 GHz** | **−60.0 MHz (−2.46 %)** |
+| | Peak level | −2.724 dB | −3.464 dB | −0.740 dB |
+| | Output swing (`OUTp`) † | 0.769 V<sub>pp</sub> | 0.749 V<sub>pp</sub> | −2.6 % |
+| | Supply power † | 0.93 mW | 1.00 mW | +8.6 % |
+| ∆Σ modulator + divider (2.4 GHz, 1.2 V clock) | Output period (division ratio) | 103.334 ns (248.0) | 103.335 ns (248.0) | 0.0 % |
+
+> [!NOTE]
+> **Why the charge-pump + loop-filter rows moved** from the values this table used to
+> carry (`CTRL` peak 1.176 V, supply 102.5 µA). `simulations/tb_CP_LF.spice` was
+> re-netlisted on 2026-12-22 onto the as-fabricated pump and the **fifth-order** filter,
+> so both columns now describe a different filter from the one measured in September.
+> The pre- and post-layout sides are consistent with each other; neither is comparable
+> with the older numbers.
+>
+> The post-layout charge-pump row is also the re-run on a **corrected extraction**: the
+> archived netlist had gone stale against a 2026-12-20 layout change and still carried a
+> pump NMOS at the superseded 35.5 µm size. See
+> [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md). The correction
+> moved the result by under 0.5 mV.
+>
+> The LC-VCO rows are quoted at the deck's own operating point rather than at
+> V<sub>ctrl</sub> = 0.6 V as before, which is why the absolute frequencies differ from
+> the older table. The **−60 MHz shift is the same**, and it was cross-checked by
+> re-extracting the core with Magic 8.3.685: the fresh netlist has 700 parasitic
+> resistors against the archived 1526, and lands on the identical frequency.
 
 The blocks agree within a few percent wherever the quantity is a level or a frequency.
 The larger percentages (`DN` average, the PFD supply current) are differences of a few tens of
@@ -1614,7 +1638,9 @@ measurement accordingly: a divided-down output, or on-wafer probing.
 The final chip is in [`UNIC-CASS-2025/final-chip/`](UNIC-CASS-2025/final-chip/) (GDS and
 top-level schematics, with a README on provenance and verification status); the mock-tapeout
 data is in [`UNIC-CASS-2025/mock-tapeout/`](UNIC-CASS-2025/mock-tapeout/). The wrapper flow is
-documented in [`docs/README.md`](docs/README.md).
+documented in [`docs/UNIC-CASS-WRAPPER.md`](docs/UNIC-CASS-WRAPPER.md), which is the
+upstream wrapper README kept verbatim for reference - it describes the wrapper, not this
+design.
 
 [Return to top](#toc)
 
@@ -1631,9 +1657,9 @@ documented in [`docs/README.md`](docs/README.md).
 | [`gds/`](gds/) | Layouts, drawn in KLayout - `LC_VCO_FPLL.gds` (top) and `blocks/` |
 | [`em/`](em/) | Open-source inductor EM flow: GDS → OpenEMS → SPICE model |
 | [`model/`](model/) | Analytical sizing notebooks, gm/I<sub>D</sub> lookup tables, Qucs-S models |
-| [`analysis/`](analysis/) | Post-processing and measurement scripts - the numbers quoted in this README come from here |
-| [`docs/`](docs/) | Documentation, [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), [`phase_noise_calculation.md`](docs/phase_noise_calculation.md), and the figure-export scripts |
-| [`scripts/`](scripts/), [`Makefile`](Makefile) | Environment check and the one-word wrappers for the whole flow |
+| [`analysis/`](analysis/) | Post-processing and measurement scripts - the numbers quoted in this README come from here. Block results live in [`blocks_final/`](analysis/blocks_final/) (pre-layout) and [`blocks_post/`](analysis/blocks_post/) (post-layout); loop and spur studies in [`loop/`](analysis/loop/) and [`fracspur/`](analysis/fracspur/) |
+| [`docs/`](docs/) | Documentation: [`RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md), [`REPRODUCING.md`](docs/REPRODUCING.md), [`measurement_methods.md`](docs/measurement_methods.md), [`phase_noise_calculation.md`](docs/phase_noise_calculation.md), [`Targets.md`](docs/Targets.md), and the figure-export scripts |
+| [`scripts/`](scripts/), [`Makefile`](Makefile) | Environment check ([`check_env.sh`](scripts/check_env.sh)), the extracted-netlist fix-up [`make_pex_sim.py`](scripts/make_pex_sim.py), the markdown [`linkcheck.py`](scripts/linkcheck.py), and the one-word wrappers for the whole flow |
 
 **Generated - do not hand-edit.** Regenerate from the source above instead.
 
