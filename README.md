@@ -307,11 +307,15 @@ transient, which is some reason to take it seriously. See
 [§9.8](#pex_vco) for the full tuning curves and the three extraction defects
 corrected before measuring.
 
-**Monte Carlo has not been run on this design.** Every corner figure here is a
-process-corner result; random device mismatch needs a Monte Carlo sweep, and
-the PDK ships the mismatch models for it
-(`sg13g2_moslv_mismatch.lib` and others). The charge-pump mismatch quoted in
-this document is *systematic* - topology and sizing - only.
+**These are process corners, not Monte Carlo.** Random device mismatch is a
+separate axis and is not covered by any figure in this section. A 200-sample
+mismatch Monte Carlo on the bandgap and charge pump is quoted in
+[§3.2](#specs_open), but **no script, deck or log for it is archived in this
+repository**, so it cannot be reproduced or checked here - treat it as a
+reported result rather than an archived one. The charge-pump mismatch quoted
+elsewhere in this document is *systematic* - topology and sizing - only;
+`analysis/cp_matching/FINDINGS.md` is explicit that random mismatch was never
+simulated for that study.
 
 **Where the two columns are not directly comparable:**
 
@@ -389,9 +393,18 @@ archived evidence in this repository:
 | Charge pump | `DN` current | 51.7 µA | 0.4 µA |
 | Charge pump | Up/down mismatch | −5.8 % | 0.5 % |
 
-The −5.8 % mean mismatch is a real, quantified instance of the mechanism described in
+The −5.8 % mean mismatch is a quantified instance of the mechanism described in
 [§4.3](#cp); it is not, however, what limited the reference spur. Not yet run: a full 99 % yield
 Monte Carlo across every block, and no PVT corners were combined with mismatch.
+
+**This table is not reproducible from this repository.** No Monte Carlo script,
+deck or log is archived here - the numbers above are carried over from the
+published work rather than regenerated, which is why they sit under
+"not yet verified". The PDK does ship the mismatch models needed to redo it
+(`sg13g2_moslv_mismatch.lib` and others), and
+[`analysis/cp_matching/FINDINGS.md`](analysis/cp_matching/FINDINGS.md) states
+plainly that random-mismatch Monte Carlo was never run for that analysis.
+Re-running it and archiving the result would close this.
 
 [Return to top](#toc)
 
