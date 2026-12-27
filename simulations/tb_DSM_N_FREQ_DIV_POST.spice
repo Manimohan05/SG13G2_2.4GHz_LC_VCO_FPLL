@@ -1,0 +1,48 @@
+* DSM_N_FREQ_DIV - true post-layout testbench
+*
+* Identical stimulus and measures to tb_DSM_N_FREQ_DIV_PEX.spice, which despite
+* its name carries no parasitics: it includes the LibreLane gate netlist.  This
+* deck includes the Magic RC extraction of gds/blocks/DSM_N_FREQ_DIV.gds
+* instead, so the pair is a genuine pre/post comparison on one stimulus.
+*
+* NOTE: the first archived run of this deck omitted i(V2) from .save, so its
+* idd measure returned nothing and no supply current was recorded.  Fixed
+* 2026-12-27; a re-run will produce idd, the archived numbers do not have it.
+*
+* Run from this directory:  ngspice -b tb_DSM_N_FREQ_DIV_POST.spice
+*
+* Note on the stimulus: stimuli_test.cir drives rst/sclk/sdata/en to 1.8 V
+* while VDD is 1.2 V.  That is wrong, and it is inherited - it is what the
+* pre-layout reference run used.  It is kept here deliberately so the two runs
+* differ only in the parasitics.  Do not fix it in one deck alone.
+
+V1 freq_in GND PULSE(0 1.2 0 20p 20p 187p 416.67p)
+V2 VDD GND 1.2
+
+x1 freq_in rst sclk sdata en freq_out VDD GND DSM_N_FREQ_DIV_PEX
+
+.param temp = 27
+.options method=gear rshunt=1.0e12
+.save v(sdata) v(sclk) v(en) v(rst) v(freq_in) v(freq_out) i(V2)
+
+.control
+  tran 10p 250n
+  meas tran fo_max max v(freq_out)
+  meas tran fo_min min v(freq_out)
+  meas tran t_r1 when v(freq_out)=0.6 rise=1
+  meas tran t_f1 when v(freq_out)=0.6 fall=1
+  meas tran half trig v(freq_out) val=0.6 rise=1 targ v(freq_out) val=0.6 fall=1
+  meas tran per trig v(freq_out) val=0.6 rise=1 targ v(freq_out) val=0.6 rise=2
+  meas tran idd avg i(V2) from=50n to=250n
+  remzerovec
+  write tb_DSM_N_FREQ_DIV_POST.raw
+.endc
+
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+.include stimuli_test.cir
+.include ../pex/DSM_N_FREQ_DIV__DSM_N_FREQ_DIV/magic_RC/DSM_N_FREQ_DIV.pex.spice
+.GLOBAL VDD GND
+.end

@@ -1,0 +1,43 @@
+* DSM_N_FREQ_DIV - post-layout mirror of tb_DSM_N_FREQ_DIV_gate.spice
+*
+* Deliberately identical to that deck except for the device model: the
+* hierarchical standard-cell netlist (../spice/DSM_N_FREQ_DIV_v1.spice plus
+* sg13g2_stdcell.spice) is replaced by the Magic RC extraction of
+* gds/blocks/DSM_N_FREQ_DIV.gds.  Same 1.2 V stimulus, same reference word,
+* same freq_in period, same timestep - so the pair is a true pre/post
+* comparison.
+*
+*   stimulus    stimuli_v1_244p8.cir, word 0x01e6 -> N = 244.800000
+*   freq_in     408.827 ps period
+*   config      rst at 6 ns, 15 sclk pulses to 340 ns, en low at 361 ns
+*
+* This replaces tb_DSM_N_FREQ_DIV_POST.spice for functional work.  That deck
+* reuses stimuli_test.cir, which drives 1.8 V into a 1.2 V design, loads an
+* all-zero word and never gives rst a rising edge; it is kept only because the
+* archived tb_DSM_N_FREQ_DIV_PEX.spice run used the same broken stimulus, so
+* the two together isolate what extraction changed.  Do not use it to judge
+* whether the divider works.
+*
+* NOTE: the first archived run of this deck omitted i(V2) from .save, so its
+* idd measure returned nothing and no supply current was recorded.  Fixed
+* 2026-12-27; a re-run will produce idd, the archived numbers do not have it.
+*
+* Run from this directory:  ngspice -b tb_DSM_N_FREQ_DIV_gate_PEX.spice
+* Expect roughly two hours.
+
+.include ../pex/DSM_N_FREQ_DIV__DSM_N_FREQ_DIV/magic_RC/DSM_N_FREQ_DIV.pex.spice
+V2 VDD 0 DC 1.2
+V1 freq_in 0 PULSE(0 1.2 0 20p 20p 184.41p 408.827p)
+Xdut freq_in rst sclk sdata en freq_out VDD 0 DSM_N_FREQ_DIV_PEX
+.include stimuli_v1_244p8.cir
+.options rshunt=1.0e12
+.save v(freq_out) v(freq_in) i(V2)
+.control
+  tran 20p 1u
+  meas tran fo_max max v(freq_out) from=400n to=1000n
+  meas tran fo_min min v(freq_out) from=400n to=1000n
+  meas tran idd avg i(V2) from=400n to=1000n
+  write tb_DSM_N_FREQ_DIV_gate_PEX.raw v(freq_out) v(freq_in)
+.endc
+.lib cornerMOSlv.lib mos_tt
+.end

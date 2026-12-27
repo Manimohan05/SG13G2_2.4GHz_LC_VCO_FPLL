@@ -9,7 +9,11 @@ cd "$(dirname "$0")/../../simulations" || exit 1
 OUT="../analysis/blocks_post"
 mkdir -p "$OUT/logs"
 
-for d in tb_BGR_PEX tb_CP_LF_PEX tb_PHASE_FREQ_DET_PEX tb_DSM_N_FREQ_DIV_PEX LC_VCO_PEX_tb; do
+# tb_DSM_N_FREQ_DIV_PEX is kept for continuity but carries NO parasitics - it
+# includes the LibreLane gate netlist. tb_DSM_N_FREQ_DIV_POST is the real
+# post-layout deck for that block; run both, the pair is the comparison.
+for d in tb_BGR_PEX tb_CP_LF_PEX tb_PHASE_FREQ_DET_PEX tb_DSM_N_FREQ_DIV_PEX \
+         tb_DSM_N_FREQ_DIV_POST LC_VCO_PEX_tb; do
   [ -f "$d.spice" ] || { echo "MISSING $d.spice"; continue; }
   echo "=== $d : started $(date -Is) ==="
   /usr/bin/time -f "%e s wall, %M KB peak" \

@@ -39,6 +39,78 @@ All exit 0, no convergence failures.
 > [`../fracspur/FINDINGS.md`](../fracspur/FINDINGS.md) result 11. There is no
 > detector defect here.
 
+## The divider, extracted at last (2026-12-27)
+
+`DSM_N_FREQ_DIV` was the one block with a laid-out, DRC-clean, LVS-passing GDS
+and **no extraction at all**. The deck named `tb_DSM_N_FREQ_DIV_PEX.spice`
+includes the LibreLane gate netlist and carries no parasitics, so the table
+above covers four blocks, not five. That gap is now closed.
+
+Magic 8.3.685, same kpex-0.3.15 settings as every other archived block
+(`pex/DSM_N_FREQ_DIV__DSM_N_FREQ_DIV/magic_RC/`):
+
+| | |
+|---|---:|
+| devices | 2852 |
+| parasitic R | 3073 |
+| parasitic C | 4169 |
+| nets | 955 |
+| ports | all 8, none missing, none extra |
+
+**The extraction is device-exact.** Expanding the 542 placed standard cells
+against the PDK library predicts 1426 NMOS and 1426 PMOS; the extraction
+contains 1426 and 1426. A first comparison showed +604 devices, which was
+multi-finger instances being split by flattening, not an extraction error -
+counting library devices by their `ng` removes the discrepancy entirely.
+
+> The extraction emits **1034 warnings**, which no other block does. They are
+> exactly the 1034 devices contributed by the `decap` and `fill` cells: MOS
+> capacitors with source and drain tied to the same node, which is what a decap
+> is. Benign, and the count matching to the device is the evidence.
+
+### What the parasitics cost
+
+`tb_DSM_N_FREQ_DIV_POST.spice` against the archived `tb_DSM_N_FREQ_DIV_PEX`
+run. Both use `stimuli_test.cir` - deliberately, because that is what the
+archived run used, so the pair isolates the parasitics and nothing else. 2534 s
+wall, 249 MB peak, exit 0.
+
+| measure | pre-layout | post-layout | change |
+|---|---:|---:|---:|
+| output period | 103.3350 ns | 103.3350 ns | **0 ps** |
+| divide ratio | 248.0020 | 248.0020 | **0** |
+| first rising edge | 78.7220 ns | 79.4711 ns | **+749 ps** |
+| first falling edge | 130.3540 ns | 131.0930 ns | **+739 ps** |
+| half period | 51.6319 ns | 51.6222 ns | −9.7 ps |
+| duty cycle | 49.9655 % | 49.9562 % | −0.0093 pt |
+| output max | 1261.08 mV | 1249.31 mV | −11.77 mV |
+| output min | −34.55 mV | −25.68 mV | +8.87 mV |
+
+**Extraction costs this block ~745 ps of latency and nothing else.** The divide
+ratio is identical, the period is identical to the printed precision, and the
+duty cycle moves by under a hundredth of a point. The reduced overshoot and
+undershoot are the added capacitance damping the edges.
+
+A constant feedback-path latency is absorbed by a locked loop as extra static
+phase offset rather than as a frequency error, so this should cost settling
+margin rather than accuracy - but that is reasoning, not measurement. The
+integrated top level has never been post-layout simulated, and is out of scope.
+
+> **No supply current is recorded for this block.** Both decks omitted `i(V2)`
+> from `.save`, so `meas tran idd` returned nothing and failed silently - the
+> archived pre-layout run has the same hole. Both decks were corrected on
+> 2026-12-27; a re-run will produce it, these numbers do not have it.
+
+### Still pending: the functional run at the shipped channel
+
+The comparison above says what extraction changed. It does **not** say the
+divider works, because `stimuli_test.cir` loads an all-zero word - hence
+divide-by-248 rather than the shipped 244.8. `tb_DSM_N_FREQ_DIV_gate_PEX.spice`
+mirrors `tb_DSM_N_FREQ_DIV_gate.spice` exactly - `stimuli_v1_244p8.cir`, word
+`0x01e6`, N = 244.800000, same `freq_in` period and timestep - with only the
+netlist swapped, and answers that. It reached 255 of 1000 ns before the
+container stopped and has to be re-run; budget about 2.5 hours.
+
 ### The two results worth acting on
 
 **The VCO loses 60 MHz.** That is by far the largest post-layout shift here, and
