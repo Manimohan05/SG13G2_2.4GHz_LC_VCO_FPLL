@@ -393,6 +393,10 @@ metric. Do not spend another 7-hour run on it as instantiated.
 
 ## Result 9: the phase detector sets the spur, and everything else is exhausted
 
+> Read with result 11: "phase detector" here means the detector **and** pump
+> together. The detector's own timing is linear, so the nonlinearity named
+> below is the pump's switching charge alone.
+
 2026-12-25. `pfd_curve.py`, `pfd_curve.csv`, `predict.py`, `modulus.py`,
 `notch_exact.py`, and the filter study in `FILTER_FINAL.md`.
 
