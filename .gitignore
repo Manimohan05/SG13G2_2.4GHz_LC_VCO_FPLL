@@ -73,3 +73,14 @@ xschem/dsm/src/runs/*/tmp/
 xschem/dsm/src/runs/*/*.log
 xschem/dsm/src/runs/*/*.json
 xschem/dsm/src/runs/*/*.yaml
+
+# gm/ID lookup tables for the high-voltage devices. No hv MOS appears in this
+# design, so these 140 MB are never read; the lv tables the sizing notebooks
+# do use are tracked. Regenerate with techsweep_sg13_hv_*.spice followed by
+# techsweep_txt_to_mat.ipynb.
+model/calculations/ihp-sg13g2_lookup/simulation/sg13_hv_*.mat
+
+# Upstream unic-cass wrapper scaffolding, not this design: the empty pad-ring
+# template and another team's example PLL. See docs/UNIC-CASS-WRAPPER.md for
+# the upstream source.
+UNIC-CASS-2025/mock-tapeout/templates/
