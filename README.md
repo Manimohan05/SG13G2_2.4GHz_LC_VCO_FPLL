@@ -219,6 +219,20 @@ The fabricated chip therefore differs from this column in the **loop filter
 only**, which is 4th order on silicon - see [§8](#pv) for the revision state of
 each file.
 
+**Why the mismatch row moves when the charge pump did not.** The pump is
+device-for-device the fabricated one - M9 163.6 µm/ng20 and M5 40.7 µm/ng5 in
+both columns - so −5.8 % and −10.92 % are the *same circuit*. They are measured
+at different output voltages. Up/down mismatch in this pump is a strong function
+of V<sub>CP</sub>: the currents cross at 0.365 V and the mismatch sweeps from
+**+1.9 % at 0.3 V to −12.2 % at 0.9 V**
+([`analysis/cp_matching/FINDINGS.md`](analysis/cp_matching/FINDINGS.md)). The
+published −5.8 % is quoted at V<sub>CP</sub> = 0.6 V; the Current figure is
+taken at the **settled** V<sub>CTRL</sub> = 0.8387 V, which is where this loop
+actually sits. The same effect explains I_CP, 50.2 µA at 0.6 V against 51.08 µA
+at the settled point. The loop filter revision is what moved the settling
+point, so a filter change shows up in the pump's row even though no pump device
+changed.
+
 | Parameter | Published (SMACD 2026) | Current |
 |---|---:|---:|
 | Technology | IHP SG13G2, 130 nm SiGe BiCMOS | unchanged |
