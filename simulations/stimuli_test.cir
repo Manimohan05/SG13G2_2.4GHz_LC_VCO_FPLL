@@ -1,3 +1,24 @@
+**************************************
+* DO NOT USE THIS FILE FOR MEASUREMENTS.
+*
+* It is the original placeholder stimulus and it is wrong in four ways:
+*   1. it drives 1.8 V into a 1.2 V design - 600 mV of gate overdrive;
+*   2. sdata is held at 0, so it loads an all-zero configuration word;
+*   3. it issues only 9 sclk pulses, not the 15 the shift register needs;
+*   4. rst starts high at t=0 and only falls, so it never presents a
+*      rising edge and the sequential logic never initialises.
+*
+* Use instead:
+*   stimuli_v1_244p8.cir   revision-1 divider, word 0x01e6, N = 244.800000
+*                          - this is what the integrated run and
+*                            tb_DSM_N_FREQ_DIV_gate.spice use
+*   stimuli_rev3.cir       revision-3 divider, 15-bit word
+*
+* The content below is left exactly as it was on purpose: around thirty
+* decks and schematics still include this file, and silently changing what
+* they drive would move their results without any record of why.  Decks that
+* matter have been repointed individually.
+**************************************
 ************************************** 
 * SPICE STIMULI FILE 
 * generated from 

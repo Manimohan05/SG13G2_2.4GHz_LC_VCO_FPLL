@@ -4,9 +4,18 @@
 *
 * The shipped stimuli_test.cir holds sdata at 0 and issues 9 clocks, so it
 * loads an all-zero word and never exercises the modulator at all.
+*
+* 2026-12-27: levels corrected from 1.8 V to 1.2 V.  This file inherited the
+* 1.8 V drive from stimuli_test.cir while fixing that file's word and clock
+* count, so it was overdriving 1.2 V gates by 600 mV.  Only tb_dsm_rev2.spice
+* includes it and no write-up cites that deck, so no recorded result moves.
+*
+* Still inherited and NOT fixed: rst starts high at t=0 and only falls, so it
+* never presents a rising edge.  stimuli_v1_244p8.cir pulses it 0->1.2->0
+* instead.  Match that if this deck is ever used for a real measurement.
 
-Vrst  rst  0 PWL 0n 1.8 40n 1.8 45n 0
-Ven   en   0 PWL 0n 0 70n 0 75n 1.8 210n 1.8 215n 0
-Vsdata sdata 0 PWL 0n 0 76n 0 84n 0 86n 0 94n 0 96n 1.8 104n 1.8 106n 0 114n 0 116n 1.8 124n 1.8 126n 0 134n 0 136n 1.8 144n 1.8 146n 0 154n 0 156n 1.8 164n 1.8 166n 1.8 174n 1.8 176n 0 184n 0 186n 1.8 194n 1.8
-Vsclk  sclk  0 PWL 0n 0 79n 0 80n 1.8 83n 1.8 84n 0 89n 0 90n 1.8 93n 1.8 94n 0 99n 0 100n 1.8 103n 1.8 104n 0 109n 0 110n 1.8 113n 1.8 114n 0 119n 0 120n 1.8 123n 1.8 124n 0 129n 0 130n 1.8 133n 1.8 134n 0 139n 0 140n 1.8 143n 1.8 144n 0 149n 0 150n 1.8 153n 1.8 154n 0 159n 0 160n 1.8 163n 1.8 164n 0 169n 0 170n 1.8 173n 1.8 174n 0 179n 0 180n 1.8 183n 1.8 184n 0 189n 0 190n 1.8 193n 1.8 194n 0
+Vrst  rst  0 PWL 0n 1.2 40n 1.2 45n 0
+Ven   en   0 PWL 0n 0 70n 0 75n 1.2 210n 1.2 215n 0
+Vsdata sdata 0 PWL 0n 0 76n 0 84n 0 86n 0 94n 0 96n 1.2 104n 1.2 106n 0 114n 0 116n 1.2 124n 1.2 126n 0 134n 0 136n 1.2 144n 1.2 146n 0 154n 0 156n 1.2 164n 1.2 166n 1.2 174n 1.2 176n 0 184n 0 186n 1.2 194n 1.2
+Vsclk  sclk  0 PWL 0n 0 79n 0 80n 1.2 83n 1.2 84n 0 89n 0 90n 1.2 93n 1.2 94n 0 99n 0 100n 1.2 103n 1.2 104n 0 109n 0 110n 1.2 113n 1.2 114n 0 119n 0 120n 1.2 123n 1.2 124n 0 129n 0 130n 1.2 133n 1.2 134n 0 139n 0 140n 1.2 143n 1.2 144n 0 149n 0 150n 1.2 153n 1.2 154n 0 159n 0 160n 1.2 163n 1.2 164n 0 169n 0 170n 1.2 173n 1.2 174n 0 179n 0 180n 1.2 183n 1.2 184n 0 189n 0 190n 1.2 193n 1.2 194n 0
 
