@@ -14,6 +14,7 @@ walkthrough · [Results](#specs_achieved) for what this design actually achieves
     - [**Quick start - clone, check, run**](#quickstart)
 3. [Specifications of the Project](#specs)
     - [Achieved - as published at SMACD 2026](#specs_achieved)
+    - [Corner coverage](#specs_corners)
     - [Specifications not yet verified](#specs_open)
 4. [Circuit Design](#circuit)
     - [Phase-Locked Loop (PLL)](#pll)
@@ -192,11 +193,10 @@ settling requirements. BLE needs stringent phase noise and fast settling (typica
 | Power/Area | Total DC power consumption | - | 12 | 25 | mW |
 | Power/Area | Die area | 0.48 | 0.8 | 1.2 | mm² |
 
-> [!NOTE]
-> **Supply note.** Earlier revisions of this repository listed a 1.8 V supply. That was
-> inherited from an older plan and is wrong for this implementation: SG13G2 low-voltage
-> devices are 1.2 V parts, every testbench runs at `.param VDD=1.2`, and the archived
-> corner runs use 1.08 / 1.20 / 1.32 V.
+**Supply note.** Earlier revisions of this repository listed a 1.8 V supply. That was
+inherited from an older plan and is wrong for this implementation: SG13G2 low-voltage
+devices are 1.2 V parts, every testbench runs at `.param VDD=1.2`, and the archived
+corner runs use 1.08 / 1.20 / 1.32 V.
 
 <a name="specs_achieved"></a>
 ### 3.1 Achieved - as published at SMACD 2026, and since
@@ -243,17 +243,55 @@ each file.
 | Varactor capacitance swing ‡ | 70 - 200 fF | 177.7 - 281.8 fF |
 | VCO start-up ◇ | "reliable startup near 0.7 V" | holds to V<sub>BGR</sub> = 0.757 V |
 
-> [!WARNING]
-> **Every Current row is the typical corner.** Measured 2026-12-25: a full
-> 100 µs transient at worst-case capacitance **does not lock**. The VCO tops out
-> 22.1 MHz below the 2.448 GHz carrier with V<sub>CTRL</sub> pinned at the 1.2 V
-> supply and the phase detector asserting UP 50 % of the time. This happens at
-> **27 °C with nominal transistors and nominal resistors** — it is a capacitance
-> limit, not a cold-corner effect. Typical carries only ~49 MHz of tuning
-> headroom at the rail and worst-case capacitance consumes all of it. The
-> nine-corner phase-margin sweep quoted above (53.0° worst) is small-signal and
-> presumes a lock point exists. Full record in
-> [`analysis/loop/CORNER_TUNING_RANGE.md`](analysis/loop/CORNER_TUNING_RANGE.md).
+<a name="specs_corners"></a>
+### Corner coverage
+
+Every Current row above is the **typical** corner. What the corners do to it:
+
+**Loop stability, 9 MOS x RC combinations** (`analysis/loop/corners_asbuilt.py`,
+small-signal, K<sub>VCO</sub> held at the measured 130.8 MHz/V):
+
+| MOS / temp | RC | I_CP | f_c | PM |
+|---|---|---:|---:|---:|
+| ss, −40 °C | bcs | 45.25 µA | 158.2 kHz | 64.7° |
+| ss, −40 °C | typ | 45.25 µA | 174.0 kHz | 61.4° |
+| ss, −40 °C | wcs | 45.25 µA | 188.1 kHz | 56.5° |
+| tt, +27 °C | bcs | 50.78 µA | 177.5 kHz | 63.6° |
+| **tt, +27 °C** | **typ** | **50.78 µA** | **194.6 kHz** | **59.4°** |
+| tt, +27 °C | wcs | 50.78 µA | 209.3 kHz | 53.7° |
+| ff, +125 °C | bcs | 50.36 µA | 179.2 kHz | 63.3° |
+| ff, +125 °C | typ | 50.36 µA | 196.3 kHz | 58.9° |
+| ff, +125 °C | wcs | 50.36 µA | 210.8 kHz | 53.0° |
+
+Phase margin stays above 53° everywhere and charge-pump matching holds within
+±1.03 %, against the −5.8 % of the published pump at its best.
+
+**VCO tuning range by corner** (`analysis/loop/kvco_corners.py`), which is the
+limit that actually bites. Frequency reachable with V<sub>CTRL</sub> at the
+1.2 V rail, against the 2.448019 GHz carrier the locked loop needs:
+
+| corner | f at the rail | margin | K<sub>VCO</sub> |
+|---|---:|---:|---:|
+| typ | 2.5061 GHz | +58 MHz | 122.3 MHz/V |
+| cap_wcs, 27 °C | 2.4259 GHz | **−22 MHz** | 111.7 MHz/V |
+| slow, 27 °C | 2.4418 GHz | **−6 MHz** | 103.7 MHz/V |
+| slow, −40 °C | 2.4462 GHz | **−2 MHz** | 98.5 MHz/V |
+
+A negative margin means the VCO cannot reach the carrier even with
+V<sub>CTRL</sub> pinned at the supply, so the loop cannot lock. **Worst-case
+capacitance alone is enough to do it, at 27 °C with nominal transistors and
+nominal resistors** - it is a capacitance limit, not a cold-corner effect. A
+full 100 µs transient at that corner confirms it directly: V<sub>CTRL</sub>
+saturates at the rail with the detector asserting UP 50 % of the time and
+CLK_FB 63.7 kHz short of the reference. The nine-row table above presumes a
+lock point exists; at `cap_wcs` none does. Full record in
+[`analysis/loop/CORNER_TUNING_RANGE.md`](analysis/loop/CORNER_TUNING_RANGE.md).
+
+**Monte Carlo has not been run on this design.** Every corner figure here is a
+process-corner result; random device mismatch needs a Monte Carlo sweep, and
+the PDK ships the mismatch models for it
+(`sg13g2_moslv_mismatch.lib` and others). The charge-pump mismatch quoted in
+this document is *systematic* - topology and sizing - only.
 
 **Where the two columns are not directly comparable:**
 
@@ -623,13 +661,12 @@ view. The odd harmonic (3f<sub>0</sub>) sits well above the even one (2f<sub>0</
 which is what a balanced differential pair should do - the even-order products cancel at
 the differential output.
 
-> [!WARNING]
-> **Do not read phase noise off the skirts of Figure 5b.** An ngspice `.tran` integrates no
-> device noise at all, so the level *between* the tones is deterministic and numerical
-> power divided among the bins - it moves when you change the FFT length, which a real
-> noise density cannot do. See [§9.4.0](#pn_method) and
-> [`docs/measurement_methods.md`](docs/measurement_methods.md) §5. The carrier frequency
-> and the harmonic levels in this plot are meaningful; the floor is not.
+**Do not read phase noise off the skirts of Figure 5b.** An ngspice `.tran` integrates no
+device noise at all, so the level *between* the tones is deterministic and numerical
+power divided among the bins - it moves when you change the FFT length, which a real
+noise density cannot do. See [§9.4.0](#pn_method) and
+[`docs/measurement_methods.md`](docs/measurement_methods.md) §5. The carrier frequency
+and the harmonic levels in this plot are meaningful; the floor is not.
 
 <a name="sim_var"></a>
 ### 6.2 Varactor Tuning Range
@@ -767,19 +804,18 @@ IHP SG13G2 rule decks (`main` and `sg13g2_maximal` tables for DRC, density rules
 **LVS was run with strict port checking** - no `--ignore_top_ports_mismatch` - so pin
 names and pin count on the layout must equal those of the schematic netlist.
 
-> [!NOTE]
-> **Re-swept from scratch on 2026-12-26** - every block layout re-run on KLayout 0.30.12,
-> DRC with `--no_density` and LVS with `--run_mode=deep --no_parallel_res`, into a
-> scratch directory so the archived runs below could not be mistaken for the new result.
-> **All nine reproduce exactly**: 0 DRC items each, eight LVS matches, `4nH_INDUCTOR`
-> extraction-only by design. DRC took 7.5 min for the nine, LVS 1.7 min.
->
-> The archived runs were left in place rather than replaced, because replacing identical
-> results would only add large binary churn. Two things were checked while re-sweeping:
-> no archived run is older than the layout it covers (the closest is `LOOP_FILTER`, run
-> the same day its GDS was rebuilt), and LVS is genuinely comparing devices rather than
-> passing on an empty cell - the `LC_VCO` extraction yields 26 devices (11 MOS, 2
-> varactors, 1 MIM capacitor, 12 substrate and well tap rings).
+**Re-swept from scratch on 2026-12-26** - every block layout re-run on KLayout 0.30.12,
+DRC with `--no_density` and LVS with `--run_mode=deep --no_parallel_res`, into a
+scratch directory so the archived runs below could not be mistaken for the new result.
+**All nine reproduce exactly**: 0 DRC items each, eight LVS matches, `4nH_INDUCTOR`
+extraction-only by design. DRC took 7.5 min for the nine, LVS 1.7 min.
+
+The archived runs were left in place rather than replaced, because replacing identical
+results would only add large binary churn. Two things were checked while re-sweeping:
+no archived run is older than the layout it covers (the closest is `LOOP_FILTER`, run
+the same day its GDS was rebuilt), and LVS is genuinely comparing devices rather than
+passing on an empty cell - the `LC_VCO` extraction yields 26 devices (11 MOS, 2
+varactors, 1 MIM capacitor, 12 substrate and well tap rings).
 
 | Cell | DRC | LVS | Archived run |
 |------|-----|-----|--------------|
@@ -794,34 +830,31 @@ names and pin count on the layout must equal those of the schematic netlist.
 | `LC_VCO` | ✅ 0 items | ✅ match | 2026-12-01 |
 | `4nH_INDUCTOR` | ✅ 0 items | ℹ️ extraction only | 2026-12-01 |
 
-> [!NOTE]
-> **The charge pump matches its layout; the loop filter does not.** As of 2026-12-22 the
-> charge-pump schematic was reverted to the fabricated sizes (`M9` 163.6 µm/ng20, `M5`
-> 40.7 µm/ng5), so schematic, netlist and layout agree and `make lvs-CHARGE_PUMP` passes
-> against `spice/CHARGE_PUMP.spice` directly.
->
-> The fifth-order loop filter is the one block whose schematic is ahead of its layout. It
-> *is* drawn, as `gds/blocks/LOOP_FILTER.gds`, and passes DRC and LVS standalone - but at
-> 746.7 × 215.6 µm it does not fit the 219.1 × 260.3 µm `PFD_CP_LF` that would contain it,
-> and the die is 99.3 % occupied (4507 µm² free against 160 955 µm² needed). Integrating it
-> needs a die re-floorplan and a second tapeout, so `gds/LC_VCO_FPLL.gds`,
-> `spice/PFD_CP_LF.spice` and the `UNIC-CASS-2025` final chip keep the third-order filter.
-> That is the intended steady state, not unfinished work.
+**The charge pump matches its layout; the loop filter does not.** As of 2026-12-22 the
+charge-pump schematic was reverted to the fabricated sizes (`M9` 163.6 µm/ng20, `M5`
+40.7 µm/ng5), so schematic, netlist and layout agree and `make lvs-CHARGE_PUMP` passes
+against `spice/CHARGE_PUMP.spice` directly.
 
-> [!NOTE]
-> **The whole table is now one KLayout version.** The two versions do not always agree -
-> the pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11 and 43 on 0.30.12,
-> same file, same command, cause not established - so the top level, the last cell still
-> carrying a September 0.30.11 result, was re-run on 2026-12-18 with KLayout 0.30.12.
-> Both checks still pass: DRC with `--no_density` reports **0 items** (the archived
-> `…_full.lyrdb` holds 832 rule categories and no violation items, 251.6 s), and LVS in
-> strict port mode - `--run_mode=deep --no_parallel_res`, `flag_missing_ports` enabled -
-> reports **PASS, netlists match, 0 errors** in 59.9 s.
+The fifth-order loop filter is the one block whose schematic is ahead of its layout. It
+*is* drawn, as `gds/blocks/LOOP_FILTER.gds`, and passes DRC and LVS standalone - but at
+746.7 × 215.6 µm it does not fit the 219.1 × 260.3 µm `PFD_CP_LF` that would contain it,
+and the die is 99.3 % occupied (4507 µm² free against 160 955 µm² needed). Integrating it
+needs a die re-floorplan and a second tapeout, so `gds/LC_VCO_FPLL.gds`,
+`spice/PFD_CP_LF.spice` and the `UNIC-CASS-2025` final chip keep the third-order filter.
+That is the intended steady state, not unfinished work.
 
-> [!NOTE]
-> **The DRC counts above exclude the density rules.** Those are global fill checks over
-> the whole chip area, so an isolated block can never satisfy them; the full deck reports
-> 9 such items on an otherwise clean block, and they clear in chip context.
+**The whole table is now one KLayout version.** The two versions do not always agree -
+the pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11 and 43 on 0.30.12,
+same file, same command, cause not established - so the top level, the last cell still
+carrying a September 0.30.11 result, was re-run on 2026-12-18 with KLayout 0.30.12.
+Both checks still pass: DRC with `--no_density` reports **0 items** (the archived
+`…_full.lyrdb` holds 832 rule categories and no violation items, 251.6 s), and LVS in
+strict port mode - `--run_mode=deep --no_parallel_res`, `flag_missing_ports` enabled -
+reports **PASS, netlists match, 0 errors** in 59.9 s.
+
+**The DRC counts above exclude the density rules.** Those are global fill checks over
+the whole chip area, so an isolated block can never satisfy them; the full deck reports
+9 such items on an otherwise clean block, and they clear in chip context.
 
 **Block pin names.** The standalone block layouts carry the same pin names as their
 schematics: ground is `GND` (`LOOP_FILTER`, `CHARGE_PUMP`), the supplies of
@@ -849,17 +882,6 @@ Archived runs live in [`drc/`](drc/) and [`lvs/`](lvs/), one directory per cell.
 
 Nominal conditions: V<sub>DD</sub> = 1.2 V, 27 °C, typical corner, f<sub>REF</sub> =
 10 MHz, carrier 2.44 GHz.
-
-> [!NOTE]
-> **What is actually post-layout here.** §9.2 (frequency, K<sub>VCO</sub>, phase noise, spur,
-> power) reports the paper's published post-layout numbers. §9.7 and §9.8 are this repository's
-> own post-layout PEX comparisons, block by block and for the VCO alone. §9.3 and §9.4 (lock
-> behaviour and phase noise plots) are from a **closed-loop run of the schematic netlist**, not
-> a post-layout run - the closed-loop PLL has not yet been simulated on the extracted netlist
-> (§9.7 explains why). They are placed here, next to the paper's numbers, so the two can be
-> compared; the captions say "schematic level" for this reason. §9.5's figure is the paper's
-> post-layout spectrum; the text below it adds the schematic-level run's own spur measurement
-> for the same comparison.
 
 <a name="pex_flow"></a>
 ### 9.1 Parasitic Extraction (RC) with Magic
@@ -907,26 +929,6 @@ instances, which ngspice can bind to the PDK model.
 <a name="pex_perf"></a>
 ### 9.2 Performance - Published vs This Revision
 
-> [!NOTE]
-> **How to read the numbers in this section.** **Published (SMACD 2026)** is what the
-> paper prints - post-layout, parasitic-extracted, unaltered. **This revision** is the
-> current design, closed-loop schematic-level simulation.
->
-> **Which extractions are stale, precisely** - checked 2026-12-26, because the blanket
-> claim that used to stand here was wrong. The **standalone** `LOOP_FILTER` layout *is*
-> the revised fifth-order design, and its extraction was made from it: the netlist
-> carries RR1 48.5 k, RR2 47.6 k and **RR5 134.1 k** with four capacitors, C1 at m=48.
-> What is still pre-revision is the **composite** `PFD_CP_LF` and the top level, which
-> hold two 52.81 k resistors, two capacitors and C1 at m=16. So
-> `pex/LOOP_FILTER__LOOP_FILTER` is current, while `pex/PFD_CP_LF__PFD_CP_LF`,
-> `gds/blocks/PFD_CP_LF.gds` and `gds/LC_VCO_FPLL.gds` are the stale ones with respect
-> to the right-hand column.
->
-> Post-layout results for the blocks that do have a current extraction are in
-> [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md), measured
-> 2026-12-26. The headline there: the VCO loses **60 MHz** to interconnect parasitics,
-> and the phase detector draws **22 % more current**.
-
 **What changed, and why.** The loop filter: a shunt capacitor was added on the
 charge-pump output, C1 grew from 16 to 24 units and R2 doubled. That is worth
 **26.5 dB of reference spur** while holding the loop bandwidth and phase margin
@@ -935,19 +937,10 @@ design** - a revision that rescaled its output devices for better DC matching wa
 explored and reverted, because measured against this filter it was worth under 1 dB
 ([§3.1](#specs_achieved), [`analysis/loop/RESULTS.md`](analysis/loop/RESULTS.md) §3).
 
-| Parameter | Published (SMACD 2026) | Current |
-|-----------|----------:|----------:|
-| Charge-pump current | 50.2 µA | 51.08 µA |
-| UP/DN DC mismatch | −5.8 % | −10.92 % |
-| Loop filter order | 4th | **5th** |
-| Loop bandwidth | 199.7 kHz | **195.6 kHz** |
-| Phase margin | 60.0° | **59.3°** |
-| Reference spur (10 MHz) | −40.2 dBc | **−66.7 dBc** |
-| Fractional spur at `frac = 256` ‡ | −17.7 dBc (5 MHz) | −16.5 dBc (2 MHz) |
-| L(1 MHz), simulated noise budget † | not computed | **−107.3 dBc/Hz** |
-| Lock time | ≈ 8 µs | 13.25 µs |
-| Carrier | 2.439852 GHz | 2.448000 GHz |
-| 10 MHz filter rejection | reference | +21.2 dB |
+The Published-vs-Current numbers live in **one place only**,
+[§3.1](#specs_achieved). They are not repeated here. Two figures that belong to
+this section alone: the filter gives **+21.2 dB** of extra rejection at 10 MHz,
+and the carrier moves 2.439852 → 2.448000 GHz.
 
 The two columns assumed different K<sub>VCO</sub> - the paper 120 MHz/V, and it had never
 been measured. Loop bandwidth scales linearly with K<sub>VCO</sub>, so
@@ -1092,11 +1085,10 @@ bins**. A real noise density cannot do that. It is why the figure quoted for thi
 has ranged over 17 dB across revisions - −100.8, −104.7, −109.0, −111.4, −114.6, −117.9
 - all from the same kind of file, differing only in window and estimator.
 
-> [!WARNING]
-> **The paper's −100.8 dBc/Hz is one of these readings.** That is the single most
-> important thing to understand about the published phase-noise figure: it is not a
-> measurement of this VCO's noise, and the repo's −107.3 dBc/Hz is **not an improvement
-> on it** - the two are different quantities. See the comparison at the top of this file.
+**The paper's −100.8 dBc/Hz is one of these readings.** That is the single most
+important thing to understand about the published phase-noise figure: it is not a
+measurement of this VCO's noise, and the repo's −107.3 dBc/Hz is **not an improvement
+on it** - the two are different quantities. See the comparison at the top of this file.
 
 **2 - what the transient *does* give reliably.** Discrete tones, integrated over ±2 bins
 rather than read as a density. Those are resolution independent, and they are where the
@@ -1164,18 +1156,17 @@ settling criterion, and the published run slips every 25.5 µs ([§9.3](#pex_loc
 the criterion is not met until the slips stop. It is a different definition, not a
 different circuit, and the paper's figure is not disputed here.
 
-> [!NOTE]
-> ngspice has no closed-loop PLL phase-noise analysis, so phase noise is derived by
-> post-processing a long transient. The spectrum is taken from the **settled** portion
-> only - including the acquisition transient corrupts it. The reference open-source work
-> this is compared against uses the same method, so the comparison is like-for-like.
->
-> **This is not a true phase-noise simulation.** An ngspice transient integrates no device
-> noise sources, so what the spectrum contains is *deterministic* modulation - ΔΣ tones,
-> reference feedthrough, supply ripple - and not thermal or flicker noise. The measured
-> cycle-to-cycle period jitter over the settled window is 0.09 ps rms, which confirms it:
-> there is no random jitter in the run. Treat L(f) here as an upper bound on the
-> deterministic contribution, not as a predicted phase-noise floor.
+ngspice has no closed-loop PLL phase-noise analysis, so phase noise is derived by
+post-processing a long transient. The spectrum is taken from the **settled** portion
+only - including the acquisition transient corrupts it. The reference open-source work
+this is compared against uses the same method, so the comparison is like-for-like.
+
+**This is not a true phase-noise simulation.** An ngspice transient integrates no device
+noise sources, so what the spectrum contains is *deterministic* modulation - ΔΣ tones,
+reference feedthrough, supply ripple - and not thermal or flicker noise. The measured
+cycle-to-cycle period jitter over the settled window is 0.09 ps rms, which confirms it:
+there is no random jitter in the run. Treat L(f) here as an upper bound on the
+deterministic contribution, not as a predicted phase-noise floor.
 
 **Measured update - there is no noise floor in this transient to read.** Analysing one
 run over one window at four FFT bin widths settles it. Real noise power does not move
@@ -1354,10 +1345,10 @@ the worse of them - at f<sub>c</sub> = 200 kHz and PM = 58.9°, TIE is 11.34 ps 
 revision 1 against 12.62 ps for revision 3. **So revision 3 is not the answer even after
 re-tuning, and the next step is not `ORDER = 3`.**
 
-> **Design rule this leaves behind.** Because the detector gain varies 5.8 × with phase
-> error, *any* change to the modulator silently retunes the loop. I<sub>CP</sub> must be
-> rescaled whenever the modulator changes, or f<sub>c</sub> and PM move without anyone
-> touching the filter.
+**Design rule this leaves behind.** Because the detector gain varies 5.8 × with phase
+error, *any* change to the modulator silently retunes the loop. I<sub>CP</sub> must be
+rescaled whenever the modulator changes, or f<sub>c</sub> and PM move without anyone
+touching the filter.
 
 The filter was checked last, and is also exhausted: re-proportioning its five components
 under f<sub>c</sub> = 200 kHz and PM ≥ 58°, over 2400 candidates swept in ngspice, is
@@ -1368,31 +1359,30 @@ remaining levers all need silicon that does not exist: an active 2 MHz notch (~1
 a higher reference frequency (~22.7 dB for 10 → 20 MHz). Full record in
 [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md) result 8.
 
-> [!WARNING]
-> **Every spur figure on this page is one channel, and it is the benign one.** All the
-> levels above - and the −17.7 / −16.5 dBc quoted in [§3.1](#specs_achieved) - are
-> `frac = 256`, where N alternates 240/248 on every reference cycle so the dither tone
-> sits at f<sub>REF</sub>/2, well outside the loop. A behavioural sweep across channels
-> ([`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md); 65536 reference
-> cycles per channel, modulators reimplemented with the same integer arithmetic as the
-> RTL) gives the worst tone per channel as:
->
-> | configuration | worst channel |
-> |---|---:|
-> | v1 modulator + as-built filter - **what was fabricated** | **+15.0 dBc** |
-> | v1 modulator + revised filter | +15.2 dBc |
-> | MASH 1-1-1 + as-built filter | −22.1 dBc |
-> | MASH 1-1-1 + revised filter | **−30.1 dBc** |
->
-> The first two rows differ by 0.2 dB, which is the point: **no loop filter fixes this.**
-> A first-order modulator driving a step-8 dual-modulus divider moves the feedback edge by
-> up to 8 VCO periods per decision, and on every `frac` except 256 the resulting tones
-> land *inside* the loop bandwidth, where they are passed with the full N ≈ 244 gain. At
-> `frac = 299` the peak phase deviation reaches 1.6 rad, above which the narrowband-FM
-> formula understates the spur - so those levels are approximate, but the conclusion is
-> not: as fabricated, the part is a usable fractional-N synthesiser at one channel only.
-> Fixing it needs the step-2 phase-switching divider with MASH 1-1-1, which has never been
-> through place-and-route, so no gate netlist of it exists.
+**Every spur figure on this page is one channel, and it is the benign one.** All the
+levels above - and the −17.7 / −16.5 dBc quoted in [§3.1](#specs_achieved) - are
+`frac = 256`, where N alternates 240/248 on every reference cycle so the dither tone
+sits at f<sub>REF</sub>/2, well outside the loop. A behavioural sweep across channels
+([`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md); 65536 reference
+cycles per channel, modulators reimplemented with the same integer arithmetic as the
+RTL) gives the worst tone per channel as:
+
+| configuration | worst channel |
+|---|---:|
+| v1 modulator + as-built filter - **what was fabricated** | **+15.0 dBc** |
+| v1 modulator + revised filter | +15.2 dBc |
+| MASH 1-1-1 + as-built filter | −22.1 dBc |
+| MASH 1-1-1 + revised filter | **−30.1 dBc** |
+
+The first two rows differ by 0.2 dB, which is the point: **no loop filter fixes this.**
+A first-order modulator driving a step-8 dual-modulus divider moves the feedback edge by
+up to 8 VCO periods per decision, and on every `frac` except 256 the resulting tones
+land *inside* the loop bandwidth, where they are passed with the full N ≈ 244 gain. At
+`frac = 299` the peak phase deviation reaches 1.6 rad, above which the narrowband-FM
+formula understates the spur - so those levels are approximate, but the conclusion is
+not: as fabricated, the part is a usable fractional-N synthesiser at one channel only.
+Fixing it needs the step-2 phase-switching divider with MASH 1-1-1, which has never been
+through place-and-route, so no gate netlist of it exists.
 
 The original 10 MHz figure was dominated by a single defect: the loop filter had **no capacitor
 on the charge-pump output**. Only R1+C1 and R2+C2 hung off that node, so nothing absorbed
@@ -1492,68 +1482,51 @@ layout; see the note below the table.
 | | Peak level | −2.724 dB | −3.464 dB | −0.740 dB |
 | | Output swing (`OUTp`) † | 0.769 V<sub>pp</sub> | 0.749 V<sub>pp</sub> | −2.6 % |
 | | Supply power † | 0.93 mW | 1.00 mW | +8.6 % |
-| | f at the 1.210 V rail ‡‡ | 2.4918 GHz | 2.4263 GHz | **−65.5 MHz** |
-| | margin vs the 2.448019 GHz carrier ‡‡ | **+43.8 MHz** | **−21.7 MHz** | carrier unreachable |
-| | K<sub>VCO</sub> ‡‡ | 120.9 MHz/V | 111.4 MHz/V | −7.9 % |
-| | implied parasitic C on the tank ‡‡ | — | — | **+56 fF, constant over the range** |
 | ∆Σ modulator + divider (2.4 GHz, 1.2 V clock) | Output period (division ratio) | 103.3350 ns (248.0020) | 103.3350 ns (248.0020) | **0 ps** |
 | | Output latency, first edge | 78.7220 ns | 79.4711 ns | **+749 ps** |
 | | Duty cycle | 49.9655 % | 49.9562 % | −0.0093 pt |
 | | At the shipped channel, N = 244.8: per-period divide sequence | 248/240 pattern | identical | **< 1e-3 per period** |
 | | At the shipped channel: output latency | — | — | **+745.1 ps, spread 0.5 ps** |
 
-> [!NOTE]
-> **Why the charge-pump + loop-filter rows moved** from the values this table used to
-> carry (`CTRL` peak 1.176 V, supply 102.5 µA). `simulations/tb_CP_LF.spice` was
-> re-netlisted on 2026-12-22 onto the as-fabricated pump and the **fifth-order** filter,
-> so both columns now describe a different filter from the one measured in September.
-> The pre- and post-layout sides are consistent with each other; neither is comparable
-> with the older numbers.
->
-> The post-layout charge-pump row is also the re-run on a **corrected extraction**: the
-> archived netlist had gone stale against a 2026-12-20 layout change and still carried a
-> pump NMOS at the superseded 35.5 µm size. See
-> [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md). The correction
-> moved the result by under 0.5 mV.
->
-> **The ‡‡ rows are the tuning-curve measurement**, five bias points on both
-> netlists with the same integration method, the same startup kick and the
-> extraction's lost `wfeed` restored. They supersede the single-point spectral
-> peak above for any question about loop margin. The headline: **post-layout the
-> VCO cannot reach the carrier the loop needs** - it would take V<sub>CTRL</sub> =
-> 1.405 V against a 1.2 V supply. The implied tank capacitance is +56 fF and
-> constant across the range, which is what a fixed interconnect parasitic looks
-> like. Full method, the three deck defects fixed on the way, and the agreement
-> with the archived decks are in
-> [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md). Note this
-> is a **block** measurement: the integrated top level has never been
-> post-layout simulated, so "the loop cannot lock" is inference, not a result.
->
-> The LC-VCO rows are quoted at the deck's own operating point rather than at
-> V<sub>ctrl</sub> = 0.6 V as before, which is why the absolute frequencies differ from
-> the older table. The **−60 MHz shift is the same**, and it was cross-checked by
-> re-extracting the core with Magic 8.3.685: the fresh netlist has 700 parasitic
-> resistors against the archived 1526, and lands on the identical frequency.
+**Why the charge-pump + loop-filter rows moved** from the values this table used to
+carry (`CTRL` peak 1.176 V, supply 102.5 µA). `simulations/tb_CP_LF.spice` was
+re-netlisted on 2026-12-22 onto the as-fabricated pump and the **fifth-order** filter,
+so both columns now describe a different filter from the one measured in September.
+The pre- and post-layout sides are consistent with each other; neither is comparable
+with the older numbers.
 
-> [!NOTE]
-> **The `PFD_CP_LF` rows (‡) deliberately use the old filter on both sides.** The
-> extracted GDS carries the pre-revision third-order loop filter, while today's
-> integrated netlist carries the revised fifth-order one. Comparing those directly
-> would change the filter and the parasitics in one step and credit the whole
-> difference to parasitics - the error that produced the retracted "matching is worth
-> roughly 10 dB" claim. The pre-layout side is therefore composed from git commit
-> `9de86e7` (2026-09-26), the last netlist whose filter matched the drawn layout, by
-> [`scripts/mk_pfdcplf_pre.py`](scripts/mk_pfdcplf_pre.py), which verifies six device
-> signatures against [`spice/PFD_CP_LF.spice`](spice/PFD_CP_LF.spice) and writes nothing
-> if any fails. The revised filter has never been laid out at composite level, so it
-> cannot be extracted - it does not fit the die (see §8).
->
-> **The divider's shipped-channel rows report a sequence match, not an average.** A
-> fractional-N divider only averages to 244.8 over a full modulator cycle of fifteen
-> output periods; the post-layout run spans nine. So N = 244.800000 is **not** measured
-> post-layout. What is measured is that the per-period divide sequence is identical to
-> the pre-layout run to about four parts per million, which implies the same average.
-> The pre-layout run does span a full cycle and gives 244.800039, +0.16 ppm from target.
+The post-layout charge-pump row is also the re-run on a **corrected extraction**: the
+archived netlist had gone stale against a 2026-12-20 layout change and still carried a
+pump NMOS at the superseded 35.5 µm size. See
+[`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md). The correction
+moved the result by under 0.5 mV.
+
+The VCO's full post-layout tuning curve, the margin against the carrier and the measured tank parasitic are in [§9.8](#pex_vco), which is where that comparison belongs; only the single-point spectral peak is quoted here.
+
+The LC-VCO rows are quoted at the deck's own operating point rather than at
+V<sub>ctrl</sub> = 0.6 V as before, which is why the absolute frequencies differ from
+the older table. The **−60 MHz shift is the same**, and it was cross-checked by
+re-extracting the core with Magic 8.3.685: the fresh netlist has 700 parasitic
+resistors against the archived 1526, and lands on the identical frequency.
+
+**The `PFD_CP_LF` rows (‡) deliberately use the old filter on both sides.** The
+extracted GDS carries the pre-revision third-order loop filter, while today's
+integrated netlist carries the revised fifth-order one. Comparing those directly
+would change the filter and the parasitics in one step and credit the whole
+difference to parasitics - the error that produced the retracted "matching is worth
+roughly 10 dB" claim. The pre-layout side is therefore composed from git commit
+`9de86e7` (2026-09-26), the last netlist whose filter matched the drawn layout, by
+[`scripts/mk_pfdcplf_pre.py`](scripts/mk_pfdcplf_pre.py), which verifies six device
+signatures against [`spice/PFD_CP_LF.spice`](spice/PFD_CP_LF.spice) and writes nothing
+if any fails. The revised filter has never been laid out at composite level, so it
+cannot be extracted - it does not fit the die (see §8).
+
+**The divider's shipped-channel rows report a sequence match, not an average.** A
+fractional-N divider only averages to 244.8 over a full modulator cycle of fifteen
+output periods; the post-layout run spans nine. So N = 244.800000 is **not** measured
+post-layout. What is measured is that the per-period divide sequence is identical to
+the pre-layout run to about four parts per million, which implies the same average.
+The pre-layout run does span a full cycle and gives 244.800039, +0.16 ppm from target.
 
 The blocks agree within a few percent wherever the quantity is a level or a frequency.
 The larger percentages (`DN` average, the PFD supply current) are differences of a few tens of
@@ -1620,8 +1593,29 @@ sweep reproduces the paper's tuning curve - 2.40 GHz at 0.39 V and 2.48 GHz at 1
 every control voltage. With V<sub>CTRL</sub> limited to 1.2 V the extracted VCO reaches 2.4256 GHz, so it
 cannot cover the top of the 2.40 - 2.48 GHz band, and the higher division ratios of the
 240 - 248 range are out of reach. This revision keeps the layout as taped out. A frequency
-recovery would need about 5 % less tank capacitance (≈ 55 - 60 fF, estimated from the 1/√C
-scaling), which is a schematic and layout change and is left to a later revision.
+recovery would need about 5 % less tank capacitance, which is a schematic and layout
+change and is left to a later revision.
+
+**Re-measured as a tuning curve, 2026-12-27.** The sweep above was repeated on both
+netlists with the same integration method (`gear`), the same startup condition and one
+extraction defect corrected - Magic had dropped `wfeed=10.0e-6` from the MIM tank
+capacitor, so the model silently used its 2 µm default. Results agree with the table
+above to about 1 MHz, and sharpen two things:
+
+- **The tank parasitic is +56 fF and constant to 0.5 fF** across all five bias points,
+  where it had been an estimate inferred from 1/√C scaling. A single fixed capacitance
+  reproduces every point, which is what interconnect should look like and is strong
+  evidence the shift is physical rather than numerical.
+- **The shortfall against the loop's carrier is −21.7 MHz.** The extracted VCO reaches
+  2.4263 GHz at the 1.210 V rail against the 2.448019 GHz the locked loop needs; the
+  pre-layout design clears it by +43.8 MHz. Reaching the carrier post-layout would take
+  V<sub>CTRL</sub> = 1.405 V, which does not exist on a 1.2 V supply.
+
+This is a **block** measurement. The closed-loop PLL has never been simulated on the
+extracted netlist, so "the loop would not lock" is inference from a block result, not a
+result in itself. Method, the three deck defects found and fixed, and the agreement with
+the archived decks are in
+[`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md).
 
 Data and plots: [`vco_tuning_pre.csv`](xschem/top-pll/simulations/vco_tuning_pre.csv),
 [`vco_tuning_post.csv`](xschem/top-pll/simulations/vco_tuning_post.csv) and
@@ -1735,9 +1729,8 @@ Build output is not tracked at all: LibreLane `runs/`, Verilator `obj_dir/`, `*.
 `*.raw`, `*.vcd` and KLayout `backups/` are all gitignored, which is why
 [`make cosim-v1`](#quickstart) is needed once per clone.
 
-> [!NOTE]
-> **Windows users:** clone with `git clone -c core.longpaths=true ...` - some archived
-> paths approach the 260-character limit and checkout otherwise fails partway.
+**Windows users:** clone with `git clone -c core.longpaths=true ...` - some archived
+paths approach the 260-character limit and checkout otherwise fails partway.
 
 [Return to top](#toc)
 
