@@ -270,12 +270,23 @@ Phase margin stays above 53° everywhere and charge-pump matching holds within
 limit that actually bites. Frequency reachable with V<sub>CTRL</sub> at the
 1.2 V rail, against the 2.448019 GHz carrier the locked loop needs:
 
-| corner | f at the rail | margin | K<sub>VCO</sub> |
-|---|---:|---:|---:|
-| typ | 2.5061 GHz | +58 MHz | 122.3 MHz/V |
-| cap_wcs, 27 °C | 2.4259 GHz | **−22 MHz** | 111.7 MHz/V |
-| slow, 27 °C | 2.4418 GHz | **−6 MHz** | 103.7 MHz/V |
-| slow, −40 °C | 2.4462 GHz | **−2 MHz** | 98.5 MHz/V |
+| corner | pre-layout | margin | post-layout | margin | tank ∆C |
+|---|---:|---:|---:|---:|---:|
+| typ | 2.4918 GHz | **+43.8 MHz** | 2.4263 GHz | **−21.7 MHz** | +55.8 fF |
+| slow, −40 °C | 2.4326 GHz | −15.4 MHz | 2.3742 GHz | −73.8 MHz | +53.3 fF |
+| slow, 27 °C | 2.4282 GHz | −19.8 MHz | 2.3688 GHz | −79.2 MHz | +54.5 fF |
+| cap_wcs, 27 °C | 2.4129 GHz | −35.1 MHz | 2.3531 GHz | **−94.9 MHz** | +56.0 fF |
+
+Both columns are `gear` integration, measured 2026-12-27. **Only the typical
+corner clears the carrier, and only before layout.** Post-layout every corner is
+negative, typical included. The parasitic costs a near-constant 58 - 66 MHz
+whatever the corner, and the implied tank capacitance is +53 to +56 fF
+throughout - one fixed capacitance, which is what interconnect should look like.
+
+These supersede an earlier table that used ngspice's default trapezoidal rule.
+That is worth a uniform −13.0 to −14.3 MHz across all four corners, so the old
+figures (typ +58, cap_wcs −22, slow27 −6, slow40 −2 MHz) were optimistic by
+about 14 MHz each; the sign of every corner is unchanged.
 
 A negative margin means the VCO cannot reach the carrier even with
 V<sub>CTRL</sub> pinned at the supply, so the loop cannot lock. **Worst-case
@@ -286,6 +297,15 @@ saturates at the rail with the detector asserting UP 50 % of the time and
 CLK_FB 63.7 kHz short of the reference. The nine-row table above presumes a
 lock point exists; at `cap_wcs` none does. Full record in
 [`analysis/loop/CORNER_TUNING_RANGE.md`](analysis/loop/CORNER_TUNING_RANGE.md).
+
+The post-layout column makes this worse rather than different: with the
+extracted netlist **no corner reaches the carrier, typical included**. That is
+a block-level measurement and the closed-loop PLL has never been simulated on
+the extracted netlist, so it predicts rather than demonstrates a lock failure -
+but the pre-layout prediction at `cap_wcs` was confirmed by exactly such a
+transient, which is some reason to take it seriously. See
+[§9.8](#pex_vco) for the full tuning curves and the three extraction defects
+corrected before measuring.
 
 **Monte Carlo has not been run on this design.** Every corner figure here is a
 process-corner result; random device mismatch needs a Monte Carlo sweep, and

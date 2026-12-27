@@ -25,6 +25,23 @@ over-stress well outside spec, and cold in fact helps by 4.4 MHz.
 >
 > Run the post-layout sweep with `--jobs 1`; the default 6 oversubscribes an
 > ordinary laptop badly.
+>
+> **Both sides measured on `gear`, 2026-12-27.** Frequency at the 1.210 V rail
+> against the 2.448019 GHz carrier:
+>
+> | corner | pre-layout | margin | post-layout | margin | tank dC |
+> |---|---:|---:|---:|---:|---:|
+> | typ | 2.4918 GHz | +43.8 MHz | 2.4263 GHz | -21.7 MHz | +55.8 fF |
+> | slow, -40 C | 2.4326 GHz | -15.4 MHz | 2.3742 GHz | -73.8 MHz | +53.3 fF |
+> | slow, 27 C | 2.4282 GHz | -19.8 MHz | 2.3688 GHz | -79.2 MHz | +54.5 fF |
+> | cap_wcs, 27 C | 2.4129 GHz | -35.1 MHz | 2.3531 GHz | -94.9 MHz | +56.0 fF |
+>
+> The table in section 2 below uses ngspice's default trapezoidal rule, which
+> reads **13.0 to 14.3 MHz high at every corner** against `gear`. The offset is
+> uniform, so the ranking and the sign of each corner are unaffected, but the
+> absolute margins there are optimistic by about 14 MHz. The parasitic itself
+> costs a near-constant 58-66 MHz whatever the corner, and +53 to +56 fF of
+> tank capacitance - one fixed capacitance explains all four corners.
 
 ## 1. What the integrated run did
 
