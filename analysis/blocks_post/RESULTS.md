@@ -28,6 +28,17 @@ Wall time and peak memory: `tb_BGR_PEX` 3.5 s / 88 MB, `tb_CP_LF_PEX` 785 s /
 1842 MB, `tb_PHASE_FREQ_DET_PEX` 1.0 s / 27 MB, `LC_VCO_PEX_tb` 107 s / 33 MB.
 All exit 0, no convergence failures.
 
+> [!NOTE]
+> **The `PHASE_FREQ_DET` rows above overstate the change.** Converted from DC
+> averages to pulse widths, UP's pulse grows 118.5 ps and DN's grows 112.9 ps -
+> the same slowed reset loop - so the *difference* the charge pump integrates
+> moves only **+5.6 ps, or 0.28 %**. The +34.1 % is that 113 ps measured against
+> DN's small baseline; the identical shift on UP reads as +1.2 %. The +22.1 %
+> supply current is extracted interconnect charged at the testbench's 100 MHz,
+> ten times the real reference rate. Measured and derived in
+> [`../fracspur/FINDINGS.md`](../fracspur/FINDINGS.md) result 11. There is no
+> detector defect here.
+
 ### The two results worth acting on
 
 **The VCO loses 60 MHz.** That is by far the largest post-layout shift here, and

@@ -579,6 +579,65 @@ this one has no explanation attached, so it is the one worth reopening if the
 spur is ever revisited.  **Do not reinstate the claim that lowering f_c helps.**
 
 
+## Result 11: the detector's own timing is linear - the compression is all pump
+
+2026-12-27.  `pfd_timing.sh`, `pfd_timing.csv`.
+
+Result 9 measured `PHASE_FREQ_DET` **and** `CHARGE_PUMP` together and found a
+5.8x gain variation, attributing it to a fixed switching charge.  This sweeps
+the detector *alone* over the same ±2 ns, so the attribution can be checked
+rather than argued.  13 points, UP and DN pulse widths recovered from their DC
+averages over exactly three reference periods.
+
+| | measured |
+|---|---:|
+| gain, -2.0 to -0.5 ns | **1.0003** |
+| gain, +0.5 to +2.0 ns | **1.0002** |
+| gain, -0.2 to +0.2 ns | 1.0144 |
+| gain, -0.05 to +0.05 ns | 1.0280 |
+| offset at zero phase error | +17.4 ps |
+| offset range across ±2 ns | +14.2 to +22.0 ps |
+
+**The detector converts phase error to pulse-width difference with unity gain to
+within 3 %, everywhere.**  Against the 5.8x of detector + pump, that settles it:
+the compressive near-lock gain of result 9 is produced entirely by the charge
+pump's switching charge.  No part of it is detector timing.  There is no dead
+zone - the narrowest pulse measured is 329 ps, far above any reset-loop limit -
+and the characteristic is monotonic across the whole range.
+
+What the detector does contribute is a **12.3 ps asymmetry between the two reset
+pulses**: with only one input leading, UP's pulse is 341.8 ps and DN's is
+329.5 ps.  That is architectural and visible in the netlist.  `x1` takes UP from
+the flop's `Q_N`, one inverter from the internal node; `x2` takes DN from `Q`,
+which is two.  Both NAND reset inputs come off `Q`, so the reset path itself is
+symmetric - only the outputs are not.  UP is active low because it drives a PMOS
+gate in the pump and DN is active high because it drives an NMOS, so this
+asymmetry is forced by the pump's input convention and cannot be removed without
+an extra inverter in one path.  At 12.3 ps against the +179.8 ps lock point of
+result 9 it is not worth the attempt.
+
+### The post-layout numbers are a small-denominator artifact
+
+`analysis/blocks_post/RESULTS.md` records extraction moving `up_avg` by
+-14.2 mV and `dn_avg` by **+34.1 %**, which reads as the detector getting much
+worse.  Converted to pulse widths it is one effect, not two:
+
+| | pre-layout | post-layout | change |
+|---|---:|---:|---:|
+| t_UP (low) | 2.3648 ns | 2.4834 ns | **+118.5 ps** |
+| t_DN (high) | 0.3312 ns | 0.4441 ns | **+112.9 ps** |
+| net, t_UP - t_DN | 2.0336 ns | 2.0393 ns | **+5.6 ps** |
+
+Both pulses widen by the same 115 ps - the extracted reset loop is that much
+slower - and the **difference**, which is what the pump integrates, moves
+0.28 %.  The +34.1 % is the same 113 ps expressed against DN's small baseline;
+on UP the identical shift reads as +1.2 %.  The +22.1 % supply current is
+likewise the extracted interconnect being charged at the testbench's 100 MHz,
+ten times the real reference rate.
+
+**There is no post-layout detector defect to fix.**
+
+
 ## Files
 
 | file | what it is |
@@ -604,3 +663,4 @@ spur is ever revisited.  **Do not reinstate the claim that lowering f_c helps.**
 | `lf_optimise.py`, `FILTER_FINAL.md` | the constrained filter search and its negative result |
 | `fc_tradeoff.py` | result 10: loop bandwidth vs the fractional tone, and the pump current each f_c needs |
 | `simulations/_int_lowbw.spice` | result 10: the reduced-pump 100 µs deck (scratch, gitignored) |
+| `pfd_timing.sh`, `pfd_timing.csv` | result 11: the detector alone over ±2 ns, 13 points - separates detector timing from pump charge |
