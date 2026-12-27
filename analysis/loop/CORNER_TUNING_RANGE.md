@@ -11,6 +11,21 @@ range**, with nominal transistors and nominal resistors.  It is not a
 cold-corner effect; the −40 °C transient that first exposed it is itself an
 over-stress well outside spec, and cold in fact helps by 4.4 MHz.
 
+> [!IMPORTANT]
+> **This study holds the layout ideal.** `kvco_corners.py` grew a `--pex` mode on
+> 2026-12-27 and the same sweep on the Magic-extracted core, with the EM inductor
+> attached externally, is **60-65 MHz lower at every bias point** - +56 fF of
+> interconnect capacitance on the tank, constant across the range. At the typical
+> corner the extracted VCO reaches only 2.4263 GHz at the 1.210 V rail, 21.7 MHz
+> **short** of the 2.448019 GHz carrier. So the capacitance limit found below at
+> `cap_wcs` is not the only one: nominal capacitance with the real layout is
+> already insufficient, and the two stack. See "The VCO post-layout, measured as a
+> tuning curve" in
+> [`analysis/blocks_post/RESULTS.md`](../blocks_post/RESULTS.md).
+>
+> Run the post-layout sweep with `--jobs 1`; the default 6 oversubscribes an
+> ordinary laptop badly.
+
 ## 1. What the integrated run did
 
 Deck is `simulations/LC_VCO_FPLL_tb.spice` with seven lines changed: `mos_ss`

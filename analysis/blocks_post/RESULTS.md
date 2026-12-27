@@ -171,7 +171,10 @@ Reproduce with `analysis/blocks_post/divratio.py`.
 
 ### The two results worth acting on
 
-**The VCO loses 60 MHz.** That is by far the largest post-layout shift here, and
+**The VCO loses 60 MHz.** Now measured across the tuning range rather than at
+one point - see "The VCO post-layout, measured as a tuning curve" below, which
+supersedes this paragraph's single number and settles the loop-margin question
+it leaves open. That is by far the largest post-layout shift here, and
 it lands on the one parameter that is already short of margin. The corner work
 in `analysis/loop/CORNER_TUNING_RANGE.md` found the typical corner carrying only
 about +49 MHz of tuning headroom at the 1.2 V rail, and the loop failing to lock
@@ -330,6 +333,134 @@ so this does not threaten the design.
 > between a composed netlist and an extracted one, so probing anything else
 > would compare two different nodes. This bounds the block at its terminals,
 > which is what it is for.
+
+## The VCO post-layout, measured as a tuning curve (2026-12-27)
+
+The earlier table reports a single post-layout VCO number, -60.0 MHz at one bias
+point, and flags it as the result worth acting on. This is that measurement done
+properly: the same five bias points on both netlists, the same integration
+method, the same startup condition, and the extraction's one parameter error
+corrected. **No VCO device is modified.** The flow is the only one available -
+Magic cannot extract a spiral inductor, so `LC_VCO_NOIND` is extracted without
+it and the EM-derived `spice/4nH_INDUCTOR.spice` is attached externally.
+
+Method: `analysis/loop/kvco_corners.py --pex --gear`, `tran 10p 400n 200n`,
+interpolated edge count over the settled window, typical corner, 27 C.
+
+| V_CTRL | pre-layout | post-layout | shift | implied dC on tank |
+|---:|---:|---:|---:|---:|
+| 0.600 V | 2.4160 GHz | 2.3556 GHz | -60.4 MHz | +56.3 fF |
+| 0.800 V | 2.4380 GHz | 2.3763 GHz | -61.7 MHz | +56.0 fF |
+| 0.839 V | 2.4429 GHz | 2.3809 GHz | -62.0 MHz | +56.0 fF |
+| 1.000 V | 2.4644 GHz | 2.4010 GHz | -63.4 MHz | +55.8 fF |
+| 1.210 V | 2.4918 GHz | 2.4263 GHz | -65.5 MHz | +55.8 fF |
+| K_VCO | 120.9 MHz/V | 111.4 MHz/V | -7.9 % | |
+
+**The implied capacitance is constant at +56 fF across the whole range**, while
+the frequency shift grows from -60 to -65 MHz. That is the signature of a fixed
+parasitic capacitance rather than anything bias-dependent: a fixed dC moves a
+higher frequency further, and 1/(2*pi*sqrt(LC)) reproduces all five rows off one
+number. The 7.9 % drop in K_VCO is the same effect - a larger fixed capacitance
+dilutes the varactor's share of the tank.
+
+### The consequence, stated carefully
+
+| | f at the 1.210 V rail | margin vs 2.448019 GHz |
+|---|---:|---:|
+| pre-layout | 2.4918 GHz | **+43.8 MHz** |
+| post-layout | 2.4263 GHz | **-21.7 MHz** |
+
+**At the typical corner the extracted VCO cannot reach the carrier the loop
+needs.** Reaching 2.448019 GHz would take V_CTRL = 1.405 V, extrapolating at
+111.4 MHz/V; the supply is 1.2 V, so that voltage does not exist on this chip.
+The pre-layout design clears the target by 43.8 MHz and the parasitics spend all
+of it and 21.7 MHz more.
+
+What this does **not** establish is that the fabricated loop fails to lock. The
+integrated top level has never been post-layout simulated and is out of scope,
+so the loop-level consequence is inference from a block measurement. It is
+consistent with, and sharper than, the capacitance limit `CORNER_TUNING_RANGE.md`
+found at `cap_wcs` - that was worst-case capacitance at nominal layout, this is
+nominal capacitance with extracted layout, and they stack.
+
+### Three deck defects found on the way, all fixed
+
+**1. `wfeed` was lost in extraction.** The schematic and `spice/LC_VCO.spice`
+both set `wfeed=10.0e-6` on the `cap_rfcmim` tank capacitor. Magic cannot infer
+it from geometry, so the extracted netlist omitted it and the model fell back to
+its 2e-6 default:
+
+| | extracted default | schematic |
+|---|---:|---:|
+| C_ox | 7.8167 fF | 8.4967 fF |
+| R_mim | 0.6014 ohm | **0.2169 ohm** |
+| L_feed | 6.519 pH | 3.503 pH |
+
+Worth only -0.78 MHz, and in the direction that made the *uncorrected* netlist
+read high - so it was never the explanation for the 60 MHz. The 2.8x series
+resistance error was costing tank Q for no reason. Restored in
+`LC_VCO_NOIND.pex_sim.spice`, which is already a documented hand-made simulation
+copy; the header records both edits. **Re-extracting that file drops this
+again.**
+
+**2. The extracted core does not self-start.** With `gmin` stepping, true `gmin`
+stepping and source stepping all failing, ngspice's transient op lands on the
+exactly balanced equilibrium of a noiseless differential pair and stays there -
+FOUT sat flat at 1.1168 V for a full 400 ns, reporting "no oscillation". The
+archived decks never hit this because they ramp V_CTRL 0.4 -> 0.8 V and the ramp
+itself kicks the tank; but that pins the bias at 0.8 V and so cannot sweep. The
+sweep decks now carry a 200 ps, 100 uA differential current pulse that is over by
+1.2 ns. **Verified inert**: pre-layout reads 2.4429 GHz at 0.839 V with and
+without it, identically.
+
+**3. The inductor is wired in opposite orientations in the two archived decks.**
+The EM model is not symmetric between its terminals - the port self-terms differ
+by 10 %, which is the real spiral's underpass. The pre-layout cell wires it
+`OUTn OUTp`, the archived `LC_VCO_PEX_tb.spice` wires it `OUTp OUTn`. This was a
+genuine risk to the comparison and turns out **not to be material**: see the
+cross-check below, which bounds it under 0.4 MHz. The sweep decks use the
+pre-layout orientation on both sides.
+
+### Why these numbers can be trusted
+
+Two confounds were checked and one was real:
+
+- **Integration method matters more than expected.** `gear` against the default
+  trapezoidal rule moves the pre-layout answer by -13.8 MHz on its own
+  (2.4567 -> 2.4429 GHz at 0.839 V). Had the two archived decks differed in
+  method, a fifth of the 60 MHz would have been an artifact. **Both set
+  `method=gear`**, so the archived comparison is clean on that axis, and
+  everything above is `gear` on both sides.
+- **Both archived numbers are at V_CTRL = 0.800 V.** Both decks use the
+  identical `PULSE(0.4 0.8 10n 90n 1n 1s 2s)` with `tran 10p 500n 100n`, so
+  V_CTRL is constant at 0.8 V across the entire measured window. The archived
+  -60 MHz is a like-for-like comparison, which could not be assumed before.
+
+Agreement with the archived decks at that bias point:
+
+| | this sweep | archived deck | difference |
+|---|---:|---:|---:|
+| pre-layout | 2.4380 GHz | 2.437439 GHz | +0.56 MHz |
+| post-layout | 2.3763 GHz | 2.377439 GHz | -1.14 MHz |
+
+Of the post-layout -1.14 MHz, the `wfeed` correction accounts for -0.78 MHz,
+leaving -0.36 MHz for inductor orientation and the shorter window. The
+pre-layout sweep also reproduces `CORNER_TUNING_RANGE.md` exactly on
+trapezoidal: 2.456718 GHz against its 2.4567 at the same point.
+
+Reproduce with:
+
+```bash
+cd analysis/loop
+python3 kvco_corners.py       --corners typ --volts 0.600,0.800,0.839,1.000,1.210 --jobs 1 --gear
+python3 kvco_corners.py --pex --corners typ --volts 0.600,0.800,0.839,1.000,1.210 --jobs 1 --gear
+```
+
+> **Use `--jobs 1`.** ngspice spawns about seven OpenMP threads per process, so
+> the default `--jobs 6` oversubscribes an ordinary laptop badly - a point that
+> takes 18 s alone took 11 m 54 s with two running, burning 81 minutes of CPU
+> for 36 seconds of work. Sequential is both faster and leaves the machine
+> usable.
 
 ## What this does and does not cover
 

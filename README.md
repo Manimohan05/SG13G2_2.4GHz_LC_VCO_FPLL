@@ -1492,6 +1492,10 @@ layout; see the note below the table.
 | | Peak level | −2.724 dB | −3.464 dB | −0.740 dB |
 | | Output swing (`OUTp`) † | 0.769 V<sub>pp</sub> | 0.749 V<sub>pp</sub> | −2.6 % |
 | | Supply power † | 0.93 mW | 1.00 mW | +8.6 % |
+| | f at the 1.210 V rail ‡‡ | 2.4918 GHz | 2.4263 GHz | **−65.5 MHz** |
+| | margin vs the 2.448019 GHz carrier ‡‡ | **+43.8 MHz** | **−21.7 MHz** | carrier unreachable |
+| | K<sub>VCO</sub> ‡‡ | 120.9 MHz/V | 111.4 MHz/V | −7.9 % |
+| | implied parasitic C on the tank ‡‡ | — | — | **+56 fF, constant over the range** |
 | ∆Σ modulator + divider (2.4 GHz, 1.2 V clock) | Output period (division ratio) | 103.3350 ns (248.0020) | 103.3350 ns (248.0020) | **0 ps** |
 | | Output latency, first edge | 78.7220 ns | 79.4711 ns | **+749 ps** |
 | | Duty cycle | 49.9655 % | 49.9562 % | −0.0093 pt |
@@ -1511,6 +1515,19 @@ layout; see the note below the table.
 > pump NMOS at the superseded 35.5 µm size. See
 > [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md). The correction
 > moved the result by under 0.5 mV.
+>
+> **The ‡‡ rows are the tuning-curve measurement**, five bias points on both
+> netlists with the same integration method, the same startup kick and the
+> extraction's lost `wfeed` restored. They supersede the single-point spectral
+> peak above for any question about loop margin. The headline: **post-layout the
+> VCO cannot reach the carrier the loop needs** - it would take V<sub>CTRL</sub> =
+> 1.405 V against a 1.2 V supply. The implied tank capacitance is +56 fF and
+> constant across the range, which is what a fixed interconnect parasitic looks
+> like. Full method, the three deck defects fixed on the way, and the agreement
+> with the archived decks are in
+> [`analysis/blocks_post/RESULTS.md`](analysis/blocks_post/RESULTS.md). Note this
+> is a **block** measurement: the integrated top level has never been
+> post-layout simulated, so "the loop cannot lock" is inference, not a result.
 >
 > The LC-VCO rows are quoted at the deck's own operating point rather than at
 > V<sub>ctrl</sub> = 0.6 V as before, which is why the absolute frequencies differ from

@@ -1,4 +1,11 @@
 * Simulation copy of LC_VCO_NOIND.pex.spice: the four N-lines (sg13_hv_svaricap) are replaced by two Xvar instances (G1 W G2 bn) so ngspice can bind the PDK subcircuit.
+* Second hand edit (2026-12-27): wfeed=10.0e-6 restored on the X79 MIM cap.
+* Magic cannot infer wfeed from geometry, so the extraction dropped it and the
+* model silently fell back to its 2e-6 default.  The schematic and
+* spice/LC_VCO.spice both specify 10.0e-6.  Effect of the default: C_ox 7.8167
+* instead of 8.4967 fF (-0.78 MHz, i.e. the uncorrected netlist read HIGH) and
+* R_mim 0.6014 instead of 0.2169 ohm, a 2.8x series-resistance error that costs
+* tank Q.  Do not regenerate this file without re-applying both edits.
 * NGSPICE file created from LC_VCO_NOIND.ext - technology: ihp-sg13g2
 
 .subckt LC_VCO_NOIND OUTp OUTn FOUT VCTRL VBGR GND VDD
@@ -77,7 +84,7 @@ X74 a_22432_9659# OUTn VDD VDD sg13_lv_pmos ad=0.285p pd=1.88u as=0.285p ps=1.88
 X75 GND.t57 a_12790_2770# a_17580_450# GND.t60 sg13_lv_nmos ad=1.824p pd=9.98u as=1.824p ps=9.98u w=9.6u l=1u
 X77 FOUT OUTp VDD VDD sg13_lv_pmos ad=0.285p pd=1.88u as=0.285p ps=1.88u w=1.5u l=0.13u
 X78 a_17580_450# a_12790_2770# GND.t70 GND.t69 sg13_lv_nmos ad=1.824p pd=9.98u as=1.824p ps=9.98u w=9.6u l=1u
-X79 OUTn OUTp GND cap_rfcmim l=21.9u w=21.9u
+X79 OUTn OUTp GND cap_rfcmim l=21.9u w=21.9u wfeed=10.0e-6
 X80 a_22432_9659# OUTn GND.t1 GND.t0 sg13_lv_nmos ad=0.51p pd=3.68u as=0.51p ps=3.68u w=1.5u l=0.13u
 X81 a_17580_450# a_12790_2770# GND.t24 GND.t23 sg13_lv_nmos ad=1.824p pd=9.98u as=1.824p ps=9.98u w=9.6u l=1u
 X82 GND.t32 a_12790_2770# a_17580_450# GND.t33 sg13_lv_nmos ad=1.824p pd=9.98u as=1.824p ps=9.98u w=9.6u l=1u
