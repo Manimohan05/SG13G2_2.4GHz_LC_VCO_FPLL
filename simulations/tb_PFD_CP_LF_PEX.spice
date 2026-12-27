@@ -1,0 +1,46 @@
+* PFD_CP_LF - phase detector + charge pump + loop filter, as fabricated.
+*
+* Post-layout side.  Magic RC extraction of gds/blocks/PFD_CP_LF.gds,
+* archived September 2026: 212 devices, 16515 parasitic R, 611 parasitic C.
+*
+* The pre- and post-layout decks are identical except for the two lines that
+* name the netlist and the subcircuit.  Only VCTRL and the supply current are
+* probed: internal node names differ between the two netlists, so probing them
+* would make the pair incomparable.
+*
+* Stimulus: CLK_IN and CLK_FB both 10 MHz, CLK_FB lagging by 2 ns, so UP stays
+* wide and V_CTRL ramps.  2 ns is the same offset the PHASE_FREQ_DET block deck
+* uses.  Net charge is about 51 uA x 2 ns = 102 fC per reference cycle, which
+* over 60 cycles moves V_CTRL roughly 100 mV - measurable, and far from either
+* rail, so the ramp rate is the pump current and not a saturation artifact.
+*
+* Run from this directory:  ngspice -b $(basename $0 .sh)
+
+V1 VDD GND 1.2
+VBGR VBGR GND 0.6
+VCLKIN CLK_IN GND PULSE(0 1.2 0  1n 1n 49n 100n)
+VCLKFB CLK_FB GND PULSE(0 1.2 2n 1n 1n 49n 100n)
+
+x1 VCTRL VBGR CLK_IN CLK_FB VDD GND PFD_CP_LF_PEX
+
+.option temp = 27
+.options rshunt=1.0e12
+.save v(CLK_IN) v(CLK_FB) v(VCTRL) i(V1)
+
+.control
+  tran 1n 6u
+  meas tran ctrl_1u  find v(VCTRL) at=1u
+  meas tran ctrl_6u  find v(VCTRL) at=6u
+  meas tran ctrl_max max v(VCTRL)
+  meas tran ctrl_min min v(VCTRL)
+  meas tran idd      avg i(V1) from=1u to=6u
+  write tb_PFD_CP_LF_PEX.raw
+.endc
+
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerRES.lib res_typ
+.lib cornerCAP.lib cap_typ
+.include ../pex/PFD_CP_LF__PFD_CP_LF/magic_RC/PFD_CP_LF.pex.spice
+.GLOBAL VDD GND
+.end

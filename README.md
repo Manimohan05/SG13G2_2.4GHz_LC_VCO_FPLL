@@ -1464,10 +1464,12 @@ run). Conditions: V<sub>DD</sub> = 1.2 V, 27 °C, typical corner, ngspice. Each 
 schematic (`tb_<BLOCK>.sch` and `tb_<BLOCK>_PEX.sch`) whose waveform viewer shows the same
 signals as its ngspice popup plots.
 
-**Re-measured 2026-12-26.** Both sides were re-run from scratch on the decks as they
+**Re-measured 2026-12-26**, with the `PFD_CP_LF` and divider rows added 2026-12-27. Both sides were re-run from scratch on the decks as they
 now stand - pre-layout in [`analysis/blocks_final/`](analysis/blocks_final/), post-layout
 in [`analysis/blocks_post/`](analysis/blocks_post/). Rows marked † were not re-run and
-carry their original 2026-09 values.
+carry their original 2026-09 values. Rows marked ‡ compare the **pre-revision
+third-order** loop filter on both sides, because that is the filter in the drawn
+layout; see the note below the table.
 
 | Block | Metric | Pre-layout | Post-layout | Difference |
 |-------|--------|-----------:|------------:|-----------:|
@@ -1482,12 +1484,19 @@ carry their original 2026-09 values.
 | | `CTRL` minimum | 4.019 mV | 5.333 mV | +1.31 mV |
 | | `VCP` peak | 1.20868 V | 1.20811 V | −0.57 mV |
 | | Supply current | 104.752 µA | 104.584 µA | −0.168 µA (−0.16 %) |
-| PFD + charge pump + loop filter (`PFD_CP_LF`) † | `VCTRL` after 300 ns | 0.892 V | 0.877 V | −1.8 % |
+| PFD + charge pump + loop filter (`PFD_CP_LF`) ‡ | `VCTRL` at 6 µs | 406.348 mV | 401.348 mV | −5.00 mV (−1.23 %) |
+| | `VCTRL` peak | 442.989 mV | 431.936 mV | −11.05 mV (−2.49 %) |
+| | Integrating slope, 1-6 µs | 46.285 mV/µs | 44.888 mV/µs | **−3.02 %** |
+| | Supply current | 110.461 µA | 111.057 µA | +0.60 µA (+0.54 %) |
 | LC-VCO (with the EM-extracted inductor) | Spectral peak | 2.437439 GHz | **2.377439 GHz** | **−60.0 MHz (−2.46 %)** |
 | | Peak level | −2.724 dB | −3.464 dB | −0.740 dB |
 | | Output swing (`OUTp`) † | 0.769 V<sub>pp</sub> | 0.749 V<sub>pp</sub> | −2.6 % |
 | | Supply power † | 0.93 mW | 1.00 mW | +8.6 % |
-| ∆Σ modulator + divider (2.4 GHz, 1.2 V clock) | Output period (division ratio) | 103.334 ns (248.0) | 103.335 ns (248.0) | 0.0 % |
+| ∆Σ modulator + divider (2.4 GHz, 1.2 V clock) | Output period (division ratio) | 103.3350 ns (248.0020) | 103.3350 ns (248.0020) | **0 ps** |
+| | Output latency, first edge | 78.7220 ns | 79.4711 ns | **+749 ps** |
+| | Duty cycle | 49.9655 % | 49.9562 % | −0.0093 pt |
+| | At the shipped channel, N = 244.8: per-period divide sequence | 248/240 pattern | identical | **< 1e-3 per period** |
+| | At the shipped channel: output latency | — | — | **+745.1 ps, spread 0.5 ps** |
 
 > [!NOTE]
 > **Why the charge-pump + loop-filter rows moved** from the values this table used to
@@ -1509,18 +1518,44 @@ carry their original 2026-09 values.
 > re-extracting the core with Magic 8.3.685: the fresh netlist has 700 parasitic
 > resistors against the archived 1526, and lands on the identical frequency.
 
+> [!NOTE]
+> **The `PFD_CP_LF` rows (‡) deliberately use the old filter on both sides.** The
+> extracted GDS carries the pre-revision third-order loop filter, while today's
+> integrated netlist carries the revised fifth-order one. Comparing those directly
+> would change the filter and the parasitics in one step and credit the whole
+> difference to parasitics - the error that produced the retracted "matching is worth
+> roughly 10 dB" claim. The pre-layout side is therefore composed from git commit
+> `9de86e7` (2026-09-26), the last netlist whose filter matched the drawn layout, by
+> [`scripts/mk_pfdcplf_pre.py`](scripts/mk_pfdcplf_pre.py), which verifies six device
+> signatures against [`spice/PFD_CP_LF.spice`](spice/PFD_CP_LF.spice) and writes nothing
+> if any fails. The revised filter has never been laid out at composite level, so it
+> cannot be extracted - it does not fit the die (see §8).
+>
+> **The divider's shipped-channel rows report a sequence match, not an average.** A
+> fractional-N divider only averages to 244.8 over a full modulator cycle of fifteen
+> output periods; the post-layout run spans nine. So N = 244.800000 is **not** measured
+> post-layout. What is measured is that the per-period divide sequence is identical to
+> the pre-layout run to about four parts per million, which implies the same average.
+> The pre-layout run does span a full cycle and gives 244.800039, +0.16 ppm from target.
+
 The blocks agree within a few percent wherever the quantity is a level or a frequency.
 The larger percentages (`DN` average, the PFD supply current) are differences of a few tens of
-millivolts or microamps on small signals. The 2.5 % lower VCO frequency is the expected effect of
+millivolts or microamps on small signals. The `DN` average in particular reads +34.1 % only
+because its baseline is small: converted to a pulse width, `UP` and `DN` each widen by about
+113 ps and the **net phase error moves 5.6 ps, or 0.28 %** - see result 11 in
+[`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md). The 2.5 % lower VCO frequency is the expected effect of
 the added interconnect capacitance; the inductor is the EM model in both runs (the extraction
 covers the rest of the VCO only, see §9.1 and §9.8).
 
 **DSM testbench.** The divider runs at the PLL's own condition: a 2.4 GHz, 1.2 V input clock
 (what the VCO delivers) with the reset, enable and serial-load stimulus of `stimuli_test.cir`,
 a 10 ps step and a 250 ns window. Pre-layout uses the compiled behavioural divider
-(`dsm_and_freq_divider.so`); post-layout uses the transistor-level netlist extracted from the
-layout by the OpenLane flow (standard cells from the PDK, no parasitic elements), so the
-comparison is transistor level against the ideal model. Both divide by 248. The paper
+(`dsm_and_freq_divider.so`); post-layout uses the **Magic RC extraction of the placed-and-routed layout**
+(2852 devices, 3073 parasitic resistors, 4169 parasitic capacitors), so the comparison is
+extracted silicon against the ideal model. Both divide by 248. The block was extracted on
+2026-12-27 - until then the deck named `tb_DSM_N_FREQ_DIV_PEX` included the bare OpenLane
+gate netlist and carried no parasitics at all; it is kept for continuity, and
+`tb_DSM_N_FREQ_DIV_POST` is the parasitic run. The paper
 testbench's original 10 MHz, 1.8 V clock works pre-layout (first edge at 5.709 µs) but makes
 the transistor-level netlist abort at about 15 µs, so it is not used post-layout.
 
