@@ -491,7 +491,7 @@ up-converts into phase noise.
 A type-IV cross-coupled topology: complementary NMOS and PMOS cross-coupled pairs
 across a shared LC tank, with an NMOS tail current source.
 
-<center><img src="./images/schematics/lc-vco-LC_VCO.png" width="1000"></center>
+<center><img src="./images/schematics/LC_VCO.png" width="1000"></center>
 <p align="center"><em>Figure 2: LC-VCO schematic - rendered straight from
 <a href="xschem/lc-vco/LC_VCO.sch"><code>xschem/lc-vco/LC_VCO.sch</code></a>, the cell the
 PLL actually instantiates. Regenerate with <code>make schematics</code>.</em></p>
@@ -661,7 +661,7 @@ produces and how long it takes. Every schematic is rendered in
 <a name="sim_vco"></a>
 ### 6.1 LC-VCO Output Waveform and Spectrum
 
-<center><img src="./images/schematics/lc-vco-LC_VCO_tb.png" width="800"></center>
+<center><img src="./images/schematics/LC_VCO_tb.png" width="800"></center>
 <p align="center"><em>Figure 5a: the testbench that produces the spectrum -
 <a href="xschem/lc-vco/LC_VCO_tb.sch"><code>xschem/lc-vco/LC_VCO_tb.sch</code></a>,
 instantiating the same <code>LC_VCO</code> cell as Figure 2.</em></p>
@@ -760,7 +760,7 @@ the top, for the same filter.
 <a name="sim_pll"></a>
 ### 6.4 Integrated PLL Testbench
 
-<center><img src="./images/schematics/top-pll-Pll_tb.png" width="1000"></center>
+<center><img src="./images/schematics/LC_VCO_FPLL_tb_xschem_view.png" width="1000"></center>
 <p align="center"><em>Figure 8: Closed-loop PLL testbench</em></p>
 
 <a name="sim_circuit"></a>
