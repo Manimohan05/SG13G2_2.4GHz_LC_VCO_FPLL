@@ -76,9 +76,12 @@ TB_BGR = os.path.join(ROOT, "simulations", "tb_BGR.spice")
 PDK = os.path.join(os.environ.get("PDK_ROOT", "/foss/pdks"),
                    os.environ.get("PDK", "ihp-sg13g2"), "libs.tech", "ngspice")
 
-# The container's /headless/.spiceinit shadows the PDK's own and never loads
-# the OSDI modules PSP103 needs, so every deck must be run beside a complete
-# one.  See the gotcha in CLAUDE.md.
+# The container ships /headless/.spiceinit, which shadows the PDK's own
+# libs.tech/ngspice/.spiceinit.  The OSDI modules PSP103 needs are therefore
+# never loaded and `sourcepath` never gains the models directory, so every
+# deck fails with "could not find a valid modelname" from any directory.  The
+# cure is to write a complete .spiceinit into the run directory, which takes
+# precedence; that is what SPICEINIT below is for.
 SPICEINIT = """set ngbehavior=hsa
 set ng_nomodcheck
 setcs sourcepath = ( $sourcepath {m}/models )

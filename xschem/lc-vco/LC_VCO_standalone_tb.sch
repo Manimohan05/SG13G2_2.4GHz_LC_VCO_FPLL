@@ -379,7 +379,7 @@ tclcommand="xschem annotate_op"
 C {devices/code_shown.sym} -1170 -60 0 0 {name=INCLUDE only_toplevel=true
 format="tcleval( @value )"
 value="
-.include ../ihp_4nh_inductor.spice
+.include ../inductor/ihp_4nh_inductor.spice
 "}
 C {simulator_commands.sym} -1380 220 0 0 {name=ANALYSIS only_toplevel=true 
 value="

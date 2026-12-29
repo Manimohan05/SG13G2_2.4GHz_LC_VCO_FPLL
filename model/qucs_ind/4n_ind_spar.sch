@@ -21,7 +21,7 @@
   <Line -40 30 0 -50 #000080 2 1>
 </Symbol>
 <Components>
-  <SPICE X1 1 0 -20 -26 -63 0 0 "C:/Users/acham/QucsWorkspace/IHP_4nH_Inductor.spice" 1 "_net1,_net2" 0 "yes" 0 "none" 0 "" 0>
+  <SPICE X1 1 0 -20 -26 -63 0 0 "../../spice/4nH_INDUCTOR.spice" 1 "_net1,_net2" 0 "yes" 0 "none" 0 "" 0>
   <GND * 1 0 50 0 0 0 0>
   <GND * 1 -140 120 0 0 0 0>
   <GND * 1 140 120 0 0 0 0>

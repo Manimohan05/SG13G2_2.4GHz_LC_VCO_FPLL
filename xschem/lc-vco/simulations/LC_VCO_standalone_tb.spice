@@ -90,7 +90,7 @@ write LC_VCO_standalone_tb.raw
 
 
 
-.include ../ihp_4nh_inductor.spice
+.include ../inductor/ihp_4nh_inductor.spice
 
 
 .lib cornerMOSlv.lib mos_tt
