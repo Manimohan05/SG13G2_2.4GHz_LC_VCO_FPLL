@@ -11,8 +11,8 @@ middle-right vctrl panel shows a CLEANED 0-65 us curve:
 
 Saves
 -----
-  xschem/top-pll/plots/plot_paper_pll_slide_v3.pdf
-  xschem/top-pll/plots/plot_paper_pll_slide_v3.png
+  images/results/plot_paper_pll_slide_v3.pdf
+  images/results/plot_paper_pll_slide_v3.png
 
 Usage
 -----
@@ -397,7 +397,9 @@ def main():
     print("\nCleaning vctrl ...")
     t_b_us, v_clean = clean_vctrl(data_b["time"], data_b["v(xpll.vctrl)"])
 
-    save_base = os.path.join(script_dir, "plot_paper_pll_slide_v3")
+    fig_dir   = os.path.normpath(os.path.join(script_dir, "..", "..", "..", "images", "results"))
+    os.makedirs(fig_dir, exist_ok=True)
+    save_base = os.path.join(fig_dir, "plot_paper_pll_slide_v3")
     print("\nRendering slide ...")
     plot_slide(data_a, t_b_us, v_clean, t_zoom_us, v_zoom, save_base)
     print("Done.")

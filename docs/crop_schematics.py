@@ -6,10 +6,10 @@ wide band of pure background around the circuit - on some cells more than
 half the image. This finds the bounding box of everything that is not the
 background colour and crops to it, leaving a small margin.
 
-Operates in place on docs/schematics/*.png. Safe to re-run: an already
+Operates in place on images/schematics/*.png. Safe to re-run: an already
 cropped image has no border left to find, so it is left alone.
 
-    python3 docs/crop_schematics.py            # all of docs/schematics
+    python3 docs/crop_schematics.py            # all of images/schematics
     python3 docs/crop_schematics.py a.png b.png
 """
 import os

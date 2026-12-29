@@ -7,7 +7,7 @@ Everything quoted in §9.2 - §9.5 of the top-level README comes from **one** sc
 ```bash
 cd xschem/top-pll/plots
 python plot_pll_results.py ../../../simulations/tb_LC_VCO_FPLL_100u_v1_244p8.raw
-python make_collage.py          # rebuilds images/results_summary_collage.png
+python make_collage.py          # rebuilds images/results/results_summary_collage.png
 ```
 
 | Script | Produces | README figure |
@@ -15,7 +15,7 @@ python make_collage.py          # rebuilds images/results_summary_collage.png
 | `plot_pll_results.py` | `figures/pll_vctrl_transient.{png,pdf}` | Figure 14 |
 | | `figures/pll_phase_noise.{png,pdf}` | Figure 15 |
 | | `figures/pll_reference_spur.{png,pdf}` | Figure 16 |
-| `make_collage.py` | `../../../images/results_summary_collage.png` | Figure 16a |
+| `make_collage.py` | `../../../images/results/results_summary_collage.png` | Figure 16a |
 
 `plot_pll_results.py` reads the raw file once and derives the lock point, the settled
 window, the carrier, the phase-noise spectrum and the spur levels from that single pass,
@@ -38,7 +38,7 @@ Requires `numpy`, `scipy`, `matplotlib` and `scienceplots`.
 `prelayout/` holds an earlier analysis round with its own README. The scripts that
 produced it - `plot_vctrl_transient.py`, `plot_phase_noise_settled.py`,
 `plot_reference_spur.py`, `verify_reference_spur.py` - are **superseded by
-`plot_pll_results.py`** and are kept only because `prelayout/README.md` cites them as the
+`plot_pll_results.py`** and are kept only because `PRELAYOUT_100us.md` cites them as the
 provenance of its numbers. Do not use them for new results: they each re-implemented the
 raw reader and the edge detector, and `plot_phase_noise_settled.py` defaulted to a 55-75 µs
 window whose FFT bins are 400 kHz wide, which is too coarse to read a 1 MHz offset. That is

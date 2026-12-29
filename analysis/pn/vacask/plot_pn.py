@@ -111,7 +111,9 @@ def main():
 
     fig.tight_layout(pad=0.6)
     for ext in ("png", "pdf"):
-        p = os.path.join(HERE, f"vco_phase_noise_vacask.{ext}")
+        p = os.path.normpath(os.path.join(
+            HERE, "..", "..", "..", "images", "results",
+            f"vco_phase_noise_vacask.{ext}"))
         fig.savefig(p, dpi=300, bbox_inches="tight")
         print(f"  wrote {p}")
     plt.close(fig)

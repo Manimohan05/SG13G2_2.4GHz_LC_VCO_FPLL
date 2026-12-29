@@ -22,8 +22,8 @@
 #   make drc-CELL     DRC on one cell, e.g. make drc-LOOP_FILTER
 #   make lvs-CELL     LVS on one cell
 #
-#   make schematics   export every schematic to docs/schematics/
-#   make layouts      render every layout to docs/layouts/
+#   make schematics   export every schematic to images/schematics/
+#   make layouts      render every layout to images/layouts/
 #   make clean        remove simulator scratch files
 #
 # Verification evidence must name its tool version, so this Makefile prints
@@ -171,16 +171,16 @@ layouts:
 	  c=$${e%%:*}; r=$${e#*:}; g=$${r%%:*}; \
 	  echo "== rendering $$c"; \
 	  klayout -zz -r gds/scripts/render_layout.rb -rd gds=$$g -rd cell=$$c \
-	    -rd out=docs/layouts/$$c.png -rd lyp=$(LYP) -rd w=1600 -rd h=1200; \
+	    -rd out=images/layouts/$$c.png -rd lyp=$(LYP) -rd w=1600 -rd h=1200; \
 	done
 	@for v in V1 V2; do \
 	  klayout -zz -r gds/scripts/render_layout.rb \
 	    -rd gds=gds/blocks/CHARGE_PUMP_$$v.gds -rd cell=CHARGE_PUMP \
-	    -rd out=docs/layouts/CHARGE_PUMP_$$v.png -rd lyp=$(LYP) \
+	    -rd out=images/layouts/CHARGE_PUMP_$$v.png -rd lyp=$(LYP) \
 	    -rd w=1600 -rd h=1200; \
 	done
 	klayout -zz -r gds/scripts/render_layout.rb -rd gds=gds/blocks/4nH_INDUCTOR.gds \
-	  -rd cell=4nH_INDUCTOR -rd out=docs/layouts/4nH_INDUCTOR.png -rd lyp=$(LYP) \
+	  -rd cell=4nH_INDUCTOR -rd out=images/layouts/4nH_INDUCTOR.png -rd lyp=$(LYP) \
 	  -rd w=1600 -rd h=1200
 
 clean:

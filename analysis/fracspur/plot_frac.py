@@ -18,4 +18,6 @@ for a,(fr,ttl) in zip(ax,[(256,"frac=256  (the channel the paper shows)"),
     a.axhline(-60,color='k',ls=':',lw=.9); a.text(4.2,-58,"-60 dBc",fontsize=8)
     a.set(xlabel="offset from carrier (MHz)",ylabel="spur (dBc)",title=ttl,ylim=(-110,20))
     a.grid(alpha=.3); a.legend(fontsize=7,loc="upper right")
-plt.tight_layout(); plt.savefig("fracspur.png",dpi=160); print("wrote fracspur.png")
+plt.tight_layout(); OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                   "..", "..", "images", "results", "fracspur.png")
+plt.savefig(OUT, dpi=160); print("wrote", os.path.normpath(OUT))

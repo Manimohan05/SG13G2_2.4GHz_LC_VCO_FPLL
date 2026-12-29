@@ -24,5 +24,7 @@ ax[0].set(xlabel="time (ns)",ylabel="$V_{CP}$ (V)",title="charge-pump output nod
 ax[1].set(xlabel="time (ns)",ylabel="$V_{CTRL}$ ripple (mV)",title="VCO control node")
 ax[2].set(xlabel="offset (MHz)",ylabel="ripple (µV, peak)",title="$V_{CTRL}$ spectrum")
 for a in ax: a.grid(alpha=.3); a.legend(fontsize=8)
-plt.tight_layout(); plt.savefig("refspur_fix.png",dpi=160)
-print("wrote refspur_fix.png")
+plt.tight_layout(); OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                   "..", "..", "images", "results", "refspur_fix.png")
+plt.savefig(OUT, dpi=160)
+print("wrote", os.path.normpath(OUT))

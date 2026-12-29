@@ -312,7 +312,7 @@ converted for it. That is the route to a publishable total L(f).
 
 ## 6. Blocks
 
-`analysis/sweep/plot_all.py` → `analysis/sweep/plots/`
+`analysis/sweep/plot_all.py` → `images/blocks/`
 
 | Block | Result |
 |---|---|

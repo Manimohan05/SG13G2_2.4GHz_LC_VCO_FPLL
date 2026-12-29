@@ -19,7 +19,7 @@ FIN   = 2.446025e9
 NCMD  = 240 + 2*2 + 1234/2048
 VTH   = 0.6            # 1.2 V logic
 SRC   = "analysis/pll/dsm_fd_out.txt"
-OUT   = "analysis/pll/plots"
+OUT   = "images/results"
 
 print(__doc__)
 d = pd.read_csv(SRC, sep=r"\s+", header=None, usecols=[0, 1],

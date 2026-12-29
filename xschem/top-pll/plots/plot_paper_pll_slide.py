@@ -14,8 +14,8 @@ Right column  - PFD Output → VCO:
 
 Saves
 -----
-  xschem/top-pll/plots/plot_paper_pll_slide.pdf
-  xschem/top-pll/plots/plot_paper_pll_slide.png
+  images/results/plot_paper_pll_slide.pdf
+  images/results/plot_paper_pll_slide.png
 
 Usage
 -----
@@ -326,7 +326,9 @@ def main():
     print("Loading window B  (0-65 µs, vctrl transient) ...")
     data_b = load_signals(raw_path, SIGNALS_B, B_START, B_END, B_DS)
 
-    save_base = os.path.join(script_dir, "plot_paper_pll_slide")
+    fig_dir   = os.path.normpath(os.path.join(script_dir, "..", "..", "..", "images", "results"))
+    os.makedirs(fig_dir, exist_ok=True)
+    save_base = os.path.join(fig_dir, "plot_paper_pll_slide")
     print("\nRendering slide figure ...")
     plot_slide(data_a, data_b, save_base)
     print("Done.")

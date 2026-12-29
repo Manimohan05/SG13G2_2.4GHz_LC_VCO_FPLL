@@ -1,7 +1,7 @@
 #!/bin/bash
 # Export every pre-layout schematic to PNG, straight out of Xschem.
 #
-# Writes docs/schematics/<block>__<cell>.png, one per .sch.
+# Writes images/schematics/<block>__<cell>.png, one per .sch.
 #
 # Deliberately SKIPPED:
 #   *_PEX*            post-layout testbenches - out of scope for this work
@@ -26,10 +26,10 @@
 # png" writes an 87-byte blank file instead of failing. Each render therefore
 # goes to a temporary file first and is only moved into place once it passes
 # the size check below - otherwise a run without a display would silently
-# replace every good PNG in docs/schematics/ with garbage.
+# replace every good PNG in images/schematics/ with garbage.
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
-OUT="$ROOT/docs/schematics"
+OUT="$ROOT/images/schematics"
 TMP="$OUT/.staging"
 mkdir -p "$OUT" "$TMP"
 trap 'rm -rf "$TMP"' EXIT
@@ -38,7 +38,7 @@ mapfile -t SCHS < <(git ls-files 'xschem/*.sch' \
   | grep -vE "_PEX|_LVS|v1_original/|sg13g2_stdcells/|pdk_custom_SYM/" \
   | sort)
 
-echo "exporting ${#SCHS[@]} schematics to docs/schematics/"
+echo "exporting ${#SCHS[@]} schematics to images/schematics/"
 ok=0; bad=0
 for s in "${SCHS[@]}"; do
   rel=${s#xschem/}
@@ -62,7 +62,7 @@ for s in "${SCHS[@]}"; do
   fi
 done
 echo
-echo "  $ok exported, $bad failed -> docs/schematics/"
+echo "  $ok exported, $bad failed -> images/schematics/"
 if [ "$bad" -gt 0 ] && [ "$ok" -eq 0 ]; then
   echo
   echo "  Every render failed and nothing was overwritten. The usual cause is"

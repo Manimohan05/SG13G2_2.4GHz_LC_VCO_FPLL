@@ -67,7 +67,7 @@ those rows are not trustworthy - but the conclusion is: those channels are unusa
 and no loop filter fixes it (compare the v1 as-built and v1 new-filter columns, which
 barely differ for in-band tones).
 
-See `fracspur.png`: the left panel is the benign frac=256 case, two clean tones; the
+See `images/results/fracspur.png`: the left panel is the benign frac=256 case, two clean tones; the
 right panel is frac=299, where v1 produces a dense forest of in-band tones approaching
 0 dBc while MASH stays far below.
 
@@ -649,7 +649,7 @@ ten times the real reference rate.
 | `fracspur.py` | first comparison, two dividers x two filters |
 | `fracsweep.py` | worst spur vs channel, the main table |
 | `fracdetail.py` | phase-deviation validity check and the loop-bandwidth sweep |
-| `plot_frac.py`, `fracspur.png` | the figure |
+| `plot_frac.py`, `images/results/fracspur.png` | the figure |
 | `asbuilt_channel.py` | result 5: N = 244.800 through the ngspice-swept final filter |
 | `isolate.py` | result 6: which of the three divider changes does the work |
 | `simulations/tb_LC_VCO_FPLL_100u_rev3_5thLF.raw` | result 7: the rev-3 closed-loop run (not committed, 1.4 GB) |

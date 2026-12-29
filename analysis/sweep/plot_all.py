@@ -3,7 +3,7 @@ import sys, os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 sys.path.insert(0, "analysis/pll")
 from rawread import read_raw
-S, OUT = "simulations", "analysis/sweep/plots"
+S, OUT = "simulations", "images/blocks"
 os.makedirs(OUT, exist_ok=True)
 
 def grab(names, d, want):

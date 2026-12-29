@@ -1,7 +1,8 @@
 # Integrated PLL - pre-layout simulation (100 µs)
 
 Full closed-loop transient of the schematic-level PLL (`LC_VCO_FPLL_tb.sch`). Every figure here is
-made by the scripts in [`../`](../) from that run, as PNG and PDF, with the analysis windows moved
+made by the scripts in this directory from that run and written to
+[`images/results/`](../../../images/results/) with a `prelayout_` prefix, as PNG and PDF, with the analysis windows moved
 into the steady state.
 
 | Setting | Value |

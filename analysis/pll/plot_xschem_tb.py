@@ -87,5 +87,5 @@ ax[2].set_title("(c) per-period division ratio - alternating 240/248, "
 ax[2].legend(fontsize=8); ax[2].grid(alpha=.3)
 
 plt.tight_layout(rect=[0,0,1,0.94])
-plt.savefig("analysis/pll/plots/dsm_with_mdiv_tb_asshipped.png", dpi=140)
-print("\nwrote analysis/pll/plots/dsm_with_mdiv_tb_asshipped.png")
+plt.savefig("images/results/dsm_with_mdiv_tb_asshipped.png", dpi=140)
+print("\nwrote images/results/dsm_with_mdiv_tb_asshipped.png")

@@ -181,7 +181,8 @@ def main():
         ax.grid(alpha=0.3, which="both")
         ax.legend(fontsize=8)
         fig.tight_layout()
-        p = os.path.join(HERE, "dsm_compare.png")
+        p = os.path.join(HERE, "..", "..", "images", "results",
+                         "dsm_mash_compare.png")
         fig.savefig(p, dpi=150)
         print(f"\n  wrote {p}")
     except Exception as e:                                  # pragma: no cover

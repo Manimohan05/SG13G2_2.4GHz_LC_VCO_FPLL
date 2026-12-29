@@ -27,7 +27,7 @@ With realistic coincident UP/DN reset pulses (348 ps / 331 ps, the widths measur
 the real PFD) at the 10 MHz reference, **V_CP swings from 0.31 V to 0.77 V on every
 reference edge** - 467 mV peak-to-peak. Both current sources leave saturation during
 the pulse, so the up and down charges stop cancelling, and what is left is 4.69 mV of
-10 MHz ripple straight on the VCO control node. See `refspur_fix.png`.
+10 MHz ripple straight on the VCO control node. See `images/results/refspur_fix.png`.
 
 ## Why the earlier DC measurement missed it
 
@@ -182,7 +182,7 @@ factor there is the divider architecture, not the filter.
 | `robust2.py`, `c1fixed.py`, `margin.py` | design-space search under corner spread |
 | `layout_fit.py` | geometric feasibility from the shipped GDS |
 | `corners_final.py`, `plot_refspur.py` | results table and the figure |
-| `refspur_fix.png` | three-panel figure for the paper |
+| `images/results/refspur_fix.png` | three-panel figure for the paper |
 | `pump_vs_filter.py` | reference-spur cost of the charge-pump revert |
 
 

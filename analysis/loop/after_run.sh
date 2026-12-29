@@ -70,7 +70,7 @@ python3 analysis/pll/decimate_raw.py "$RAW" "$VIEW" 10 2>&1 | tee -a "$OUT"
 say ""
 say "  ---- plot_pll_results.py --------------------------------------------"
 python3 xschem/top-pll/plots/plot_pll_results.py "$RAW" \
-        -o xschem/top-pll/plots/figures 2>&1 | tee -a "$OUT"
+        -o images/results 2>&1 | tee -a "$OUT"
 
 say ""
 say "  ---- reminder --------------------------------------------------------"

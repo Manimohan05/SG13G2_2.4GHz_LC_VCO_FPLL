@@ -397,7 +397,7 @@ Outside `analysis/loop/`:
 
 | Script | Purpose |
 |---|---|
-| `docs/export_schematics.sh` | every pre-layout schematic to PNG, 31 files into `docs/schematics/` |
+| `docs/export_schematics.sh` | every pre-layout schematic to PNG, 31 files into `images/schematics/` |
 | `docs/measurement_methods.md` | how each number here is measured, and where each method misleads |
 | `xschem/top-pll/plots/plot_pll_results.py` | the three result figures from a closed-loop raw |
 | `analysis/pll/decimate_raw.py` | shrinks a raw so Xschem's viewer can load it |
@@ -428,7 +428,7 @@ python3 analysis/pll/decimate_raw.py \
   simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2_view.raw 10
 python3 xschem/top-pll/plots/plot_pll_results.py \
   simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw \
-  -o xschem/top-pll/plots/figures
+  -o images/results
 python3 xschem/top-pll/plots/make_collage.py
 
 # phase-noise budget

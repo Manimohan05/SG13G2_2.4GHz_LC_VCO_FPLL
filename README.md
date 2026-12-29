@@ -114,7 +114,7 @@ with an integrated on-chip spiral inductor.
 
 ### Block Diagram
 
-<center><img src="./images/block.png" width="1000"></center>
+<center><img src="./images/architecture/block.png" width="1000"></center>
 <p align="center"><em>Figure 1: Block diagram of the fractional-N PLL</em></p>
 
 <a name="quickstart"></a>
@@ -540,7 +540,7 @@ up-converts into phase noise.
 A type-IV cross-coupled topology: complementary NMOS and PMOS cross-coupled pairs
 across a shared LC tank, with an NMOS tail current source.
 
-<center><img src="./docs/schematics/lc-vco-LC_VCO.png" width="1000"></center>
+<center><img src="./images/schematics/lc-vco-LC_VCO.png" width="1000"></center>
 <p align="center"><em>Figure 2: LC-VCO schematic - rendered straight from
 <a href="xschem/lc-vco/LC_VCO.sch"><code>xschem/lc-vco/LC_VCO.sch</code></a>, the cell the
 PLL actually instantiates. Regenerate with <code>make schematics</code>.</em></p>
@@ -610,7 +610,7 @@ noise rises.
 <a name="ind_geom"></a>
 ### 5.1 Geometry and Performance
 
-<center><img src="./xschem/lc-vco/inductor/images/Inductor_symbol.png" width="600"></center>
+<center><img src="./images/inductor/Inductor_symbol.png" width="600"></center>
 <p align="center"><em>Figure 3: Inductor symbol used in the VCO schematic</em></p>
 
 | Parameter | Symbol | Value |
@@ -636,7 +636,7 @@ thickest metal in the stack and series resistance is what limits Q.
 | Q<sub>diff</sub> over 2.3-2.7 GHz (±5 % geometry) | 16.32 - 17.49 |
 | L<sub>diff</sub> over 2.3-2.7 GHz (±5 % geometry) | 3.9 - 4.1 nH |
 
-<center><img src="./docs/img/inductor-LQ.png" width="1000"></center>
+<center><img src="./images/inductor/inductor-LQ.png" width="1000"></center>
 <p align="center"><em>Figure 4: Differential inductance and quality factor versus frequency, produced by the open-source flow in <code>em/</code></em></p>
 
 Tank Q is essentially inductor Q, and oscillator phase noise falls as 1/Q², so every
@@ -703,23 +703,23 @@ remains open.
 [`docs/REPRODUCING.md`](docs/REPRODUCING.md) goes from a clone to these numbers:
 container setup, the one build step a fresh clone needs, and what each testbench
 produces and how long it takes. Every schematic is rendered in
-[`docs/schematics/`](docs/schematics/), and each testbench with its waveforms loaded in
-[`docs/waveforms/`](docs/waveforms/).
+[`images/schematics/`](images/schematics/), and each testbench with its waveforms loaded in
+[`images/waveforms/`](images/waveforms/).
 
 
 <a name="sim_vco"></a>
 ### 6.1 LC-VCO Output Waveform and Spectrum
 
-<center><img src="./docs/schematics/lc-vco-LC_VCO_tb.png" width="800"></center>
+<center><img src="./images/schematics/lc-vco-LC_VCO_tb.png" width="800"></center>
 <p align="center"><em>Figure 5a: the testbench that produces the spectrum -
 <a href="xschem/lc-vco/LC_VCO_tb.sch"><code>xschem/lc-vco/LC_VCO_tb.sch</code></a>,
 instantiating the same <code>LC_VCO</code> cell as Figure 2.</em></p>
 
-<center><img src="./xschem/lc-vco/images/VCO_v2_FFT_2.4G.png" width="1000"></center>
+<center><img src="./images/vco/VCO_v2_FFT_2.4G.png" width="1000"></center>
 <p align="center"><em>Figure 5b: LC-VCO output spectrum around the carrier,
 2.30 - 2.50 GHz.</em></p>
 
-<center><img src="./docs/img/vco_output_spectrum.png" width="1000"></center>
+<center><img src="./images/vco/vco_output_spectrum.png" width="1000"></center>
 <p align="center"><em>Figure 5c: the same run over the full band, showing the
 harmonics. Carrier 2.4374 GHz, markers at 2f<sub>0</sub>, 3f<sub>0</sub>,
 4f<sub>0</sub>.</em></p>
@@ -740,7 +740,7 @@ between them is not.
 <a name="sim_var"></a>
 ### 6.2 Varactor Tuning Range
 
-<center><img src="./docs/img/varactor_cv_measured_vs_published.png" width="1000"></center>
+<center><img src="./images/vco/varactor_cv_measured_vs_published.png" width="1000"></center>
 <p align="center"><em>Figure 6: Varactor capacitance versus control voltage -
 measured on this netlist against the published figure.</em></p>
 
@@ -757,12 +757,12 @@ L<sub>diff</sub> = 4.000 nH, an agreement to 11 %, the remainder being the varac
 bias-dependent parasitics. The published 130 fF swing would instead imply 6.2 % tuning,
 against the 4.4 % actually achieved. Method and sign convention are in
 [`docs/measurement_methods.md`](docs/measurement_methods.md) §7a; the superseded figure is
-kept at [`xschem/lc-vco/images/Varicap_Range.png`](xschem/lc-vco/images/Varicap_Range.png).
+kept at [`images/vco/Varicap_Range.png`](images/vco/Varicap_Range.png).
 
 <a name="sim_kvco"></a>
 ### 6.3 VCO Tuning Curve and K<sub>VCO</sub>
 
-<center><img src="./xschem/top-pll/plots/vco_tuning_pre.png" width="800"></center>
+<center><img src="./images/results/vco_tuning_pre.png" width="800"></center>
 <p align="center"><em>Figure 7: Oscillation frequency and <strong>local</strong>
 K<sub>VCO</sub> versus control voltage, pre-layout. The shaded box is the 2.40-2.48 GHz
 band, reached over V<sub>CTRL</sub> = 0.39-1.12 V.</em></p>
@@ -771,7 +771,7 @@ The figure printed in the paper fitted one straight line across the whole sweep 
 quoted a single K<sub>VCO</sub> = 120.42 MHz/V. That is the full-range fit rather than
 the slope the loop sees; the curve here varies from about 30 MHz/V at 0 V to 137 MHz/V
 near 1.0 V. The superseded figure is kept at
-[`xschem/lc-vco/images/VCO_v2_Kvco.png`](xschem/lc-vco/images/VCO_v2_Kvco.png).
+[`images/vco/VCO_v2_Kvco.png`](images/vco/VCO_v2_Kvco.png).
 
 The tuning curve is strongly non-linear, which is why K<sub>VCO</sub> changed between
 revisions. [`analysis/loop/measure_kvco.py`](analysis/loop/measure_kvco.py) sweeps
@@ -809,7 +809,7 @@ the top, for the same filter.
 <a name="sim_pll"></a>
 ### 6.4 Integrated PLL Testbench
 
-<center><img src="./xschem/top-pll/images/Pll_tb.png" width="1000"></center>
+<center><img src="./images/schematics/top-pll-Pll_tb.png" width="1000"></center>
 <p align="center"><em>Figure 8: Closed-loop PLL testbench</em></p>
 
 <a name="sim_circuit"></a>
@@ -819,7 +819,7 @@ The complete schematic driven for the pre-layout closed-loop runs - PFD, charge 
 loop filter, LC-VCO, bandgap reference and the ΔΣ fractional-N divider wired as one
 system.
 
-<center><img src="./images/PLL_integrated_schematic.png" width="1000"></center>
+<center><img src="./images/architecture/PLL_integrated_schematic.png" width="1000"></center>
 <p align="center"><em>Figure 9: Integrated pre-layout simulation circuit</em></p>
 
 [Return to top](#toc)
@@ -832,10 +832,10 @@ system.
 <a name="lay_pll"></a>
 ### 7.1 Integrated PLL Layout
 
-<center><img src="./images/PLL_Layout.jpeg" width="1000"></center>
+<center><img src="./images/layouts/PLL_Layout.jpeg" width="1000"></center>
 <p align="center"><em>Figure 10: Top-level PLL layout - 907 µm × 670 µm</em></p>
 
-<center><img src="./images/PLL_Architecture.png" width="1000"></center>
+<center><img src="./images/architecture/PLL_Architecture.png" width="1000"></center>
 <p align="center"><em>Figure 11: The five blocks of the PLL - PFD (I), charge pump (II), loop filter (III), LC-VCO (IV), and the serially programmed ΔΣ modulator with divider (V)</em></p>
 
 The spiral inductor dominates the die and sets its size. The floorplan reflects each
@@ -851,7 +851,7 @@ the filter loads it.
 The metal stack rendered with KLayout's 2.5D viewer - the spiral on TopMetal2 with its
 TopMetal1 underpass is clearly separated from the rest of the circuitry below.
 
-<center><img src="./images/PLL_layout_2p5D_oblique_view.png" width="1000"></center>
+<center><img src="./images/layouts/PLL_layout_2p5D_oblique_view.png" width="1000"></center>
 <p align="center"><em>Figure 12: 2.5D view of the integrated PLL layout</em></p>
 
 <a name="layout_info"></a>
@@ -938,7 +938,7 @@ extra pad and still match. `4nH_INDUCTOR` is extraction-only because there is no
 schematic to compare a passive spiral against; LVS sees the two-terminal black box
 `spice/4nH_INDUCTOR_LVS.spice`.
 
-<center><img src="./images/DRC_and_LVS_all_blocks_passed_log.jpeg" width="1000"></center>
+<center><img src="./images/chip/DRC_and_LVS_all_blocks_passed_log.jpeg" width="1000"></center>
 <p align="center"><em>Figure 13: DRC and LVS run logs for the blocks</em></p>
 
 Archived runs live in [`drc/`](drc/) and [`lvs/`](lvs/), one directory per cell.
@@ -1085,7 +1085,7 @@ simulated on its own, covers 2.3255 - 2.4256 GHz with K<sub>VCO</sub> ≈ 106 MH
 <a name="pex_lock"></a>
 ### 9.3 Lock Behaviour
 
-<center><img src="./xschem/top-pll/plots/figures/pll_vctrl_transient.png" width="1000"></center>
+<center><img src="./images/results/pll_vctrl_transient.png" width="1000"></center>
 <p align="center"><em>Figure 14: Control voltage over the full 100 µs closed-loop run (schematic level, this revision) - overshoot, lock at 13.25 µs, and a flat settled line at 0.839 V. The periodic disturbance seen in the published run is absent</em></p>
 
 The loop locks at 13.25 µs and settles at V<sub>CTRL</sub> = 0.839 V, giving an output of
@@ -1194,10 +1194,10 @@ LC-VCO reports.
 Which number to quote: spurs, quantity 2; loop phase noise, quantity 3 with its anchor;
 VCO phase noise, quantity 4 as a bound. Never quantity 1.
 
-<center><img src="./xschem/top-pll/plots/figures/pll_phase_noise.png" width="1000"></center>
+<center><img src="./images/results/pll_phase_noise.png" width="1000"></center>
 <p align="center"><em>Figure 15: Spectrum of the output timing error (closed-loop run at schematic level, settled 12.6 - 100 µs window of a 100 µs transient). The peaks at 2, 4, 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor - see the bin-width table below - so the −124.9 dBc/Hz marker at 1 MHz is an artefact of this FFT's bin width, not a phase-noise figure</em></p>
 
-<center><img src="./images/phase_noise_published_vs_current.png" width="1000"></center>
+<center><img src="./images/results/phase_noise_published_vs_current.png" width="1000"></center>
 <p align="center"><em>Figure 15a: The published run and this revision, both put through the same script - one settled-window finder, one edge extractor, one Welch estimator, pinned axes. This is the only like-for-like phase-noise comparison in this repository</em></p>
 
 Produced by [`plot_pn_comparison.py`](xschem/top-pll/plots/plot_pn_comparison.py) from
@@ -1314,7 +1314,7 @@ figure should not be quoted as a phase-noise floor.
 <a name="pex_spur"></a>
 ### 9.5 Reference Spur
 
-<center><img src="./xschem/top-pll/plots/figures/pll_reference_spur.png" width="1000"></center>
+<center><img src="./images/results/pll_reference_spur.png" width="1000"></center>
 <p align="center"><em>Figure 16: Settled output spectrum of the current revision. The reference spur at f<sub>out</sub> ± 10 MHz is −66.7 dBc; the larger peaks at 2 and 4 MHz are ΔΣ fractional tones</em></p>
 
 At −66.7 dBc the reference spur meets the −60 dBc target, improved from the −40.2 dBc
@@ -1467,7 +1467,7 @@ charge, so DC matching barely reaches the output.
 <a name="pex_summary"></a>
 ### 9.5a Combined Results
 
-<center><img src="./images/results_summary_collage.png" width="1000"></center>
+<center><img src="./images/results/results_summary_collage.png" width="1000"></center>
 <p align="center"><em>Figure 16a: Phase noise, reference spur, and LC-VCO tuning (pre- vs post-layout) side by side, for a single at-a-glance view of §9.4, §9.5 and §9.8</em></p>
 
 Panels (a) and (b) are two views of the same settled window: (a) plots it as if it were
@@ -1647,7 +1647,7 @@ voltage on `OUTp` starts the oscillation.
 | VCO core power | 0.93 mW | 1.00 mW |
 | Tank swing at `OUTp` | 0.75 - 0.80 V<sub>pp</sub> | 0.74 - 0.77 V<sub>pp</sub> |
 
-<center><img src="./xschem/top-pll/plots/vco_tuning_pre_vs_post.png" width="900"></center>
+<center><img src="./images/results/vco_tuning_pre_vs_post.png" width="900"></center>
 <p align="center"><em>Figure 17: LC-VCO frequency and K<sub>VCO</sub> against V<sub>CTRL</sub>, pre- and post-layout; the shaded band is 2.40 - 2.48 GHz</em></p>
 
 K<sub>VCO</sub> is not constant: it rises from about 30 MHz/V at 0 V to a peak near 1.0 V. The
@@ -1702,12 +1702,12 @@ chip integration template that provides the pad ring and chip-level interface.
 
 ### GPIO Configuration
 
-<center><img src="./docs/img/unic-cass-mock-tapeout-pinlist.png" width="1000"></center>
+<center><img src="./images/chip/unic-cass-mock-tapeout-pinlist.png" width="1000"></center>
 <p align="center"><em>Figure 18: Shuttle GPIO assignment</em></p>
 
 ### Layout Integration
 
-<center><img src="./docs/img/unic-cass-mock-tapeout.png" width="1000"></center>
+<center><img src="./images/chip/unic-cass-mock-tapeout.png" width="1000"></center>
 <p align="center"><em>Figure 19: Integration of user projects into the shuttle</em></p>
 
 ### Final Chip
@@ -1734,10 +1734,10 @@ The screenshots below were taken in KLayout in editor mode with the SG13G2 techn
 density fill cells were removed from a temporary copy so that the circuit is visible; the
 delivered GDS is unchanged.
 
-<center><img src="./images/final-chip-layout.png" width="1000"></center>
+<center><img src="./images/chip/final-chip-layout.png" width="1000"></center>
 <p align="center"><em>Figure 20: Final chip <code>MPC0388</code> in KLayout - 2000 µm × 2000 µm, PLL and its on-chip inductor at the centre, pad ring around it</em></p>
 
-<center><img src="./images/Final_chip_uniccass.png" width="1000"></center>
+<center><img src="./images/chip/Final_chip_uniccass.png" width="1000"></center>
 <p align="center"><em>Figure 21: Final chip - top-level schematic, top-level layout with the on-chip inductor, cross-reference, and the top-level LVS run (netlists match)</em></p>
 
 The wrapper mandates a fixed 17-in / 17-out pad interface, which is why this PLL loads
@@ -1781,7 +1781,7 @@ them.
 | [`spice/`](spice/) | Xschem, **LVS mode**. The golden netlists `lvs/` compares layouts against. Change the schematic, re-netlist, commit the result |
 | [`simulations/`](simulations/) | Xschem, **simulation mode**, plus the hand-written simulation decks that drive them |
 | [`drc/`](drc/), [`lvs/`](lvs/), [`pex/`](pex/) | KLayout and Magic. One archived run per cell; the logs, rather than this README, are the source of truth |
-| [`docs/schematics/`](docs/schematics/), [`docs/layouts/`](docs/layouts/) | `make schematics` / `make layouts`. Rendered straight from `xschem/` and `gds/` |
+| [`images/schematics/`](images/schematics/), [`images/layouts/`](images/layouts/) | `make schematics` / `make layouts`. Rendered straight from `xschem/` and `gds/` |
 
 **Reference and delivery.**
 
@@ -1838,17 +1838,17 @@ entry. Both are IEEE's own citation export for the paper, reproduced verbatim.
 }
 ```
 
-<center><img src="./images/smacd_paper.png" width="800"></center>
+<center><img src="./images/paper/smacd_paper.png" width="800"></center>
 <p align="center"><em>Figure 22: SMACD 2026 paper</em></p>
 
-<center><img src="./images/SMACD_2026_conference_presentation.jpg" width="800"></center>
+<center><img src="./images/paper/SMACD_2026_conference_presentation.jpg" width="800"></center>
 <p align="center"><em>Presenting the paper at SMACD 2026, Dresden</em></p>
 
 Manuscripts and figure sources are held separately and are not part of this repository.
 
 ### In the news
 
-<center><img src="./images/ENTC_News.png" width="800"></center>
+<center><img src="./images/paper/ENTC_News.png" width="800"></center>
 <p align="center"><em>Figure 23: Coverage by the Department of Electronic and Telecommunication Engineering, University of Moratuwa</em></p>
 
 [Return to top](#toc)

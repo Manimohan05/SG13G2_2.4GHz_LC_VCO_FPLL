@@ -61,6 +61,6 @@ ax.set_title("(c) settled VCTRL spectrum, converted to output spur via "
 ax.legend(fontsize=8,loc='upper right'); ax.grid(alpha=.3,which='both')
 ax.set_xlim(0.02,30)
 plt.tight_layout(rect=[0,0,1,0.94])
-plt.savefig("analysis/pll/plots/pll_closed_loop.png",dpi=140)
-print("wrote analysis/pll/plots/pll_closed_loop.png")
+plt.savefig("images/results/pll_closed_loop.png",dpi=140)
+print("wrote images/results/pll_closed_loop.png")
 print(f"  10 MHz spur = {spur[i10]:.1f} dBc")

@@ -3,7 +3,7 @@
 
 Why this exists
 ---------------
-The paper-era figure (plots/prelayout/phase_noise_with_tone_1.png, Sep 2026) and
+The paper-era figure (images/results/prelayout_phase_noise_with_tone_1.png, Sep 2026) and
 the current one (figures/pll_phase_noise.png, Nov 2026) were made by different
 scripts, and neither pins its axes - matplotlib autoscaled each to its own data.
 The September plot starts at ~400 kHz and bottoms at -160 dBc/Hz; the November

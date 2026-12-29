@@ -20,18 +20,20 @@ import matplotlib.pyplot as plt
 import matplotlib.image as mpimg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FIG  = os.path.normpath(os.path.join(HERE, "..", "..", "..",
+                                     "images", "results"))
 
 PANELS = [
-    (os.path.join(HERE, "figures", "pll_phase_noise.png"),
+    (os.path.join(FIG, "pll_phase_noise.png"),
      "(a) closed-loop phase noise"),
-    (os.path.join(HERE, "figures", "pll_reference_spur.png"),
+    (os.path.join(FIG, "pll_reference_spur.png"),
      "(b) output spectrum and reference spur"),
-    (os.path.join(HERE, "vco_tuning_pre_vs_post.png"),
+    (os.path.join(FIG, "vco_tuning_pre_vs_post.png"),
      "(c) LC-VCO tuning, pre- vs post-layout"),
 ]
 
 OUT = os.path.normpath(
-    os.path.join(HERE, "..", "..", "..", "images", "results_summary_collage.png"))
+    os.path.join(FIG, "results_summary_collage.png"))
 
 
 def main():

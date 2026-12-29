@@ -100,10 +100,10 @@ Quick Start
 GPIO Configuration
 =================
 
-![architecture](img/unic-cass-mock-tapeout-pinlist.png)
+![architecture](../images/chip/unic-cass-mock-tapeout-pinlist.png)
 
 Layout Integration
 =================
 
-![architecture](img/unic-cass-mock-tapeout.png)
+![architecture](../images/chip/unic-cass-mock-tapeout.png)
 

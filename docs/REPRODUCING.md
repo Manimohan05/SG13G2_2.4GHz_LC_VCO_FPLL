@@ -176,8 +176,8 @@ cd /foss/designs/work && xschem xschem/charge-pump/tb_CP.sch
 To regenerate the stored screenshots of every testbench with its waveforms:
 
 ```bash
-bash docs/export_waveforms.sh      # -> docs/waveforms/
-bash docs/export_schematics.sh     # -> docs/schematics/, circuits only
+bash docs/export_waveforms.sh      # -> images/waveforms/
+bash docs/export_schematics.sh     # -> images/schematics/, circuits only
 ```
 
 Both render the schematic canvas only - no menus or window frame - and both
@@ -196,9 +196,9 @@ rather than one.
 |---|---|
 | `analysis/loop/RESULTS.md` | the three-way comparison and what changed |
 | `analysis/loop/RESULTS_100u_rev2.txt` | raw output of the current closed-loop run |
-| `xschem/top-pll/plots/figures/` | lock, phase-noise and spur figures |
-| `docs/schematics/` | a PNG of every pre-layout schematic |
-| `docs/waveforms/` | each testbench with its simulated waveforms loaded |
+| `images/results/` | lock, phase-noise and spur figures |
+| `images/schematics/` | a PNG of every pre-layout schematic |
+| `images/waveforms/` | each testbench with its simulated waveforms loaded |
 | `docs/measurement_methods.md` | how every number is measured |
 
 ---

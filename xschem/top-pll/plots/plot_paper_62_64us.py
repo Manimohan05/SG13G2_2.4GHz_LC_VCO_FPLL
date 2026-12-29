@@ -18,8 +18,8 @@ A shaded marker on panel ① shows where the zoom region sits.
 
 Saves
 -----
-  xschem/top-pll/plots/plot_paper_62_64us.pdf
-  xschem/top-pll/plots/plot_paper_62_64us.png
+  images/results/plot_paper_62_64us.pdf
+  images/results/plot_paper_62_64us.png
 
 Usage
 -----
@@ -320,7 +320,9 @@ def main():
     signals = load_signals(raw_path, SIGNALS, FETCH_START, FETCH_END,
                            downsample=DOWNSAMPLE)
 
-    save_base = os.path.join(script_dir, "plot_paper_62_64us")
+    fig_dir   = os.path.normpath(os.path.join(script_dir, "..", "..", "..", "images", "results"))
+    os.makedirs(fig_dir, exist_ok=True)
+    save_base = os.path.join(fig_dir, "plot_paper_62_64us")
     print("\nRendering slide figure ...")
     plot_slide(signals, save_base)
     print("Done.")

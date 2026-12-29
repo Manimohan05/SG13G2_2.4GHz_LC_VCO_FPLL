@@ -7,11 +7,11 @@ the pair XC2 || XC3 driven by a differential AC current at 2.44 GHz with
 VCTRL as the AC virtual ground, exactly as the pair sits inside LC_VCO.
 
 The published figure (paper Fig. 6, reproduced as
-xschem/lc-vco/images/Varicap_Range.png) gives 200 fF at 0 V falling to
+images/vco/Varicap_Range.png) gives 200 fF at 0 V falling to
 70 fF at 1.2 V. This run gives 281.8 fF falling to 177.7 fF. Both are
 plotted so the disagreement is visible rather than buried in a table.
 
-Writes docs/img/varactor_cv_measured_vs_published.png.
+Writes images/vco/varactor_cv_measured_vs_published.png.
 """
 import csv
 import os

@@ -290,7 +290,8 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
 
     args = sys.argv[1:]
-    out_dir, name, do_notch = script_dir, "phase_noise", False
+    out_dir, name, do_notch = os.path.normpath(os.path.join(script_dir, "..", "..", "..", "images", "results")), "phase_noise", False
+    os.makedirs(out_dir, exist_ok=True)
     if "--window" in args:
         i = args.index("--window")
         T_START, T_END = float(args[i + 1]) * 1e-6, float(args[i + 2]) * 1e-6

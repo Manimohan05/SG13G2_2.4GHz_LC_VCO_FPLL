@@ -1,7 +1,7 @@
 #!/bin/bash
 # Export each pre-layout testbench WITH its simulated waveforms loaded.
 #
-# Writes docs/waveforms/<block>__<cell>.png, one per testbench.
+# Writes images/waveforms/<block>__<cell>.png, one per testbench.
 #
 # This is the companion to export_schematics.sh. That one renders the circuit;
 # this one renders the circuit together with the graph widgets showing the
@@ -29,7 +29,7 @@
 #   bash docs/export_waveforms.sh
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd)
-OUT="$ROOT/docs/waveforms"
+OUT="$ROOT/images/waveforms"
 TMP="$OUT/.staging"
 mkdir -p "$OUT" "$TMP"
 trap 'rm -rf "$TMP"' EXIT
@@ -46,7 +46,7 @@ TBS=(
   "xschem/top-pll/LC_VCO_FPLL_tb.sch:tb_LC_VCO_FPLL_100u_v1_244p8_rev2_view.raw"
 )
 
-echo "exporting ${#TBS[@]} testbenches with waveforms to docs/waveforms/"
+echo "exporting ${#TBS[@]} testbenches with waveforms to images/waveforms/"
 ok=0; bad=0; skip=0
 for entry in "${TBS[@]}"; do
   s=${entry%%:*}; raw=${entry##*:}
@@ -80,7 +80,7 @@ for entry in "${TBS[@]}"; do
   fi
 done
 echo
-echo "  $ok exported, $bad failed, $skip skipped -> docs/waveforms/"
+echo "  $ok exported, $bad failed, $skip skipped -> images/waveforms/"
 if [ "$bad" -gt 0 ] && [ "$ok" -eq 0 ]; then
   echo "  Every render failed. Check that DISPLAY ($DISPLAY) has an X server."
   exit 1

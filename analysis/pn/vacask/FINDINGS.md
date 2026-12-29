@@ -187,7 +187,7 @@ only one that is *measured* rather than simulated from a netlist.
 cd analysis/pn/vacask
 vacask vco_osc.sim        # ~4.8 h total; writes quiet.raw then noisy.raw
 python3 pn_extract.py     # both curves, margin, asymptote fit
-python3 plot_pn.py        # vco_phase_noise_vacask.png
+python3 plot_pn.py        # -> images/results/vco_phase_noise_vacask.png
 ```
 
 `vacask.toml` points at the PDK's vacask models and OSDI. Note VACASK writes the

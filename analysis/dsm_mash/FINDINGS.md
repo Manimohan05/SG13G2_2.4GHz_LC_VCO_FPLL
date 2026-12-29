@@ -123,4 +123,4 @@ together.
   thermal contributions are excluded, so these are not total phase-noise figures.
 - No closed-loop transistor-level simulation has been run on any of this.
 
-![comparison](dsm_compare.png)
+![comparison](../../images/results/dsm_mash_compare.png)

@@ -303,7 +303,9 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("raw", help="ngspice binary rawfile from the PLL testbench")
-    ap.add_argument("-o", "--outdir", default=os.path.join(here, "figures"))
+    ap.add_argument("-o", "--outdir",
+                default=os.path.normpath(os.path.join(
+                    here, "..", "..", "..", "images", "results")))
     ap.add_argument("--fref", type=float, default=10e6,
                     help="reference frequency, default 10 MHz")
     ap.add_argument("--published-spur", type=float, default=-40.2,

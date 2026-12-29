@@ -7,8 +7,8 @@ lock-in transient, with a zoom inset of the settled region.
 
 Saves
 -----
-  xschem/top-pll/plots/plot_vctrl_transient.pdf
-  xschem/top-pll/plots/plot_vctrl_transient.png
+  images/results/plot_vctrl_transient.pdf
+  images/results/plot_vctrl_transient.png
 
 Usage
 -----
@@ -281,7 +281,9 @@ def main():
     t, v = load_signal(raw_path, "v(xpll.vctrl)",
                        T_START, T_END, downsample=DOWNSAMPLE)
 
-    save_base = os.path.join(script_dir, "plot_vctrl_transient")
+    fig_dir   = os.path.normpath(os.path.join(script_dir, "..", "..", "..", "images", "results"))
+    os.makedirs(fig_dir, exist_ok=True)
+    save_base = os.path.join(fig_dir, "plot_vctrl_transient")
     print("\nRendering figure ...")
     plot_vctrl(t, v, save_base)
     print("Done.")

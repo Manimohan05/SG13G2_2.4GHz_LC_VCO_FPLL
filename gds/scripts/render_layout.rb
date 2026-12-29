@@ -6,7 +6,7 @@
 #   klayout -zz -r gds/scripts/render_layout.rb \
 #     -rd gds=gds/blocks/LOOP_FILTER.gds \
 #     -rd cell=LOOP_FILTER \
-#     -rd out=docs/layouts/LOOP_FILTER.png \
+#     -rd out=images/layouts/LOOP_FILTER.png \
 #     -rd lyp=$PDK_ROOT/$PDK/libs.tech/klayout/tech/sg13g2.lyp \
 #     -rd w=1600 -rd h=1200
 #

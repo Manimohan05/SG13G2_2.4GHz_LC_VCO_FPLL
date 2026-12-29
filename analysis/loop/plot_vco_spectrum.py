@@ -9,7 +9,7 @@ are used.
 
     cd simulations && ngspice -b LC_VCO_tb.spice
 
-Writes docs/img/vco_output_spectrum.png.
+Writes images/vco/vco_output_spectrum.png.
 
 READ docs/measurement_methods.md section 5 BEFORE quoting anything off
 the skirts of this plot. A .tran integrates no device noise, so the level
