@@ -2,9 +2,27 @@
 import sys, os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 sys.path.insert(0, "analysis/pll")
-from rawread import read_raw
+from rawread import read_raw as _read_raw
 S, OUT = "simulations", "images/blocks"
 os.makedirs(OUT, exist_ok=True)
+
+# Which make target produces which raw file, so a missing one says what to run
+# instead of raising FileNotFoundError from inside rawread.
+MAKES = {
+    "tb_BGR_transient.raw": "sim-bgr", "tb_BGR_temp.raw": "sim-bgr",
+    "CP_tran.raw": "sim-cp", "tb_CP_LF_tran.raw": "sim-cp",
+    "tb_PHASE_FREQ_DET.raw": "sim-pfd",
+    "tb_DSM_N_FREQ_DIV.raw": "sim-dsm",
+    "tb_LC_VCO_tran.raw": "sim-vco", "LC_VCO_fft.raw": "sim-vco",
+}
+
+
+def read_raw(path):
+    if not os.path.exists(path):
+        t = MAKES.get(os.path.basename(path))
+        sys.exit("missing %s\n  run 'make %s' from the repository root first"
+                 % (path, t) if t else "missing %s" % path)
+    return _read_raw(path)
 
 def grab(names, d, want):
     c = {n: i for i, n in enumerate(names)}

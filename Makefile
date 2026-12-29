@@ -15,7 +15,8 @@
 #   make sim-dsm      delta-sigma divider
 #   make varactor     varactor C-V
 #   make tank         tank Q and Rp
-#   make startup      VCO start-up margin
+#   make startup      VCO start-up margin, 13-point bias sweep -> CSV
+#   make startup-point  the same deck at one bias point only
 #
 #   make drc          DRC on every block and the top level
 #   make lvs          LVS on every block and the top level
@@ -52,10 +53,12 @@ CELLS := \
   LC_VCO_FPLL:gds/LC_VCO_FPLL.gds:spice/LC_VCO_FPLL.spice
 
 .PHONY: help check cosim-v1 cosim-rev3 sim-vco sim-pll sim-bgr sim-pfd sim-cp \
-        sim-dsm varactor tank startup drc lvs schematics layouts clean version
+        sim-dsm varactor tank startup startup-point drc lvs schematics layouts clean version
 
 help:
-	@sed -n '3,33p' Makefile | sed 's/^#\s\?//'
+	@# Prints the comment block at the top, however long it is, so adding a
+	@# target here never silently truncates or overruns the help text.
+	@awk 'NR>2 && /^#/ {sub(/^# ?/, ""); print; next} NR>2 {exit}' Makefile
 
 version:
 	@echo "KLayout: $$(klayout -v 2>&1 | head -1)"
@@ -70,14 +73,16 @@ check:
 cosim-v1:
 	@set -e; W=$$(mktemp -d); \
 	cp xschem/dsm/src/v1_original/*.v $$W/; \
-	cp xschem/dsm/src/DFF.v $$W/; \
+	cp xschem/dsm/src/DFF.v xschem/dsm/src/JK_FF.v $$W/; \
 	cd $$W && ngspice vlnggen dsm_and_freq_divider.v; \
 	cp $$W/dsm_and_freq_divider.so $(CURDIR)/simulations/dsm_and_freq_divider_v1.so; \
 	rm -rf $$W; \
 	echo "-> simulations/dsm_and_freq_divider_v1.so"
-	@# DFF.v is copied separately on purpose: v1_original/Divide_by_4.v
-	@# instantiates DFF but v1_original/ has no copy of it, so Verilator
-	@# stops with %Error-MODMISSING without this.
+	@# DFF.v and JK_FF.v are copied separately on purpose. v1_original/
+	@# holds only the nine modules of the revision-1 divider; two leaf cells
+	@# it instantiates live one directory up - Divide_by_4.v needs DFF and
+	@# Mod7_Counter.v needs JK_FF - so Verilator stops with
+	@# %Error-MODMISSING on both without this line.
 
 cosim-rev3:
 	@set -e; W=$$(mktemp -d); \
@@ -101,6 +106,10 @@ sim-bgr:
 sim-pfd:
 	cd simulations && ngspice -b tb_PHASE_FREQ_DET.spice
 sim-cp:
+	@# Both decks: tb_CP is the pump alone (-> CP_tran.raw), tb_CP_LF is
+	@# pump + loop filter (-> tb_CP_LF_tran.raw). analysis/sweep/plot_all.py
+	@# needs the first, so running only the second leaves it unbuildable.
+	cd simulations && ngspice -b tb_CP.spice
 	cd simulations && ngspice -b tb_CP_LF.spice
 sim-dsm:
 	cd simulations && ngspice -b tb_DSM_N_FREQ_DIV.spice
@@ -110,8 +119,15 @@ varactor:
 tank:
 	cd simulations && ngspice -b LC_VCO_tankQ_tb.spice
 startup:
-	cd simulations && ngspice -b LC_VCO_startup_tb.spice
+	@# simulations/LC_VCO_startup_tb.spice is ONE bias point and writes only
+	@# vgs_op.txt and zdiff.txt. startup_margin.csv comes from the sweep,
+	@# which re-emits that deck once per bias - see the deck's own header.
+	python3 analysis/startup/sweep_startup.py
 	@echo "-> simulations/startup_margin.csv"
+
+startup-point:
+	cd simulations && ngspice -b LC_VCO_startup_tb.spice
+	@echo "-> simulations/zdiff.txt, simulations/vgs_op.txt (one bias point)"
 
 # -------------------------------------------------------------- verification
 # --no_density: the density rules are global metal-fill checks over a whole
@@ -169,10 +185,15 @@ schematics:
 layouts:
 	@for e in $(CELLS); do \
 	  c=$${e%%:*}; r=$${e#*:}; g=$${r%%:*}; \
+	  if [ "$$c" = CHARGE_PUMP ]; then continue; fi; \
 	  echo "== rendering $$c"; \
 	  klayout -zz -r gds/scripts/render_layout.rb -rd gds=$$g -rd cell=$$c \
 	    -rd out=images/layouts/$$c.png -rd lyp=$(LYP) -rd w=1600 -rd h=1200; \
 	done
+	@# CHARGE_PUMP is skipped above and rendered here instead: the cell is
+	@# called CHARGE_PUMP inside both CHARGE_PUMP_V1.gds and CHARGE_PUMP_V2.gds,
+	@# so the generic loop would also leave an untracked CHARGE_PUMP.png
+	@# duplicating whichever version it read.
 	@for v in V1 V2; do \
 	  klayout -zz -r gds/scripts/render_layout.rb \
 	    -rd gds=gds/blocks/CHARGE_PUMP_$$v.gds -rd cell=CHARGE_PUMP \
