@@ -188,7 +188,7 @@ layouts:
 	  if [ "$$c" = CHARGE_PUMP ]; then continue; fi; \
 	  echo "== rendering $$c"; \
 	  klayout -zz -r gds/scripts/render_layout.rb -rd gds=$$g -rd cell=$$c \
-	    -rd out=images/layouts/$$c.png -rd lyp=$(LYP) -rd w=1600 -rd h=1200; \
+	    -rd out=images/layouts/$$c.png -rd lyp=$(LYP) -rd maxdim=1800; \
 	done
 	@# CHARGE_PUMP is skipped above and rendered here instead: the cell is
 	@# called CHARGE_PUMP inside both CHARGE_PUMP_V1.gds and CHARGE_PUMP_V2.gds,
@@ -198,11 +198,11 @@ layouts:
 	  klayout -zz -r gds/scripts/render_layout.rb \
 	    -rd gds=gds/blocks/CHARGE_PUMP_$$v.gds -rd cell=CHARGE_PUMP \
 	    -rd out=images/layouts/CHARGE_PUMP_$$v.png -rd lyp=$(LYP) \
-	    -rd w=1600 -rd h=1200; \
+	    -rd maxdim=1800; \
 	done
 	klayout -zz -r gds/scripts/render_layout.rb -rd gds=gds/blocks/4nH_INDUCTOR.gds \
 	  -rd cell=4nH_INDUCTOR -rd out=images/layouts/4nH_INDUCTOR.png -rd lyp=$(LYP) \
-	  -rd w=1600 -rd h=1200
+	  -rd maxdim=1800
 
 clean:
 	rm -f simulations/_*.spice simulations/*.raw simulations/*.dat \

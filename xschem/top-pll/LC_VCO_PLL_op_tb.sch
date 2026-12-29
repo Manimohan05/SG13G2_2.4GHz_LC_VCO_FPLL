@@ -68,7 +68,7 @@ print all > op_out.txt
 * and press 'Translate'
 .include ../simulations/stimuli_test.cir
 "}
-C {top-pll/LC_VCO_FPLL.sym} 1080 -840 0 0 {name=x1}
+C {xschem/top-pll/LC_VCO_FPLL.sym} 1080 -840 0 0 {name=x1}
 C {vsource.sym} 670 -820 0 0 {name=V1 value=1.2 savecurrent=false}
 C {gnd.sym} 670 -740 0 0 {name=l1 lab=GND}
 C {vdd.sym} 670 -950 0 0 {name=l5 lab=VDD}

@@ -19,7 +19,7 @@ from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-DEFAULT_DIR = os.path.join(ROOT, "docs", "schematics")
+DEFAULT_DIR = os.path.join(ROOT, "images", "schematics")
 
 MARGIN = 12          # px of background to leave on each side
 MIN_TRIM = 8         # skip if it would save less than this many px
