@@ -397,30 +397,49 @@ These appear in the target table but have no archived evidence in this repositor
 | Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs - inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
 | PVT across TT/FF/SS/FS/SF | Loop swept over 9 MOS×RC corners (`analysis/loop/corners_asbuilt.py`): worst phase margin 53.0° at ff/wcs, none below 45°. Transient and phase-noise runs remain typical-only |
-| Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks; bandgap and charge-pump mismatch run, see below |
+| Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks. Bandgap and charge-pump mismatch are archived, 200 samples each, and the bandgap starts in 200 of 200 - see below |
 | Power-down current | No power-down mode in this revision |
 
-**Monte Carlo (mismatch), 200 samples, ngspice `mos_tt_mismatch`/`res_typ_mismatch`/`cap_typ_mismatch`:**
+**Monte Carlo (mismatch), 200 samples, ngspice `mos_tt_mismatch`/`res_typ_mismatch`/`cap_typ_mismatch`,
+typical corner, 27 °C.** Charge-pump rows at V<sub>CP</sub> = 0.600 V, where the
+paper quotes them:
 
-| Block | Quantity | Mean | Std. dev. |
-|-------|----------|-----:|----------:|
-| Bandgap reference | V<sub>BGR</sub> | 601.6 mV | 3.7 mV |
-| Charge pump | `UP` current | 48.8 µA | 0.4 µA |
-| Charge pump | `DN` current | 51.7 µA | 0.4 µA |
-| Charge pump | Up/down mismatch | −5.8 % | 0.5 % |
+| Block | Quantity | Published | Mean | Std. dev. |
+|-------|----------|----------:|-----:|----------:|
+| Bandgap reference | V<sub>BGR</sub> | 601.6 mV | 601.95 mV | 3.63 mV |
+| Bandgap reference | Supply current | not reported | 182.98 µA | 1.10 µA |
+| Charge pump | `UP` current | 48.8 µA | 48.78 µA | 0.36 µA |
+| Charge pump | `DN` current | 51.7 µA | 51.69 µA | 0.42 µA |
+| Charge pump | Up/down mismatch | −5.8 % | −5.79 % | 0.50 % |
 
-The −5.8 % mean mismatch is a quantified instance of the mechanism described in
-[§4.3](#cp); it is not, however, what limited the reference spur. Not yet run: a full 99 % yield
-Monte Carlo across every block, and no PVT corners were combined with mismatch.
+**This table is now reproducible.** It was not: until this run no Monte Carlo
+script, deck or log existed anywhere in the repository and the figures were
+carried over from the published work. Re-run from scratch against the PDK
+mismatch models, every published row lands within a tenth of its original
+value, so the published table was a real result that was only missing its
+evidence. Script, per-sample CSV and full statistics are in
+[`analysis/mismatch_mc/`](analysis/mismatch_mc/).
 
-This table is not reproducible from this repository. No Monte Carlo script,
-deck or log is archived here - the numbers above are carried over from the
-published work rather than regenerated, which is why they sit under
-"not yet verified". The PDK does ship the mismatch models needed to redo it
-(`sg13g2_moslv_mismatch.lib` and others), and
-[`analysis/cp_matching/FINDINGS.md`](analysis/cp_matching/FINDINGS.md) states
-plainly that random-mismatch Monte Carlo was never run for that analysis.
-Re-running it and archiving the result would close this.
+Two results beyond the reproduction:
+
+- **The bandgap starts in 200 of 200 samples.** Its startup network is not
+  marginal against device mismatch, which is the failure mode it exists to
+  prevent. V<sub>BGR</sub> holds within ±2 % of 600 mV in every sample and
+  within ±1 % in 173 of 200.
+- **Random mismatch is not what sets the pump's mismatch figure.** The random
+  spread is ±0.50 % at V<sub>CP</sub> = 0.600 V and ±0.49 % at the settled
+  0.8387 V, while the systematic offset moves from −5.79 % to −10.86 %
+  between those two voltages. Device variation is therefore 12 to 22 times
+  smaller than the topology's own V<sub>CP</sub> dependence, and the
+  −10.86 ± 0.49 % at the settled point brackets the −10.92 % measured
+  deterministically. That is independent confirmation of what
+  [§3.1](#specs_achieved) says about why the mismatch row moves between the two
+  columns while the pump did not change, and it closes the one hypothesis
+  [`analysis/cp_matching/FINDINGS.md`](analysis/cp_matching/FINDINGS.md) had
+  left open.
+
+Still not run: a full 99 % yield Monte Carlo across every block, and no PVT
+corners were combined with mismatch.
 
 [Return to top](#toc)
 

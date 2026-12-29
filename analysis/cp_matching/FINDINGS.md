@@ -121,4 +121,8 @@ python cp_spur_model.py
   absolute dBc figures are indicative.
 - The ΔΣ tone scan is a quick behavioural check, not a full closed-loop simulation.
 - Mismatch here is systematic (topology) only. Random mismatch from device variation
-  needs Monte Carlo, which has not been run on this design.
+  has since been simulated separately: 200 samples against the PDK mismatch models put
+  it at ±0.50 % 1σ at V_CP = 0.600 V, against the −5.79 % systematic offset measured
+  here, so it is 12 × smaller and cannot move a conclusion that has 65 dB of headroom.
+  See [`../mismatch_mc/FINDINGS.md`](../mismatch_mc/FINDINGS.md). That run also
+  reproduces the −5.8 % and the 50.2 µA I_CP recorded above.
