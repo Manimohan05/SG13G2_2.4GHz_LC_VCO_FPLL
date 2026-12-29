@@ -366,8 +366,9 @@ intrinsic C-V without the fixed tank parasitics in parallel.
 **Note 4.** The paper says sizes "ensure enough transconductance for reliable startup
 near 0.7 V" without naming the node, so this is not like-for-like. Current
 measures the quantity that governs start-up: excess transconductance over tank
-loss, 2.71× at the nominal 0.6 V bias, reaching unity at V<sub>BGR</sub> =
-0.757 V. [`simulations/startup_margin.csv`](simulations/startup_margin.csv).
+loss, 2.66× at the nominal 0.6 V bias, reaching unity at V<sub>BGR</sub> =
+0.757 V. Both figures are at the typical corner and the nominal 1.20 V supply;
+the CSV sweeps bias, not supply or process. [`simulations/startup_margin.csv`](simulations/startup_margin.csv).
 
 The reference spur meets its −60 dBc target. The fractional spur does not, and remains
 the weakest result in the project.
@@ -965,10 +966,10 @@ pex/<CELL>__<TOPCELL>/
   magic_RC/<CELL>_MAGIC_RC_Script.tcl
 ```
 
-PEX is archived for six cells: `BANDGAP_REF`, `CHARGE_PUMP_V2`, `LOOP_FILTER`,
-`PHASE_FREQ_DET`, `PFD_CP_LF` and `LC_VCO_NOIND`. Four were driven through `kpex` and
-carry a `kpex.log`; `LC_VCO_NOIND` and `PFD_CP_LF` were extracted by invoking Magic
-directly and have none. kpex 0.6.8 cannot extract a cell containing Verilog-A devices:
+PEX is archived for seven cells: `BANDGAP_REF`, `CHARGE_PUMP_V2`, `LOOP_FILTER`,
+`PHASE_FREQ_DET`, `PFD_CP_LF`, `LC_VCO_NOIND` and `DSM_N_FREQ_DIV`. Four were driven
+through `kpex` and carry a `kpex.log`; `LC_VCO_NOIND`, `PFD_CP_LF` and
+`DSM_N_FREQ_DIV` were extracted by invoking Magic directly and have none. kpex 0.6.8 cannot extract a cell containing Verilog-A devices:
 it aborts with `ValueError: 'veriloga' is not a valid DeviceType` while parsing for LVS,
 which affects `LC_VCO_NOIND` (two `sg13_hv_svaricap` varactors and an `rfcmim`), and
 `--blackbox` does not help because the abort happens first. The archived extraction was
