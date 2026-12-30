@@ -361,16 +361,19 @@ the weakest result in the project.
 <a name="specs_open"></a>
 ### 3.2 Specifications not fully signed off
 
-These appear in the target table and are not closed. Each row says what evidence exists
-and what is still missing:
+Every row is a target or a checklist item from [`docs/Targets.md`](docs/Targets.md),
+except the loop-gain and Monte Carlo rows, which that document does not list but a
+reader will look for. Each row says what evidence exists and what is still missing:
 
 | Specification | Status |
 |---------------|--------|
-| Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs, and 13.25 µs by the settled-window criterion [§9.3](#pex_lock) uses. All three are inside the target. No post-layout closed-loop lock-time measurement yet |
+| Lock time (< 100 µs, target 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs, and 13.25 µs by the settled-window criterion [§9.3](#pex_lock) uses. All three are inside the target. No post-layout closed-loop lock-time measurement yet |
+| VCO tuning range (2.1 - 2.7 GHz) | **Not met, and not close.** Measured 2.3840 - 2.4906 GHz, a 4.4 % range against the ~25 % that span implies. The target is a BT+Wi-Fi coverage figure; this design is a single-band 2.4 GHz demonstrator and the paper reports > 3.3 %, which it does meet. Closing the Targets.md figure needs a switched-capacitor bank, which this revision does not have |
+| Phase noise, L(1 MHz) (< −115 dBc/Hz BT) | **Not met on the computed budget**: −107.2 dBc/Hz, 7.8 dB short of the BT target and 12.8 dB short of Wi-Fi. The 10 MHz target is met - the same budget gives −138.3 dBc/Hz against < −135. Dominated by the loop-filter resistors, 85 % of the noise power at 1 MHz, not by the VCO - see [§9.4](#pex_pn) |
+| RMS phase jitter (< 2 ps BT) | **Not verified.** The 100 µs run gives 0.10 ps rms cycle-to-cycle period jitter and 198.41 ps absolute TIE, but neither is the quantity the target names - phase jitter integrated from 10 kHz to 10 MHz. That integral is not computed anywhere in this repository, and it cannot be taken from the transient, because an ngspice transient integrates no device noise ([§9.4](#pex_pn)). It would have to come from the device-noise budget |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
 | PVT across TT/FF/SS/FS/SF | **Closed** for loop stability: all five process corners against three RC corners, 21 combinations (`analysis/loop/corners_asbuilt.py`), worst phase margin 47.4° at fs/−40 °C/wcs, none below 45°. Closed-loop transient and phase-noise runs remain typical-only, because one 100 µs integrated run takes about six hours |
 | Monte Carlo yield (99 %) | **Closed for mismatch**: all six blocks, 200 samples each. The bandgap starts in 200 of 200, the VCO starts and lands in band in 200 of 200, the divider's full-rate flop divides by exactly 2 in 200 of 200, and no filter sample falls below 45° - including 200 samples run at the binding fs/−40 °C/wcs corner, where the worst is 47.31°. The charge pump has been run at three further process corners. Not covered: the LC-VCO has no completed corner-plus-mismatch run, and the PFD and divider are typical-corner only |
-| Power-down current | No power-down mode in this revision |
 
 **Monte Carlo (mismatch), 200 samples, ngspice `mos_tt_mismatch`/`res_typ_mismatch`/`cap_typ_mismatch`,
 typical corner, 27 °C.** Charge-pump rows at V<sub>CP</sub> = 0.600 V, where the
