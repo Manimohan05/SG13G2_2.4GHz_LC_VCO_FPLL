@@ -373,8 +373,18 @@ def main():
         chk = at(f2, L2, foff)
         flag = "" if abs(val - chk) < 1.0 else "   <- 2-seg says {:.1f}".format(chk)
         print("  {:>10}  {:>9.1f} dBc/Hz{}".format(label, val, flag))
-        if abs(foff - 1e6) < 1.0:
-            marks.append((foff, val))
+    # `marks` is deliberately left empty, so the figure carries no number.
+    # The level printed above is the CONTINUUM of a transient's timing-error
+    # spectrum - the row README section 9.4 lists as "not a valid quantity".
+    # It stays in this console table, where the three lines of warning above
+    # travel with it, and off the figure, where they do not: a reader seeing
+    # "-124.9 dBc/Hz @ 1 MHz" in a box next to a -107.2 dBc/Hz device-noise
+    # budget will compare the two, and the caption cannot stop them.
+    #
+    # plot_pn_comparison.py does annotate its two curves, and that is the
+    # one place it is defensible: both runs go through one estimator there,
+    # so the 29.5 dB between them is a real like-for-like result even though
+    # neither absolute level is a density.
 
     f_spur, spur, f_sb, sb = spur_level(te, args.fref)
     if f_spur is None:
