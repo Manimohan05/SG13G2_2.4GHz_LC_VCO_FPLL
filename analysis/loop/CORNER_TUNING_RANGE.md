@@ -128,7 +128,7 @@ README puts the typical VCO range at 2.3840–2.4906 GHz, which places the
 K_VCO at the rail is **98.5–111.7 MHz/V** at every corner against the
 **130.8 MHz/V** that `RESULTS.md` section 5a holds fixed in all nine rows.  Loop
 gain scales linearly with K_VCO, so section 5a overestimates f_c by 20–25 % on
-top of presuming that a lock point exists at all.  Its "worst of nine: 53.0°"
+top of presuming that a lock point exists at all.  Its "worst of nine: 53.0°" (now "worst of 21: 47.4°", see `CORNERS_5PROCESS.txt`)
 has to be read in that light.
 
 A small-signal sweep asks whether a loop is stable *about a lock point*.  It

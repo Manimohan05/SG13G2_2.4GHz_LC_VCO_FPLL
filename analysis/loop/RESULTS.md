@@ -333,6 +333,13 @@ Then the loop:
 | ff, +125 °C | typ | 50.36 µA | 196.3 kHz | 58.9° |
 | ff, +125 °C | wcs | 50.36 µA | 210.8 kHz | 53.0° |
 
+> **Superseded 2026-12-30.**  This table is tt/ss/ff only.  The script now
+> sweeps all five process corners the specification names, each skew corner at
+> both temperature extremes, 21 combinations.  The binding corner turns out to
+> be a skew one that this table never looked at: **47.4° at fs / −40 °C / wcs**,
+> six degrees below the worst recorded here.  Still none below 45°.  Full table
+> in `CORNERS_5PROCESS.txt`.
+
 **Worst of nine: 53.0° at ff / wcs.  None below 45°.**  f_c stays inside
 158.2 – 210.8 kHz, i.e. −19 % / +8 % around typical.
 
@@ -367,7 +374,7 @@ inside the container.
 |---|---|---|
 | `verify_netlists.py` | pre-simulation check: I_CP, mismatch, f_c, PM, \|F(10 MHz)\| | ~3 s |
 | `compare_designs.py` | all three loop designs on one consistent basis | ~20 s |
-| `corners_asbuilt.py` | the as-built loop over 9 MOS×RC corners - section 5a | ~40 s |
+| `corners_asbuilt.py` | the as-built loop over 5 process x 3 RC corners, 21 rows - `CORNERS_5PROCESS.txt` | ~90 s |
 | `measure_kvco.py` | sweeps V_CTRL, counts edges, reports the local slope | ~15 min |
 | `kvco_corners.py` | tuning curve and K_VCO per corner, to the 1.2 V rail - `CORNER_TUNING_RANGE.md` | ~13 s/point |
 | `match_pump.py` | sizes M9/M5 against the real netlist for matched I_CP | ~3 min |
