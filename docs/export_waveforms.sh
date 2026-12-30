@@ -1,7 +1,7 @@
 #!/bin/bash
 # Export each pre-layout testbench WITH its simulated waveforms loaded.
 #
-# Writes images/waveforms/<block>__<cell>.png, one per testbench.
+# Writes images/waveforms/<CELL>.png, one per testbench.
 #
 # This is the companion to export_schematics.sh. That one renders the circuit;
 # this one renders the circuit together with the graph widgets showing the
@@ -51,7 +51,7 @@ ok=0; bad=0; skip=0
 for entry in "${TBS[@]}"; do
   s=${entry%%:*}; raw=${entry##*:}
   rel=${s#xschem/}
-  name=$(echo "${rel%.sch}" | tr '/' '-')
+  name=$(basename "${rel%.sch}")     # cell name, as images/schematics and images/layouts use
   if [ ! -s "simulations/$raw" ]; then
     printf "  SKIP  %-46s no %s - run the simulation first\n" "$rel" "$raw"
     skip=$((skip+1)); continue

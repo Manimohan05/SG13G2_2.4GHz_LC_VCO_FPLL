@@ -1,3 +1,4 @@
+import os
 import numpy as np, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 TREF=100e-9
