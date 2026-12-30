@@ -17,7 +17,9 @@ vco_waveform*.txt
 runs/
 
 # Simulator data dumps under analysis/ - regenerable from the scripts beside
-# them, and individually up to several hundred MB
+# them, and individually up to several hundred MB.  Curated result records are
+# the exception and are committed with git add -f: RESULTS_100u_asbuilt_pump.txt
+# and CORNERS_5PROCESS.txt under analysis/loop/.
 analysis/**/*.txt
 analysis/**/*.npy
 analysis/**/*.log

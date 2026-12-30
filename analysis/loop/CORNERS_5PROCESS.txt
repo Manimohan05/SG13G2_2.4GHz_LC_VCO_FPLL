@@ -1,0 +1,57 @@
+  Run 2026-12-30, ngspice-47, IHP SG13G2.  Five process corners against
+  three RC corners, 21 combinations.  The pump is the as-fabricated one and
+  the filter the committed fifth-order netlist; K_VCO is held at the measured
+  130.8 MHz/V in every row, which is an assumption, not corner data.
+
+  This supersedes the nine-corner table (tt/ss/ff only) in RESULTS.md section
+  8a.  The two skew corners are the ones that matter: fs at -40 C with worst-
+  case RC gives 47.4 deg, six degrees below the previous worst, because fs
+  raises I_CP to 68.0 uA and pushes f_c out to 264.9 kHz.
+
+===============================================================================
+  AS-BUILT LOOP - CORNER SWEEP (TT/FF/SS/FS/SF x RC)
+  5th-order filter + revised pump, K_VCO 130.8 MHz/V, N 244.8
+===============================================================================
+
+  Charge pump at V_CP = 0.8387 V (the settled control voltage)
+
+  corner                 I_up       I_dn    mismatch
+  ---------------------------------------------------
+  ss, -40 C           42.62uA    48.28uA     -12.45 %
+  tt, +27 C           48.30uA    53.85uA     -10.87 %
+  ff, +125 C          48.04uA    53.22uA     -10.22 %
+  sf, -40 C           49.93uA    56.16uA     -11.75 %
+  sf, +125 C          36.13uA    40.35uA     -11.03 %
+  fs, -40 C           64.35uA    71.68uA     -10.77 %
+  fs, +125 C          43.44uA    48.27uA     -10.54 %
+
+  Loop, every MOS corner against every RC corner
+
+  MOS/temp    RC         I_CP      f_c       PM     |F(2M)|    |F(10M)|
+  ------------------------------------------------------------------------
+  ss -40C     bcs     45.45uA  158.8k   64.7d     11476 oh     495.4 oh
+  ss -40C     typ     45.45uA  174.7k   61.4d      9709 oh     319.8 oh
+  ss -40C     wcs     45.45uA  188.9k   56.4d      8062 oh     209.9 oh
+  tt +27C     bcs     51.07uA  178.5k   63.6d     11442 oh     487.7 oh
+  tt +27C     typ     51.07uA  195.6k   59.3d      9664 oh     314.4 oh
+  tt +27C     wcs     51.07uA  210.3k   53.6d      8011 oh     206.2 oh
+  ff +125C    bcs     50.63uA  180.1k   63.2d     11370 oh     471.9 oh
+  ff +125C    typ     50.63uA  197.2k   58.8d      9569 oh     303.5 oh
+  ff +125C    wcs     50.63uA  211.7k   52.9d      7905 oh     198.7 oh
+  sf -40C     bcs     53.04uA  183.4k   63.4d     11476 oh     495.4 oh
+  sf -40C     typ     53.04uA  200.8k   59.0d      9709 oh     319.8 oh
+  sf -40C     wcs     53.04uA  215.7k   53.2d      8062 oh     209.9 oh
+  sf +125C    bcs     38.24uA  138.7k   65.3d     11370 oh     471.9 oh
+  sf +125C    typ     38.24uA  152.8k   62.8d      9569 oh     303.5 oh
+  sf +125C    wcs     38.24uA  165.9k   58.5d      7905 oh     198.7 oh
+  fs -40C     bcs     68.02uA  230.3k   60.3d     11476 oh     495.4 oh
+  fs -40C     typ     68.02uA  249.7k   54.4d      9709 oh     319.8 oh
+  fs -40C     wcs     68.02uA  264.9k   47.4d      8062 oh     209.9 oh
+  fs +125C    bcs     45.86uA  164.3k   64.2d     11370 oh     471.9 oh
+  fs +125C    typ     45.86uA  180.4k   60.4d      9569 oh     303.5 oh
+  fs +125C    wcs     45.86uA  194.5k   55.0d      7905 oh     198.7 oh
+
+  typical (tt/typ):   PM 59.3 deg, f_c 195.6 kHz
+  worst of 21 corners: PM 47.4 deg at fs -40C / wcs
+  corners below 45 deg: 0 of 21
+===============================================================================
