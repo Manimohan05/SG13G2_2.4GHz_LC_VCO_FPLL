@@ -47,7 +47,6 @@ long-form walkthrough, and [Section 3.1](#specs_achieved) lists the measured res
     - [Lock Behaviour](#pex_lock)
     - [Phase Noise](#pex_pn)
     - [Reference Spur](#pex_spur)
-    - [Combined Results](#pex_summary)
     - [Comparison with Published Work](#pex_cmp)
     - [Block-Level Verification](#pex_blocks)
     - [LC-VCO Tuning Curve](#pex_vco)
@@ -1298,26 +1297,6 @@ channel as **+15.0 dBc for the fabricated design**. On every `frac` except 256 t
 land *inside* the loop bandwidth, where they are passed with the full N ≈ 244 gain. As
 fabricated, the part is a usable fractional-N synthesiser at one channel only.
 
-<a name="pex_summary"></a>
-### 9.5a Combined Results
-
-<center><img src="./images/results/results_summary_collage.png" width="1000"></center>
-<p align="center"><em>Figure 16a: Phase noise, reference spur and LC-VCO tuning side by side, for a single at-a-glance view of §9.4, §9.5 and §9.8</em></p>
-
-Panels (a) and (b) are two views of the same settled window: (a) plots it as if it were
-a noise density, (b) as discrete tone levels, and (b) is the quantitative one. The 1 MHz
-marker in (a) sits in the dip just before the 2 MHz ΔΣ tone, which is window leakage
-between two tones rather than a floor ([§9.4](#pex_pn)). Rebuild this figure with
-[`make_collage.py`](xschem/top-pll/plots/make_collage.py) after re-running the plotting
-script. For the tuning panel: the post-layout curve needs V<sub>CTRL</sub> ≈ 0.99 V to
-reach 2.40 GHz, which lands almost exactly on that curve's K<sub>VCO</sub> peak
-(≈127 MHz/V), not its ≈106 MHz/V mean over the full 0.4-1.2 V sweep. (§9.8 is the
-pre-layout curve, whose corresponding mean is 112 MHz/V.) Pre-layout, the same
-2.40 GHz needs only V<sub>CTRL</sub> ≈ 0.39 V, on the curve's shallow lower slope
-(≈61 MHz/V). Post-layout the loop is therefore roughly twice as sensitive in MHz/V at
-its actual operating point as the pre-layout design assumed, which affects loop-filter
-phase margin and not only tuning range.
-
 <a name="pex_cmp"></a>
 ### 9.6 Comparison with Published Work
 
@@ -1380,6 +1359,16 @@ Full per-block records, including the archived post-layout extractions, are in
 
 <a name="pex_vco"></a>
 ### 9.8 LC-VCO Tuning Curve
+
+> **Where the loop actually sits on this curve.** The post-layout curve needs
+> V<sub>CTRL</sub> ≈ 0.99 V to reach 2.40 GHz, which lands almost exactly on that
+> curve's K<sub>VCO</sub> peak (≈127 MHz/V), not its ≈106 MHz/V mean over the full
+> 0.4 - 1.2 V sweep. Pre-layout, the same 2.40 GHz needs only V<sub>CTRL</sub> ≈ 0.39 V,
+> on the curve's shallow lower slope (≈61 MHz/V); the section below is that pre-layout
+> curve, whose corresponding mean is 112 MHz/V. Post-layout the loop is therefore
+> roughly twice as sensitive in MHz/V at its actual operating point as the pre-layout
+> design assumed, which affects loop-filter phase margin and not only tuning range.
+
 
 The LC-VCO alone was swept over V<sub>CTRL</sub> = 0 - 1.2 V in 0.1 V steps at
 V<sub>DD</sub> = 1.2 V, V<sub>BGR</sub> = 0.6 V, 27 °C, typical corner (`gear`, 10 ps

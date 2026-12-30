@@ -32,7 +32,6 @@ Run each from the repository root unless noted.
 | `plot_paper_*`, `plot_vctrl_transient` | the like-named scripts in `xschem/top-pll/plots/` |
 | `phase_noise`, `vco_phase_noise_from_*` | `xschem/top-pll/plots/plot_phase_noise.py` |
 | `vco_tuning_pre`, `vco_tuning_post`, `vco_tuning_pre_vs_post` | `xschem/top-pll/plots/` |
-| `results_summary_collage` | `xschem/top-pll/plots/make_collage.py` |
 | `fracspur` | `analysis/fracspur/plot_frac.py` |
 | `refspur_fix` | `analysis/refspur/plot_refspur.py` |
 | `dsm_mash_compare` | `analysis/dsm_mash/dsm_compare.py` |

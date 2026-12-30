@@ -7,19 +7,17 @@ Everything quoted in §9.2 - §9.5 of the top-level README comes from **one** sc
 ```bash
 cd xschem/top-pll/plots
 python plot_pll_results.py ../../../simulations/tb_LC_VCO_FPLL_100u_v1_244p8.raw
-python make_collage.py          # rebuilds images/results/results_summary_collage.png
 ```
 
 | Script | Produces | README figure |
 |---|---|---|
 | `plot_pll_results.py` | `figures/pll_vctrl_transient.{png,pdf}` | Figure 14 |
-| | `figures/pll_phase_noise.{png,pdf}` | Figure 15 |
+| | `figures/pll_phase_noise.{png,pdf}` | none - diagnostic only, see README section 9.4 |
 | | `figures/pll_reference_spur.{png,pdf}` | Figure 16 |
-| `make_collage.py` | `../../../images/results/results_summary_collage.png` | Figure 16a |
 
 `plot_pll_results.py` reads the raw file once and derives the lock point, the settled
 window, the carrier, the phase-noise spectrum and the spur levels from that single pass,
-so the three figures are guaranteed to describe the same window. Useful options:
+so the figures are guaranteed to describe the same window. Useful options:
 
 ```
 --outdir DIR        where the figures go          (default: ./figures)

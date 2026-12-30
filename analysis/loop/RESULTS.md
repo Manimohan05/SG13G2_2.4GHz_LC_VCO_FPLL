@@ -436,7 +436,6 @@ python3 analysis/pll/decimate_raw.py \
 python3 xschem/top-pll/plots/plot_pll_results.py \
   simulations/tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw \
   -o images/results
-python3 xschem/top-pll/plots/make_collage.py
 
 # phase-noise budget
 python3 analysis/loop/pll_phase_noise.py
