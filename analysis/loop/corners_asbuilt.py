@@ -62,8 +62,16 @@ KVCO = 130.8e6
 NDIV = 244.8
 VCP_SETTLED = 0.8387
 
+# The five process corners the specification names, TT/FF/SS/FS/SF.  The
+# three symmetric ones carry the temperature that makes them worst: slow
+# devices are slowest cold, fast devices leakiest hot.  The two skew corners
+# have no single worst temperature - they skew NMOS against PMOS rather than
+# both together - so each is run at both ends of the range and both rows are
+# reported.
 MOS_CORNERS = [("ss", "mos_ss", -40.0), ("tt", "mos_tt", 27.0),
-               ("ff", "mos_ff", 125.0)]
+               ("ff", "mos_ff", 125.0),
+               ("sf", "mos_sf", -40.0), ("sf", "mos_sf", 125.0),
+               ("fs", "mos_fs", -40.0), ("fs", "mos_fs", 125.0)]
 RC_CORNERS = [("bcs", "res_bcs", "cap_bcs"), ("typ", "res_typ", "cap_typ"),
               ("wcs", "res_wcs", "cap_wcs")]
 
@@ -196,7 +204,7 @@ def main():
     R = Runner()
     pump = pump_subckt()
     print("=" * 79)
-    print("  AS-BUILT LOOP - CORNER SWEEP")
+    print("  AS-BUILT LOOP - CORNER SWEEP (TT/FF/SS/FS/SF x RC)")
     print("  5th-order filter + revised pump, K_VCO %.1f MHz/V, N %.1f"
           % (KVCO / 1e6, NDIV))
     print("=" * 79)
@@ -210,7 +218,7 @@ def main():
         iu, idn = icp(R, mos, t, pump)
         mean = 0.5 * (iu + idn)
         mm = 100.0 * (iu - idn) / mean if mean else float("nan")
-        pumps[tag] = (mean, mm)
+        pumps[(tag, t)] = (mean, mm)
         print("  %-16s %8.2fuA %8.2fuA %+10.2f %%"
               % ("%s, %+.0f C" % (tag, t), iu * 1e6, idn * 1e6, mm))
 
@@ -221,7 +229,7 @@ def main():
     worst = (1e9, None)
     rows = []
     for tag, mos, t in MOS_CORNERS:
-        i_cp, _ = pumps[tag]
+        i_cp, _ = pumps[(tag, t)]
         for rtag, res, cap in RC_CORNERS:
             f, F = filt(R, res, cap, t)
             fc, pm = loop(f, F, i_cp)
@@ -229,7 +237,7 @@ def main():
             g10 = abs(F[np.argmin(np.abs(f - 10e6))])
             rows.append((tag, t, rtag, i_cp, fc, pm, g2, g10))
             if pm < worst[0]:
-                worst = (pm, "%s / %s" % (tag, rtag))
+                worst = (pm, "%s %+.0fC / %s" % (tag, t, rtag))
             print("  %-11s %-5s %7.2fuA %6.1fk %6.1fd %9.0f oh %9.1f oh%s"
                   % ("%s %+.0fC" % (tag, t), rtag, i_cp * 1e6, fc / 1e3, pm,
                      g2, g10, "   <- below 45 deg" if pm < 45.0 else ""))
@@ -237,7 +245,8 @@ def main():
     tt = [r for r in rows if r[0] == "tt" and r[2] == "typ"][0]
     print("\n  typical (tt/typ):   PM %.1f deg, f_c %.1f kHz"
           % (tt[5], tt[4] / 1e3))
-    print("  worst of 9 corners: PM %.1f deg at %s" % worst)
+    print("  worst of %d corners: PM %.1f deg at %s"
+          % (len(rows), worst[0], worst[1]))
     below = [r for r in rows if r[5] < 45.0]
     print("  corners below 45 deg: %d of %d" % (len(below), len(rows)))
     print("=" * 79)

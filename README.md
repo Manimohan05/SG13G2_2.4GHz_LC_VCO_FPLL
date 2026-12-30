@@ -240,7 +240,7 @@ where this loop actually sits. The same effect explains I<sub>CP</sub>, 50.2 aga
 | UP/DN current mismatch | −5.8 % | −10.92 % |
 | Loop filter order | 3rd (2 capacitors) | 5th (4 capacitors) |
 | **Loop bandwidth** | 199.7 kHz | **195.6 kHz** |
-| **Phase margin** | 60.0° | **59.3°** (53.0° worst of 9 corners) |
+| **Phase margin** | 60.0° | **59.3°** (47.4° worst of 21 corners) |
 | **Reference spur (10 MHz)** | −40.2 dBc | **−66.7 dBc** |
 | **Worst fractional spur** (1) | −17.7 dBc at 5 MHz | −16.5 dBc at 2 MHz |
 | **PLL phase noise, L(1 MHz)** (2) | −100.8 dBc/Hz | −107.2 dBc/Hz |
@@ -256,27 +256,30 @@ where this loop actually sits. The same effect explains I<sub>CP</sub>, 50.2 aga
 
 Every Current row above is the **typical** corner.
 
-**Loop stability, 9 MOS x RC combinations**
+**Loop stability over all five process corners × three RC corners**, 21 combinations
 ([`analysis/loop/corners_asbuilt.py`](analysis/loop/corners_asbuilt.py), small-signal,
-K<sub>VCO</sub> held at the measured 130.8 MHz/V):
+K<sub>VCO</sub> held at the measured 130.8 MHz/V). The symmetric corners carry the
+temperature that makes them worst; the two skew corners have no single worst
+temperature, so each is run at both ends. Range is across the three RC corners:
 
-| MOS / temp | RC | I_CP | f_c | PM |
-|---|---|---:|---:|---:|
-| ss, -40 °C | bcs | 45.25 µA | 158.2 kHz | 64.7° |
-| ss, -40 °C | typ | 45.25 µA | 174.0 kHz | 61.4° |
-| ss, -40 °C | wcs | 45.25 µA | 188.1 kHz | 56.5° |
-| tt, +27 °C | bcs | 50.78 µA | 177.5 kHz | 63.6° |
-| **tt, +27 °C** | **typ** | **50.78 µA** | **194.6 kHz** | **59.4°** |
-| tt, +27 °C | wcs | 50.78 µA | 209.3 kHz | 53.7° |
-| ff, +125 °C | bcs | 50.36 µA | 179.2 kHz | 63.3° |
-| ff, +125 °C | typ | 50.36 µA | 196.3 kHz | 58.9° |
-| ff, +125 °C | wcs | 50.36 µA | 210.8 kHz | 53.0° |
+| MOS / temp | I<sub>CP</sub> | mismatch | f<sub>c</sub> | PM (bcs → wcs) |
+|---|---:|---:|---:|---:|
+| ss, −40 °C | 45.45 µA | −12.45 % | 158.8 - 188.9 kHz | 64.7° → 56.4° |
+| **tt, +27 °C** | **51.07 µA** | **−10.87 %** | **178.5 - 210.3 kHz** | **63.6° → 53.6°** |
+| ff, +125 °C | 50.63 µA | −10.22 % | 180.1 - 211.7 kHz | 63.2° → 52.9° |
+| sf, −40 °C | 53.04 µA | −11.75 % | 183.4 - 215.7 kHz | 63.4° → 53.2° |
+| sf, +125 °C | 38.24 µA | −11.03 % | 138.7 - 165.9 kHz | 65.3° → 58.5° |
+| fs, −40 °C | 68.02 µA | −10.77 % | 230.3 - 264.9 kHz | 60.3° → **47.4°** |
+| fs, +125 °C | 45.86 µA | −10.54 % | 164.3 - 194.5 kHz | 64.2° → 55.0° |
 
-Phase margin stays above 53° at every corner and charge-pump matching holds within
-±1.03 %. The typical row reads 194.6 kHz / 59.4° against the 195.6 kHz / 59.3° in the
-table above: the corner script derives I<sub>CP</sub> = 50.78 µA from its own operating
-point where the standalone deck measures 51.08 µA, and f<sub>c</sub> tracks
-I<sub>CP</sub> linearly. The two chains are otherwise independent.
+**Worst of 21: 47.4° at fs / −40 °C / wcs. None below 45°.** The binding corner is a
+skew one, six degrees below anything the earlier tt/ss/ff-only sweep saw: `fs` makes
+the NMOS fast against a slow PMOS, which raises I<sub>CP</sub> to 68.0 µA and pushes
+f<sub>c</sub> out to 264.9 kHz, where worst-case RC has already started eating margin.
+Charge-pump mismatch stays between −10.22 % and −12.45 % across all seven, so it is
+weakly corner-dependent and strongly V<sub>CP</sub>-dependent, as
+[§3.1](#specs_achieved) describes. Full table in
+[`analysis/loop/CORNERS_5PROCESS.txt`](analysis/loop/CORNERS_5PROCESS.txt).
 
 **VCO tuning range by corner** ([`analysis/loop/kvco_corners.py`](analysis/loop/kvco_corners.py))
 is the binding limit. Frequency reachable with V<sub>CTRL</sub> at the 1.2 V rail,
@@ -356,8 +359,8 @@ and what is still missing:
 |---------------|--------|
 | Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs, and 13.25 µs by the settled-window criterion [§9.3](#pex_lock) uses. All three are inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
-| PVT across TT/FF/SS/FS/SF | Loop swept over 9 MOS×RC corners (`analysis/loop/corners_asbuilt.py`): worst phase margin 53.0° at ff/wcs, none below 45°. Transient and phase-noise runs remain typical-only |
-| Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks. Bandgap and charge-pump mismatch are archived, 200 samples each, and the bandgap starts in 200 of 200 - see below |
+| PVT across TT/FF/SS/FS/SF | **Closed** for loop stability: all five process corners against three RC corners, 21 combinations (`analysis/loop/corners_asbuilt.py`), worst phase margin 47.4° at fs/−40 °C/wcs, none below 45°. Closed-loop transient and phase-noise runs remain typical-only, because one 100 µs integrated run takes about six hours |
+| Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks. Bandgap, charge-pump and loop-filter mismatch are archived, 200 samples each; the bandgap starts in 200 of 200 and no filter sample falls below 45° - see below. Mismatch has not been combined with a process corner |
 | Power-down current | No power-down mode in this revision |
 
 **Monte Carlo (mismatch), 200 samples, ngspice `mos_tt_mismatch`/`res_typ_mismatch`/`cap_typ_mismatch`,
@@ -371,12 +374,14 @@ paper quotes them:
 | Charge pump | `UP` current | 48.8 µA | 48.78 µA | 0.36 µA |
 | Charge pump | `DN` current | 51.7 µA | 51.69 µA | 0.42 µA |
 | Charge pump | Up/down mismatch | −5.8 % | −5.79 % | 0.50 % |
+| Loop filter | Loop bandwidth | not reported | 195.63 kHz | 0.12 kHz |
+| Loop filter | Phase margin | not reported | 59.33° | 0.02° |
 
 Re-run from scratch against the PDK mismatch models, every published row lands
 within a tenth of its original value. Script, per-sample CSV and full statistics are in
 [`analysis/mismatch_mc/`](analysis/mismatch_mc/).
 
-Two results beyond the reproduction:
+Three results beyond the reproduction:
 
 - **The bandgap starts in 200 of 200 samples.** Its startup network is not
   marginal against device mismatch, which is the failure mode it exists to
@@ -393,9 +398,17 @@ Two results beyond the reproduction:
   columns while the pump did not change, and it closes the one hypothesis
   [`analysis/cp_matching/FINDINGS.md`](analysis/cp_matching/FINDINGS.md) had
   left open.
+- **Phase margin is a corner problem, not a mismatch problem.** Random
+  mismatch on the loop filter moves it by ±0.02°, against the 18° span the
+  process and RC corners cover (65.3° to 47.4°) — a factor of nearly a
+  thousand. None of the 200 samples falls below 45°. The reason is area:
+  mismatch σ carries 1/√(area), and this filter holds the largest passives in
+  the design, C1 at 48 units of 48.34 × 48.34 µm and up to 1034.3 µm of rppd.
+  The 47.4° worst corner therefore needs no mismatch guard band stacked on it.
 
-Still not run: a full 99 % yield Monte Carlo across every block, and no PVT
-corners were combined with mismatch.
+Still not run: a full 99 % yield Monte Carlo across every block — the VCO,
+PFD and divider have none — and no run has combined mismatch with a process
+corner.
 
 [Return to top](#toc)
 

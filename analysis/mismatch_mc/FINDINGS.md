@@ -136,3 +136,50 @@ depends on the real sizing. That is why the charge pump's large output devices
 (163.6 µm/ng20 and 40.7 µm/ng5, all at L = 2 µm) match to half a percent: §4.3
 notes they are drawn long for output impedance and matching, and this run is
 the quantified version of that claim.
+
+---
+
+## The loop filter, 200 samples: mismatch is not what moves the phase margin
+
+Run 2026-12-30 with `mc_filter.py`, the committed fifth-order netlist,
+`res_typ_mismatch` + `cap_typ_mismatch`, I_CP and K_VCO held fixed so every
+difference between samples is the filter's.
+
+| Quantity | Mean | Std. dev. | Min | Max |
+|---|---:|---:|---:|---:|
+| Loop bandwidth | 195.63 kHz | 0.12 kHz (±0.06 %) | 195.29 kHz | 195.98 kHz |
+| Phase margin | 59.33° | 0.02° | 59.29° | 59.39° |
+
+**0 of 200 samples below 45°**, and the mean reproduces the deterministic
+195.6 kHz / 59.3° that `verify_netlists.py` measures, which is the check that
+the chain is wired up correctly.
+
+**The useful result is the size of the number.** Random mismatch moves the
+phase margin by ±0.02°. The five process corners against three RC corners move
+it from 65.3° to 47.4° — a span of 18°, nearly a thousand times larger
+(`../loop/CORNERS_5PROCESS.txt`). Phase margin in this design is a corner
+problem and not a mismatch problem, which is the same conclusion
+`../loop/RESULTS.md` reaches from the corner side when it finds that RC
+dominates and MOS barely matters.
+
+The reason is area. Mismatch σ carries a 1/√(area) factor, and this filter is
+built from the largest passives in the design: C1 is 48 units of
+48.34 × 48.34 µm, and R1, R2 and R5 are 373.9, 367.0 and 1034.3 µm of 2 µm-wide
+rppd. The same 1/√(area) argument that explains the charge pump's half-percent
+matching explains the filter's hundredth of a degree.
+
+Two consequences:
+
+- **The 47.4° worst corner is the real margin**, and it does not need a
+  mismatch guard band stacked on top of it. Adding 3σ of filter mismatch to it
+  changes 47.4° into 47.3°.
+- **It does not close the yield question.** This is the filter alone. Pump
+  mismatch is ±0.50 % on I_CP (above), which moves f_c by the same ±0.50 % and
+  the margin by a few tenths of a degree, and no run has yet combined mismatch
+  with a process corner. That combination is still open.
+
+```bash
+python3 analysis/mismatch_mc/mc_filter.py          # 200 samples, about 25 s
+```
+
+Per-sample data in `mc_filter_samples.csv`.
