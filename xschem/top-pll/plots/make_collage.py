@@ -24,8 +24,14 @@ FIG  = os.path.normpath(os.path.join(HERE, "..", "..", "..",
                                      "images", "results"))
 
 PANELS = [
-    (os.path.join(FIG, "pll_phase_noise.png"),
-     "(a) closed-loop phase noise"),
+    # NOT pll_phase_noise.png, and not captioned "closed-loop phase noise".
+    # That figure is the continuum of a transient's timing-error spectrum,
+    # which README section 9.4 lists as not a valid quantity - a transient
+    # integrates no device noise, so no level on it is a noise density. The
+    # published-vs-current comparison is the honest panel: one estimator for
+    # both runs, so the difference between the curves is a real result.
+    (os.path.join(FIG, "phase_noise_published_vs_current.png"),
+     "(a) output timing-error spectrum, published vs this revision"),
     (os.path.join(FIG, "pll_reference_spur.png"),
      "(b) output spectrum and reference spur"),
     (os.path.join(FIG, "vco_tuning_pre_vs_post.png"),

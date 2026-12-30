@@ -1193,24 +1193,22 @@ python3 analysis/loop/vco_leeson.py
 Full derivation, with every transfer function and one offset worked by hand, in
 [`docs/phase_noise_calculation.md`](docs/phase_noise_calculation.md).
 
-<center><img src="./images/results/pll_phase_noise.png" width="1000"></center>
-<p align="center"><em>Figure 15: Spectrum of the output timing error (settled 12.6 - 100 µs window of the 100 µs closed-loop run). The peaks at 2, 4 and 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor</em></p>
+The single-run timing-error spectrum this script also writes is **not** shown here. Its
+only real content is the discrete ΔΣ tones, and those are given numerically with the
+output spectrum in [§9.5](#pex_spur); everything between them is the continuum - the last
+row of the table above, the one marked *not a valid quantity*. A reader cannot take a
+level off it, so displaying it beside a -107.2 dBc/Hz budget only invites the comparison
+it must not be used for. `plot_pll_results.py` still writes it as a diagnostic.
 
-**Figure 15 carries no number on purpose.** The level between the tones is the
-**continuum** - the last row of the table above, the one marked *not a valid quantity* -
-and on a single curve there is nothing to compare it against, so printing it only invites
-the comparison it must not be used for. It is still printed in the script's console
-output, where the three lines of warning travel with it.
-
-Figure 15a does annotate its two curves, and that is the one place it is defensible:
-both raws go through one settled-window finder, one edge extractor and one Welch
-estimator, so the **29.5 dB** between them is a real like-for-like result even though
-neither absolute level is a density. Neither is the -107.2 dBc/Hz device-noise budget,
-and neither is the -100.8 dBc/Hz in [§3.1](#specs); all three are different quantities
-measured different ways, and the only one that is this design's L(1 MHz) is -107.2.
+The one phase-noise figure worth showing is the like-for-like comparison. Both raws go
+through one settled-window finder, one edge extractor and one Welch estimator, so the
+**29.5 dB** between the two curves is a real result even though neither absolute level is
+a density - and neither is the -107.2 dBc/Hz device-noise budget, nor the -100.8 dBc/Hz
+in [§3.1](#specs). All three are different quantities measured different ways, and the
+only one that is this design's L(1 MHz) is **-107.2 dBc/Hz**.
 
 <center><img src="./images/results/phase_noise_published_vs_current.png" width="1000"></center>
-<p align="center"><em>Figure 15a: The published run and this revision put through the same script - one settled-window finder, one edge extractor, one Welch estimator, pinned axes. This is the only like-for-like phase-noise comparison in this repository</em></p>
+<p align="center"><em>Figure 15: The published run and this revision put through the same script - one settled-window finder, one edge extractor, one Welch estimator, pinned axes. This is the only like-for-like phase-noise comparison in this repository</em></p>
 
 | | published (SMACD 2026) | current |
 |---|---:|---:|

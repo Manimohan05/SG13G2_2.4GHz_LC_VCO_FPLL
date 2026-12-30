@@ -99,3 +99,7 @@ simulations/zdiff.txt
 # Derived spectrum caches written beside the figures by plot_pn_comparison.py
 # (regenerated from the rawfile whenever it is newer; not source)
 *.pn.npz
+
+# Single-run timing-error spectrum: a diagnostic plot_pll_results.py writes,
+# but not a valid quantity to display (README section 9.4), so not shipped.
+images/results/pll_phase_noise.*
