@@ -127,8 +127,11 @@ def main():
                  label=f"window {n_win}")
         if t0 == WINDOWS[0][0]:
             ax1.plot([1e6, 10e6], [l1, l10], "k^", ms=6, zorder=5)
-            ax1.annotate(f"{l1:.1f} dBc/Hz @ 1 MHz", (1e6, l1), textcoords="offset points", xytext=(12, 22), arrowprops={"arrowstyle": "->"})
-            ax1.annotate(f"{l10:.1f} dBc/Hz @ 10 MHz\n(interpolated across the tone)", (10e6, l10), textcoords="offset points", xytext=(30, 42), arrowprops={"arrowstyle": "->"})
+            # See README section 9.4: this is the continuum of a transient's
+            # timing-error spectrum, which carries no device noise and moves
+            # with bin width, so it is deliberately not labelled dBc/Hz.
+            ax1.annotate(f"{l1:.1f} @ 1 MHz (estimator-dependent)", (1e6, l1), textcoords="offset points", xytext=(12, 22), arrowprops={"arrowstyle": "->"})
+            ax1.annotate(f"{l10:.1f} @ 10 MHz (estimator-dependent)\n(interpolated across the tone)", (10e6, l10), textcoords="offset points", xytext=(30, 42), arrowprops={"arrowstyle": "->"})
             d10 = levels[1][1]
             ax2.annotate(f"10 MHz reference spur\n{d10:.1f} dBc", (10, d10), textcoords="offset points",
                          xytext=(12, 8), fontsize=10, arrowprops={"arrowstyle": "->"})

@@ -87,15 +87,15 @@ XC3 OUT  0    cap_cmim w=18.63e-6 l=18.63e-6 m=1  mm_ok=1
 XR5 OUT  net2 SUB_ rppd w=2e-6 l=1034.3e-6 m=1 b=0 mm_ok=1"""
 
 
-def deck(seed: int) -> str:
-    return """* Loop filter random-mismatch sample {s}
-.lib cornerRES.lib res_typ_mismatch
-.lib cornerCAP.lib cap_typ_mismatch
+def deck(seed: int, res: str, cap: str, temp: float) -> str:
+    return """* Loop filter random-mismatch sample {s}, {r}/{c} at {t} C
+.lib cornerRES.lib {r}
+.lib cornerCAP.lib {c}
 Vsub SUB_ 0 0
 Iin 0 IN AC 1
 {f}
 .options rshunt=1e12
-.temp 27
+.temp {t}
 .control
   setseed {s}
   reset
@@ -105,18 +105,18 @@ Iin 0 IN AC 1
   wrdata F.dat zr zi
 .endc
 .end
-""".format(s=seed, f=FILTER)
+""".format(s=seed, f=FILTER, r=res, c=cap, t=temp)
 
 
-def fc_pm(freq, Fre, Fim):
+def fc_pm(freq, Fre, Fim, i_cp=I_CP):
     """Open-loop crossover and phase margin of T(jw) = I_CP*K_VCO*F/(N*jw)."""
     fc = pm = float("nan")
     mags, phases = [], []
     for f, re_, im_ in zip(freq, Fre, Fim):
         # divide by jw: (re+j im)/(j w) = (im - j re)/w
         w = 2.0 * math.pi * f
-        tr = (I_CP * KVCO / NDIV) * im_ / w
-        ti = -(I_CP * KVCO / NDIV) * re_ / w
+        tr = (i_cp * KVCO / NDIV) * im_ / w
+        ti = -(i_cp * KVCO / NDIV) * re_ / w
         mags.append(math.hypot(tr, ti))
         phases.append(math.degrees(math.atan2(ti, tr)))
     # last crossing of |T| = 1, going down
@@ -156,18 +156,30 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("-n", "--samples", type=int, default=200)
     ap.add_argument("--outdir", default=HERE)
+    ap.add_argument("--res", default="res_typ_mismatch",
+                    help="RES corner section (default res_typ_mismatch)")
+    ap.add_argument("--cap", default="cap_typ_mismatch",
+                    help="CAP corner section (default cap_typ_mismatch)")
+    ap.add_argument("--temp", type=float, default=27.0)
+    ap.add_argument("--icp", type=float, default=I_CP * 1e6,
+                    help="charge-pump current in uA for this corner "
+                         "(default 51.08, the typical measurement)")
+    ap.add_argument("--tag", default="",
+                    help="suffix for the output CSV, e.g. _fs_cold_wcs")
     a = ap.parse_args()
+    i_cp = a.icp * 1e-6
 
     d = tempfile.mkdtemp(prefix="mcfilt_")
     open(os.path.join(d, ".spiceinit"), "w").write(SPICEINIT)
     rows = []
-    print("loop filter random mismatch, %d samples, res_typ_mismatch + "
-          "cap_typ_mismatch" % a.samples)
+    print("loop filter random mismatch, %d samples, %s + %s at %g C"
+          % (a.samples, a.res, a.cap, a.temp))
     print("I_CP %.2f uA and K_VCO %.1f MHz/V held fixed\n"
-          % (I_CP * 1e6, KVCO / 1e6))
+          % (i_cp * 1e6, KVCO / 1e6))
 
     for s in range(1, a.samples + 1):
-        open(os.path.join(d, "s.spice"), "w").write(deck(s))
+        open(os.path.join(d, "s.spice"), "w").write(
+            deck(s, a.res, a.cap, a.temp))
         r = subprocess.run(["ngspice", "-b", "s.spice"], cwd=d,
                            capture_output=True, text=True, timeout=600)
         out = r.stdout + r.stderr
@@ -186,12 +198,12 @@ def main() -> int:
                     Fim.append(float(v[3]))
                 except ValueError:
                     pass
-        fc, pm = fc_pm(freq, Fre, Fim)
+        fc, pm = fc_pm(freq, Fre, Fim, i_cp)
         rows.append((s, fc, pm))
         if s % 25 == 0 or s == a.samples:
             print("  %3d/%d" % (s, a.samples))
 
-    out_csv = os.path.join(a.outdir, "mc_filter_samples.csv")
+    out_csv = os.path.join(a.outdir, "mc_filter_samples%s.csv" % a.tag)
     with open(out_csv, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["sample", "fc_Hz", "pm_deg"])

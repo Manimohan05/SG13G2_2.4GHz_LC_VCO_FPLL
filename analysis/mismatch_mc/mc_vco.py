@@ -69,11 +69,10 @@ osdi {m}/osdi/cap_cmomi.osdi
 osdi {m}/osdi/cap_cmomf.osdi
 """.format(m=PDK)
 
-MISMATCH_LIBS = """.lib cornerMOSlv.lib mos_tt_mismatch
-.lib cornerMOShv.lib mos_tt_mismatch
-.lib cornerRES.lib res_typ_mismatch
-.lib cornerCAP.lib cap_typ_mismatch
-"""
+def mismatch_libs(mos: str, res: str, cap: str) -> str:
+    return (".lib cornerMOSlv.lib %s\n.lib cornerMOShv.lib %s\n"
+            ".lib cornerRES.lib %s\n.lib cornerCAP.lib %s\n"
+            % (mos, mos, res, cap))
 
 T_END = 400e-9          # transient length
 T_WIN = 300e-9          # analyse from here to T_END: 100 ns, ~244 cycles
@@ -93,7 +92,7 @@ def vco_subckt() -> str:
     return sub
 
 
-def deck(seed: int, ind: str) -> str:
+def deck(seed: int, ind: str, libs: str, temp: float) -> str:
     return """* LC-VCO random-mismatch sample {s}
 {libs}
 .include {ind}
@@ -102,7 +101,7 @@ VBGR VBGR GND 0.6
 V1 VDD GND 1.2
 Vup VCTRL GND PULSE(0.4 0.8 10n 90n 1n 1s 2s)
 x1 VDD VCTRL GND FOUT VBGR GND LC_VCO
-.param temp = 27
+.param temp = {t}
 .options method=gear rshunt=1.0e12
 .control
   setseed {s}
@@ -112,7 +111,7 @@ x1 VDD VCTRL GND FOUT VBGR GND LC_VCO
   wrdata W.dat v(FOUT) v(x1.OUTp)
 .endc
 .end
-""".format(s=seed, libs=MISMATCH_LIBS, ind=ind, sub=vco_subckt(),
+""".format(s=seed, libs=libs, ind=ind, sub=vco_subckt(), t=temp,
            te="%gn" % (T_END * 1e9))
 
 
@@ -161,7 +160,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("-n", "--samples", type=int, default=200)
     ap.add_argument("--outdir", default=HERE)
+    ap.add_argument("--mos", default="mos_tt_mismatch")
+    ap.add_argument("--res", default="res_typ_mismatch")
+    ap.add_argument("--cap", default="cap_typ_mismatch")
+    ap.add_argument("--temp", type=float, default=27.0)
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    libs = mismatch_libs(a.mos, a.res, a.cap)
 
     d = tempfile.mkdtemp(prefix="mcvco_")
     open(os.path.join(d, ".spiceinit"), "w").write(SPICEINIT)
@@ -170,12 +175,13 @@ def main() -> int:
         sys.exit("inductor model not found: %s" % ind)
 
     rows = []
-    print("LC-VCO random mismatch, %d samples, mos_tt_mismatch + "
-          "cap_typ_mismatch" % a.samples)
+    print("LC-VCO random mismatch, %d samples, %s + %s + %s at %g C"
+          % (a.samples, a.mos, a.res, a.cap, a.temp))
     print("VCTRL stepped 0.4 -> 0.8 V, analysed over %g-%g ns\n"
           % (T_WIN * 1e9, T_END * 1e9))
     for s in range(1, a.samples + 1):
-        open(os.path.join(d, "s.spice"), "w").write(deck(s, ind))
+        open(os.path.join(d, "s.spice"), "w").write(
+            deck(s, ind, libs, a.temp))
         try:
             r = subprocess.run(["ngspice", "-b", "s.spice"], cwd=d,
                                capture_output=True, text=True, timeout=1800)
@@ -197,7 +203,7 @@ def main() -> int:
                   % (s, a.samples,
                      (sum(done) / len(done) / 1e9) if done else float("nan")))
 
-    out_csv = os.path.join(a.outdir, "mc_vco_samples.csv")
+    out_csv = os.path.join(a.outdir, "mc_vco_samples%s.csv" % a.tag)
     with open(out_csv, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["sample", "f_osc_Hz", "swing_OUTp_Vpp"])

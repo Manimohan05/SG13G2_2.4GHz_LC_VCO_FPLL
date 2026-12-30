@@ -95,3 +95,7 @@ xschem/dsm/src/_rev4_sta.v
 # simulations/startup_margin.csv, is tracked; these two are not.
 simulations/vgs_op.txt
 simulations/zdiff.txt
+
+# Derived spectrum caches written beside the figures by plot_pn_comparison.py
+# (regenerated from the rawfile whenever it is newer; not source)
+*.pn.npz

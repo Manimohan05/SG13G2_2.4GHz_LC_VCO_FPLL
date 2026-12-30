@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Corner sweep of the AS-BUILT loop - the 5th-order filter and the revised pump.
+"""Corner sweep of the AS-BUILT loop - 5th-order filter, as-fabricated pump.
 
 Everything previously archived for this revision is the typical corner only
 (analysis/loop/RESULTS.md section 8, item 3).  The corner table in
@@ -88,7 +88,15 @@ osdi {m}/osdi/cap_cmomf.osdi
 
 
 def pump_subckt():
-    """The revised CHARGE_PUMP, lifted verbatim from the published testbench."""
+    """CHARGE_PUMP lifted verbatim from simulations/LC_VCO_FPLL_tb.spice.
+
+    That is the AS-FABRICATED pump.  The 2026-12-20 revision (M9 163.6 um/ng20
+    -> the tb_CP.sch .param alternatives) was reverted on 2026-12-22 in the
+    schematic as well, so schematic, netlist and layout agree again.  The
+    mismatch this script reports, about -11 %, is the as-fabricated figure;
+    the revision's was +0.4 %.  Three comments here used to say "revised" and
+    described data that had not been revised since the revert.
+    """
     txt = open(TB).read()
     m = re.search(r"^\.subckt CHARGE_PUMP .*?^\.ends", txt,
                   re.S | re.M)
@@ -205,7 +213,7 @@ def main():
     pump = pump_subckt()
     print("=" * 79)
     print("  AS-BUILT LOOP - CORNER SWEEP (TT/FF/SS/FS/SF x RC)")
-    print("  5th-order filter + revised pump, K_VCO %.1f MHz/V, N %.1f"
+    print("  5th-order filter + as-fabricated pump, K_VCO %.1f MHz/V, N %.1f"
           % (KVCO / 1e6, NDIV))
     print("=" * 79)
 

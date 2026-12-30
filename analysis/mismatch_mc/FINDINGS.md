@@ -234,6 +234,252 @@ Per-sample data in `mc_vco_samples.csv`.
 
 ---
 
+## Mismatch stacked on a process corner, 200 samples each
+
+Every result above this point is the typical corner at 27 °C, which left the
+obvious question open: does a corner that already costs phase margin also widen
+the mismatch spread, so that the two add?
+
+It does not, and the PDK makes the experiment cheap. `cornerMOSlv.lib`,
+`cornerRES.lib` and `cornerCAP.lib` each ship a `_mismatch` variant of every
+section — `mos_ss_mismatch`, `res_wcs_mismatch`, `cap_wcs_mismatch` and so on —
+so a corner and random mismatch stack in one deck. `mc_mismatch.py`,
+`mc_filter.py` and `mc_vco.py` all take `--mos`, `--res`, `--cap` and `--temp`
+for this, with `--tag` to keep the sample files apart.
+
+### Charge pump
+
+Three corners, 200 samples each, all with `res_wcs_mismatch` and
+`cap_wcs_mismatch`:
+
+| Corner | Mismatch at 0.600 V | Mismatch at 0.8387 V | Sample file |
+|---|---:|---:|---|
+| `mos_tt` / +27 °C | −5.79 ± 0.50 % | −10.86 ± 0.49 % | `mc_samples.csv` |
+| `mos_ss` / −40 °C | −6.20 ± 0.56 % | −11.89 ± 0.55 % | `mc_samples_ss_cold.csv` |
+| `mos_ff` / +125 °C | −5.43 ± 0.45 % | −10.00 ± 0.45 % | `mc_samples_ff_hot.csv` |
+| `mos_fs` / −40 °C | −5.65 ± 0.48 % | −10.47 ± 0.47 % | `mc_samples_fs_cold.csv` |
+
+The 1σ spread moves between 0.45 % and 0.56 % across the four corners — a
+24 % change in the spread itself, against a mismatch figure that is 10–12 %
+everywhere. The corner shifts the *mean* by about 1.9 points at 0.8387 V and
+barely touches the distribution around it. Worst single sample anywhere in the
+800: −13.79 % at `mos_ss` / −40 °C, against the −10.86 % typical mean. That is
+the number to quote as the pump's worst case, and it is dominated by the corner
+and by the V<sub>CP</sub> dependence, not by the random draw.
+
+### Loop filter at the binding corner
+
+`analysis/loop/CORNERS_5PROCESS.txt` puts the worst phase margin of all 21
+PVT combinations at 47.4°, at `mos_fs` / −40 °C with worst-case RC. That is the
+one corner where a mismatch guard band would actually matter, so it was run
+with mismatch on top:
+
+```bash
+python3 analysis/mismatch_mc/mc_filter.py -n 200 \
+    --res res_wcs_mismatch --cap cap_wcs_mismatch --temp -40 \
+    --icp 68.02e-6 --tag _fs_cold_wcs
+```
+
+| Quantity | Mean | Std. dev. | Min | Max |
+|---|---:|---:|---:|---:|
+| Loop bandwidth | 264.90 kHz | 0.14 kHz | 264.53 kHz | 265.30 kHz |
+| Phase margin | 47.371° | 0.030° | 47.305° | 47.456° |
+
+**0 of 200 samples fall below 45°**, and the worst is 2.3° clear of it. The
+spread is 0.030° where the typical corner gave 0.020° — mismatch stays three
+orders of magnitude below the 18° the corners move, even at the corner where
+margin is tightest. The earlier conclusion holds at the place it had to hold:
+**do not add a mismatch guard band to the 47.4° worst corner.**
+
+Per-sample data in `mc_filter_samples_fs_cold_wcs.csv`.
+
+### LC-VCO at the slow corner - attempted, not completed
+
+This one was started and **stopped**, and the honest record is that there is no
+result. At `mos_ss_mismatch` / `res_wcs_mismatch` / `cap_wcs_mismatch` and
++125 °C a single sample ran past **800 seconds**, against about 12 s at the
+typical corner, with no sign of converging on a per-sample cost that would make
+200 samples finish. It was also holding up the PFD and divider runs on an
+8-core machine already at a load average of 17.
+
+It is the least load-bearing of the corner questions, because
+`analysis/loop/CORNER_TUNING_RANGE.md` already settles the underlying point
+without mismatch: at worst-case capacitance the VCO cannot reach the
+2.448 GHz carrier with V<sub>CTRL</sub> at the rail, by a margin of −35.1 MHz.
+That is a tuning-range limit, and no mismatch draw of a few MHz changes it.
+A short two-sample probe at that corner did show the expected behaviour -
+oscillation still starts, tank swing drops from 0.778 V to about 0.476 V - but
+two samples is not a Monte Carlo and the file was not kept.
+
+To run it properly, `mc_vco.py` takes the corner arguments already:
+
+```bash
+python3 analysis/mismatch_mc/mc_vco.py -n 200 --mos mos_ss_mismatch \
+    --res res_wcs_mismatch --cap cap_wcs_mismatch --temp 125 --tag _ss_hot_wcs
+```
+
+Budget a long run, and sweep V<sub>CTRL</sub> rather than holding it at 0.8 V -
+the committed testbench's fixed 0.8 V is below the band at this corner, so an
+"in band" count taken there measures the corner shift, not mismatch.
+
+---
+
+## The PFD, 200 samples: the reset path is matched to 17 ps
+
+The phase-frequency detector is three PDK standard cells - two `sg13g2_dfrbp_2`
+and one `sg13g2_nand2_2` - and it had never been Monte Carloed, for a reason
+worth recording: **the shipped standard-cell netlist carries no `mm_ok` flag on
+any device.**
+
+```bash
+$ grep -c mm_ok $PDK_ROOT/$PDK/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
+0
+```
+
+The SG13G2 mismatch models read `delvto='agauss(0, ..., (mm_ok != 1 ? 0 : 1))'`,
+so a device without the flag is simulated at its nominal threshold however many
+`_mismatch` sections are loaded. A Monte Carlo over the shipped library returns
+200 identical samples and looks like a result. `mc_pfd.py` writes a patched copy
+of the PDK netlist into a temporary directory - a pure addition of `mm_ok=1`,
+no sizing or topology change - and refuses to run if the patch count is zero.
+
+### What is measured
+
+Not propagation delay, which is a corner question STA already answers. With
+F_REF and F_DIV aligned - the locked condition - an ideal PFD emits two
+identical minimum-width pulses set by the NAND reset path, and the pump sees no
+net charge. Mismatch makes the two reset paths differ, so the pulses come out
+unequal and the difference is a charge packet injected once per reference
+cycle: the same mechanism as pump mismatch, originating in the detector.
+
+**Polarity is the trap here.** The PDK flop's pin order is
+`Q CLK D RESET_B VDD VSS`, and `spice/PHASE_FREQ_DET.spice` wires the reference
+flop's **Q_N** to UP and the divider flop's **Q** to DN:
+
+```
+x1 net1 UP   FREF VDD nRST VDD VSS sg13g2_dfrbp_2   <- UP = Q_N
+x2 DN   net2 FDIV VDD nRST VDD VSS sg13g2_dfrbp_2   <- DN = Q
+x3 nRST net1 DN   VDD VSS          sg13g2_nand2_2   <- reset = NAND(Q1, Q2)
+```
+
+That is deliberate: UP drives the pump's PMOS source switch, which turns on
+low, and DN the NMOS sink, which turns on high. So **UP emits a negative pulse
+and DN a positive one**. Measuring both as positive pulses returns a bogus
+-683 ps imbalance; the widths are `up_r - up_f` and `dn_f - dn_r`.
+
+### Result
+
+| Quantity | n | Mean | Std. dev. | Min | Max |
+|---|---:|---:|---:|---:|---:|
+| UP pulse width (low) | 196 | 348.17 ps | 5.08 ps | 327.84 ps | 363.86 ps |
+| DN pulse width (high) | 198 | 330.87 ps | 5.35 ps | 317.53 ps | 349.95 ps |
+| UP - DN imbalance | 194 | **17.34 ps** | **7.47 ps** | -4.05 ps | 38.32 ps |
+
+189 of 196 UP widths are distinct, so the mismatch draw is doing something.
+
+**The imbalance is systematic, not random.** The mean is 17.34 ps against a
+1 sigma spread of 7.47 ps - the two reset paths are not the same circuit (UP
+comes off Q_N through an extra inversion, DN off Q), and that structural
+asymmetry is 2.3x the mismatch spread. This is the same shape as the charge
+pump, where systematic mismatch beat random by 12-22x.
+
+In loop terms the worst sample, 38.32 ps, is **0.138 degrees** of a 10 MHz
+reference period, and at I_CP = 51.08 uA it is a net packet of 1.96 fC per
+reference cycle against the pump's own DC mismatch of -10.9 %. The detector is
+not where this design's spur budget is spent.
+
+Six of 200 samples returned nan on one of the two edges, where the measurement
+window clipped a pulse. In each of those six the surviving edge is inside the
+normal range (323-343 ps), so they are window artifacts and not circuit
+failures; they are dropped rather than imputed.
+
+```bash
+python3 analysis/mismatch_mc/mc_pfd.py          # 200 samples, about 1.6 h
+```
+
+Per-sample data in `mc_pfd_samples.csv`.
+
+---
+
+## The divider front end, 200 samples: it divides by exactly 2 in all of them
+
+### Why the front end, and why the whole divider was not practical
+
+`simulations/tb_DSM_N_FREQ_DIV_gate.spice` simulates all 542 standard cells of
+the as-fabricated revision-1 divider as transistors, but it runs 1.6 us at a
+20 ps step, because the output period is ~100 ns and the modulus limit cycle is
+five reference cycles long. One mismatch sample of that netlist was **measured
+here at over 25 minutes**, so 200 samples is roughly 30 hours. It is also the
+wrong experiment: random mismatch does not change which modulus the sigma-delta
+picks, it changes *timing*, and the only place in this block where timing is
+tight is the full rate.
+
+Revision 1 is flat place-and-routed, but the full-rate path inside it is a
+closed subgraph. Exactly one flop is clocked straight from the VCO, and
+grepping for its output returns three lines and nothing else:
+
+```
+X_267_ _267_/Q freq_in _267_/D _240_/Y VDD GND sg13g2_dfrbpq_1
+X_214_ _267_/D _267_/Q                 VDD GND sg13g2_inv_1
+X_268_ _268_/Q _267_/Q _268_/D _241_/Y VDD GND sg13g2_dfrbpq_1
+```
+
+`X_214_` feeds Q back to D, which makes `X_267_` a toggle flop - the
+divide-by-2 - and `X_268_` takes `_267_/Q` on its *clock* pin. All three lift
+out together, so what is simulated is the fabricated circuit rather than a
+model of it: same cells, same feedback inverter, same and only fanout.
+`X_268_` is instantiated as a real cell, not a lumped capacitor, precisely so
+the clock-pin load is the real one. Everything downstream runs at
+f_VCO/2 = 1.22 GHz or slower, so this flop is the block's timing bottleneck.
+
+### Result
+
+200 samples, `mos_tt_mismatch` at 27 °C, input 2.4458 GHz:
+
+| Quantity | Mean | Std. dev. | Min | Max |
+|---|---:|---:|---:|---:|
+| Divide ratio | **2.000000** | 1.5e-06 | 1.999998 | 2.000003 |
+| Clock-to-Q delay | 161.25 ps | 2.49 ps | 153.79 ps | 168.23 ps |
+| Duty cycle | 0.4925 | 0.0035 | 0.4823 | 0.5028 |
+
+**Exact divide-by-2 in 200 of 200 samples.** 180 of 200 clock-to-Q values are
+distinct, so the draw is active; the ratio is nevertheless pinned, which is
+what a working toggle flop must do - mismatch moves *when* the edge lands, not
+*whether* it lands. The 3 sigma clock-to-Q spread is +-7.47 ps, about 1.8 % of
+the 408.8 ps VCO period, and it appears at the divider output as jitter, not as
+a division error. Duty sits 0.75 % below half, which is the rise and fall paths
+through the flop and the feedback inverter not being the same circuit - the
+same structural asymmetry the PFD shows, and harmless here because the next
+stage is edge-triggered.
+
+### Two bugs this run caught, worth not repeating
+
+- **The whole standard-cell library was being randomised.** `mc_pfd.py` and the
+  first `mc_div.py` patched `mm_ok=1` onto all **924** devices in the PDK
+  netlist, but this deck instantiates **two cells**. ngspice evaluates the
+  `agauss(...)` mismatch expression on every device it parses, so each run drew
+  924 random values before the transient started. The tell was that a 50 ps
+  step and a 20 ps step took the same time - 148 s against 130 s - which meant
+  the cost was set-up, not the transient. Emitting only the cells used took it
+  from **374 s/sample to 3.5 s/sample**, a factor of 107.
+- **The measurement window did not contain the measurement.** The period was
+  averaged from rise 1 to rise 100 of a 817.65 ps signal, which spans 80.9 ns,
+  while `tstop` was 50 ns. The 100th edge never happened and every sample
+  returned nan - reported as "exact /2: 0 of 5", which looks like a circuit
+  failure rather than a deck error. `NCYC` is now 50, which lands at 45.5 ns.
+  Separately, clock-to-Q was gated to one clock period, but the flop toggles on
+  every *second* clock edge, so the raw difference was the delay plus a whole
+  period at random; it is now reduced modulo the period, which is correct
+  whichever edge each measurement lands on.
+
+```bash
+python3 analysis/mismatch_mc/mc_div.py --step 20p    # 200 samples, ~12 min
+```
+
+Per-sample data in `mc_div_samples.csv`.
+
+---
+
 ## Where the mismatch picture now stands
 
 | Block | Samples | Headline | Verdict |
@@ -242,8 +488,18 @@ Per-sample data in `mc_vco_samples.csv`.
 | Charge pump | 200 | mismatch −5.79 ± 0.50 % | spread 12-22x smaller than the V<sub>CP</sub> dependence |
 | Loop filter | 200 | PM 59.33 ± 0.02° | mismatch is ~1000x smaller than the corner span |
 | LC-VCO | 200 | 2.43795 GHz ± 0.68 MHz | starts 200/200, band 200/200 |
+| PFD | 200 | UP−DN 17.34 ± 7.47 ps | systematic 2.3x the random spread |
+| ΔΣ divider (full-rate flop) | 200 | ratio 2.000000 ± 1.5e-06 | exact /2 in 200/200 |
 
-Four of six blocks. **The PFD and the ΔΣ divider have none**, and no run has
-combined mismatch with a process corner - every number above is the typical
-corner at 27 °C. Those two gaps are what stands between this and a yield
-sign-off.
+**All six blocks now have one**, and the charge pump and loop filter have been
+run with mismatch stacked on a process corner as well. One theme runs through
+every block: **systematic effects beat random mismatch everywhere in this
+design** - 12-22x in the pump, 2.3x in the PFD, ~1000x in the filter against
+the corners. Nothing here needs a mismatch guard band.
+
+What is still not covered: the LC-VCO has no completed corner-plus-mismatch run
+(the slow-corner attempt was stopped - at `mos_ss`/+125 °C/wcs a single sample
+was taking over 800 s against ~12 s typical, and `analysis/loop/
+CORNER_TUNING_RANGE.md` already shows the VCO cannot reach the carrier at
+worst-case capacitance irrespective of mismatch), and the PFD and divider have
+been run at the typical corner only.

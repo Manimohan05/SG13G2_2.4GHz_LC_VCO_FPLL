@@ -92,10 +92,15 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--published",
                     default=os.path.join(SIMS, "tb_LC_VCO_FPLL_100u.raw"))
+    # The finalised integrated run: as-fabricated pump + 5th-order filter +
+    # rev-1 divider (analysis/loop/RESULTS_100u_asbuilt_pump.txt).  The old
+    # default named the superseded rev2 raw, which is no longer in the tree,
+    # so the documented no-argument invocation could not run.
     ap.add_argument("--current", default=os.path.join(
-        SIMS, "tb_LC_VCO_FPLL_100u_v1_244p8_rev2.raw"))
+        SIMS, "tb_LC_VCO_FPLL_100u_v1pump_5thLF.raw"))
     ap.add_argument("-o", "--out", default=os.path.join(
-        REPO, "images", "phase_noise_published_vs_current.png"))
+        REPO, "images", "results",
+        "phase_noise_published_vs_current.png"))
     a = ap.parse_args()
 
     print("=" * 74)
@@ -124,7 +129,17 @@ def main():
         print("  L(1 MHz), same estimator : %-26s %+.1f dBc/Hz"
               % (r["label"], v))
         ax.plot([1e6], [v], "o", color=c, ms=6, zorder=6)
-        ax.annotate("%.1f dBc/Hz @ 1 MHz" % v, (1e6, v),
+        # NOT labelled dBc/Hz on purpose.  README section 9.4 lists the
+        # continuum of this spectrum as "not a valid quantity": an ngspice
+        # transient integrates no device noise, so the level between the
+        # tones is deterministic leakage spread over whatever bin width was
+        # chosen, and it moves ~17 dB with window and estimator.  The two
+        # curves are comparable to EACH OTHER because the estimator is
+        # identical; neither is comparable to the -107.2 dBc/Hz device-noise
+        # budget in the same section.  Writing "dBc/Hz" here invited exactly
+        # that comparison.
+        ax.annotate("%.1f @ 1 MHz\nsame estimator, not a density" % v,
+                    (1e6, v),
                     textcoords="offset points", xytext=(-46, dy), color=c,
                     fontsize=8.5, ha="center", zorder=7,
                     bbox=dict(boxstyle="round,pad=0.25", fc="white",

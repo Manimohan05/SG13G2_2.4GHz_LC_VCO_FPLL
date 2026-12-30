@@ -253,7 +253,16 @@ def fig_phase_noise(f, L, marks, out, pin=True):
         ax.semilogx(f, L, color=C_LINE, lw=1.4, zorder=4)
         for foff, val in marks:
             ax.plot(foff, val, "o", ms=3, color=C_SPEC, zorder=5)
-            ax.annotate("{:.1f} dBc/Hz\n@ {:g} MHz".format(val, foff / 1e6),
+            # Deliberately not "dBc/Hz": this is the continuum of a
+            # transient's timing-error spectrum.  An ngspice transient
+            # integrates no device noise, so the level between the tones is
+            # deterministic leakage divided among the chosen bins and moves
+            # ~17 dB with window and estimator (see the module docstring and
+            # README section 9.4).  The device-noise budget, -107.2 dBc/Hz at
+            # 1 MHz, is a different quantity and comes from
+            # analysis/loop/pll_phase_noise.py.
+            ax.annotate("{:.1f} @ {:g} MHz\nestimator-dependent"
+                        .format(val, foff / 1e6),
                         (foff, val), textcoords="offset points",
                         xytext=(-10, -36), fontsize=5.5, color=C_SPEC,
                         ha="center", zorder=6,

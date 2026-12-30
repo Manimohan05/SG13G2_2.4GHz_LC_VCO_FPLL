@@ -10,7 +10,7 @@
 
 ===============================================================================
   AS-BUILT LOOP - CORNER SWEEP (TT/FF/SS/FS/SF x RC)
-  5th-order filter + revised pump, K_VCO 130.8 MHz/V, N 244.8
+  5th-order filter + as-fabricated pump, K_VCO 130.8 MHz/V, N 244.8
 ===============================================================================
 
   Charge pump at V_CP = 0.8387 V (the settled control voltage)

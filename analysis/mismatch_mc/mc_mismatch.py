@@ -99,6 +99,14 @@ MISMATCH_LIBS = """.lib cornerMOSlv.lib mos_tt_mismatch
 .lib cornerCAP.lib cap_typ_mismatch
 """
 
+# Corner plus mismatch.  The PDK ships _mismatch variants of the bcs and wcs
+# sections as well as typ, so a process corner and random mismatch can be
+# stacked in one run - which is the combination no archived run had covered.
+def mismatch_libs(mos: str, res: str, cap: str) -> str:
+    return (".lib cornerMOSlv.lib %s\n.lib cornerMOShv.lib %s\n"
+            ".lib cornerRES.lib %s\n.lib cornerCAP.lib %s\n"
+            % (mos, mos, res, cap))
+
 V_CP_PUBLISHED = 0.600      # where the paper quotes the mismatch
 V_CP_SETTLED = 0.8387       # settled V_CTRL of the 100 us closed-loop run
 
@@ -193,10 +201,11 @@ VCPsrc VCP 0 {vcp}
 """
 
 
-def cp_deck(n: int, vcp: float) -> str:
+def cp_deck(n: int, vcp: float, libs: str = MISMATCH_LIBS,
+            temp: float = 27.0) -> str:
     return """* Charge pump UP/DN matching, random-mismatch Monte Carlo at V_CP = {vcp} V
 {libs}
-.param temp=27
+.param temp={temp}
 {core}
 .options method=gear rshunt=1.0e12
 
@@ -222,8 +231,8 @@ def cp_deck(n: int, vcp: float) -> str:
   quit
 .endc
 .end
-""".format(libs=MISMATCH_LIBS, core=CP_CORE.format(vcp=vcp),
-           n=n, vcp=vcp)
+""".format(libs=libs, core=CP_CORE.format(vcp=vcp),
+           n=n, vcp=vcp, temp=temp)
 
 
 # ------------------------------------------------------------------ run -----
@@ -264,7 +273,13 @@ def main() -> int:
     ap.add_argument("-n", "--samples", type=int, default=200)
     ap.add_argument("--block", choices=["bgr", "cp", "both"], default="both")
     ap.add_argument("--outdir", default=HERE)
+    ap.add_argument("--mos", default="mos_tt_mismatch")
+    ap.add_argument("--res", default="res_typ_mismatch")
+    ap.add_argument("--cap", default="cap_typ_mismatch")
+    ap.add_argument("--temp", type=float, default=27.0)
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    libs = mismatch_libs(a.mos, a.res, a.cap)
 
     rows: dict[str, list[float]] = {}
 
@@ -291,7 +306,8 @@ def main() -> int:
                            (V_CP_SETTLED, "0p8387")):
             print("charge pump at V_CP = %.4f V: %d samples ..."
                   % (vcp, a.samples), flush=True)
-            out = run(cp_deck(a.samples, vcp), "mc_cp_" + label)
+            out = run(cp_deck(a.samples, vcp, libs, a.temp),
+                      "mc_cp_" + label)
             i = grab(out, r"i\(vcpsrc\)\s*=\s*(%s)" % FLOAT)
             if len(i) != 2 * a.samples:
                 print("  WARNING: got %d currents, expected %d"
@@ -318,7 +334,7 @@ def main() -> int:
         print("%-28s %12.6g %12.6g %6d" % (k, m, s, len(v)))
 
     os.makedirs(a.outdir, exist_ok=True)
-    csv_path = os.path.join(a.outdir, "mc_samples.csv")
+    csv_path = os.path.join(a.outdir, "mc_samples%s.csv" % a.tag)
     keys = [k for k in rows if rows[k]]
     n = max(len(rows[k]) for k in keys) if keys else 0
     with open(csv_path, "w", newline="") as f:

@@ -272,6 +272,15 @@ temperature, so each is run at both ends. Range is across the three RC corners:
 | fs, −40 °C | 68.02 µA | −10.77 % | 230.3 - 264.9 kHz | 60.3° → **47.4°** |
 | fs, +125 °C | 45.86 µA | −10.54 % | 164.3 - 194.5 kHz | 64.2° → 55.0° |
 
+The tt row reads 51.07 µA / −10.87 % where [§3.1](#specs_achieved) above quotes
+51.08 µA / −10.92 % for the same operating point. Both are archived outputs of the
+same V<sub>CP</sub> = 0.8387 V DC sweep on the same pump, from two scripts that do not
+set up identically: `corners_asbuilt.py` loads `cornerMOSlv` and `cornerRES` and lifts
+the subcircuit verbatim, while `verify_netlists.py` also loads `cornerMOShv` and
+`cornerCAP` and passes the netlist through `blocknetlist.py`. They agree to 0.01 µA and
+0.05 points, which is corroboration rather than disagreement; neither is rounded to
+match the other.
+
 **Worst of 21: 47.4° at fs / −40 °C / wcs. None below 45°.** The binding corner is a
 skew one, six degrees below anything the earlier tt/ss/ff-only sweep saw: `fs` makes
 the NMOS fast against a slow PMOS, which raises I<sub>CP</sub> to 68.0 µA and pushes
@@ -360,7 +369,7 @@ and what is still missing:
 | Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs, and 13.25 µs by the settled-window criterion [§9.3](#pex_lock) uses. All three are inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
 | PVT across TT/FF/SS/FS/SF | **Closed** for loop stability: all five process corners against three RC corners, 21 combinations (`analysis/loop/corners_asbuilt.py`), worst phase margin 47.4° at fs/−40 °C/wcs, none below 45°. Closed-loop transient and phase-noise runs remain typical-only, because one 100 µs integrated run takes about six hours |
-| Monte Carlo yield (99 %) | Four of six blocks, 200 samples each: bandgap, charge pump, loop filter and LC-VCO. The bandgap starts in 200 of 200, the VCO starts and lands in band in 200 of 200, and no filter sample falls below 45° - see below. The PFD and divider have none, and mismatch has not been combined with a process corner |
+| Monte Carlo yield (99 %) | **Closed for mismatch**: all six blocks, 200 samples each. The bandgap starts in 200 of 200, the VCO starts and lands in band in 200 of 200, the divider's full-rate flop divides by exactly 2 in 200 of 200, and no filter sample falls below 45° - including 200 samples run at the binding fs/−40 °C/wcs corner, where the worst is 47.31°. The charge pump has been run at three further process corners. Not covered: the LC-VCO has no completed corner-plus-mismatch run, and the PFD and divider are typical-corner only |
 | Power-down current | No power-down mode in this revision |
 
 **Monte Carlo (mismatch), 200 samples, ngspice `mos_tt_mismatch`/`res_typ_mismatch`/`cap_typ_mismatch`,
@@ -378,6 +387,11 @@ paper quotes them:
 | Loop filter | Phase margin | not reported | 59.33° | 0.02° |
 | LC-VCO | Oscillation frequency | not reported | 2.43795 GHz | 0.68 MHz |
 | LC-VCO | Tank swing at `OUTp` | not reported | 0.7783 V | 4.78 mV |
+| PFD | UP pulse width (low) | not reported | 348.17 ps | 5.08 ps |
+| PFD | DN pulse width (high) | not reported | 330.87 ps | 5.35 ps |
+| PFD | UP − DN imbalance | not reported | 17.34 ps | 7.47 ps |
+| ΔΣ divider | Full-rate divide ratio | not reported | 2.000000 | 1.5 × 10⁻⁶ |
+| ΔΣ divider | Full-rate clock-to-Q | not reported | 161.25 ps | 2.49 ps |
 
 Re-run from scratch against the PDK mismatch models, every published row lands
 within a tenth of its original value. Script, per-sample CSV and full statistics are in
@@ -416,9 +430,30 @@ Four results beyond the reproduction:
   The total frequency span, 3.42 MHz, is 26 mV of equivalent control voltage
   at K<sub>VCO</sub> = 130.8 MHz/V — far inside the loop's authority.
 
-Still not run: a full 99 % yield Monte Carlo across every block — the **PFD and
-the ΔΣ divider have none** — and no run has combined mismatch with a process
-corner. Every Monte Carlo figure above is the typical corner at 27 °C.
+Two further results close the gaps this section used to list:
+
+- **The PFD's reset path is matched to 17 ps.** With the reference and divided
+  edges aligned, the UP and DN pulses differ by 17.34 ± 7.47 ps. The mean is
+  2.3× the spread, so the imbalance is structural rather than random — UP comes
+  off `Q_N` through an extra inversion where DN comes off `Q`. The worst of 200
+  samples is 0.138° of a 10 MHz period, or 1.96 fC per reference cycle against
+  the pump's own −10.9 % DC mismatch. The detector is not where the spur budget
+  goes.
+- **The divider's full-rate flop divides by exactly 2 in 200 of 200 samples.**
+  Mismatch moves its clock-to-Q delay (161.25 ± 2.49 ps, 3σ = ±7.47 ps, about
+  1.8 % of the VCO period) but never its ratio. That flop is the block's timing
+  bottleneck — everything downstream runs at f<sub>VCO</sub>/2 or slower.
+
+Mismatch has also now been stacked on a process corner for the charge pump
+(three corners) and for the loop filter at the binding fs/−40 °C/wcs corner,
+where phase margin is 47.371 ± 0.030° and **none of 200 samples falls below
+45°**. Still open: the LC-VCO has no completed corner-plus-mismatch run, and
+the PFD and divider figures above are the typical corner at 27 °C.
+
+One theme holds across every block measured: **systematic effects beat random
+mismatch everywhere in this design** — by 12–22× in the charge pump, 2.3× in the
+PFD, and roughly 1000× in the loop filter against the corner spread. No block
+needs a mismatch guard band.
 
 [Return to top](#toc)
 
@@ -1112,7 +1147,7 @@ is not:
 | Discrete tone levels - resolution independent | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) `tones()` | -16.5 dBc at 2 MHz, -66.7 dBc at 10 MHz |
 | Computed device-noise budget, with its VCO anchor stated | [`pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) | **-107.2 dBc/Hz at 1 MHz** |
 | Leeson bound on the VCO term | [`vco_leeson.py`](analysis/loop/vco_leeson.py) | -119.5 to -125.5 dBc/Hz at 1 MHz |
-| Continuum of the timing-error spectrum — **not a valid quantity** | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | moves 17 dB with window and estimator |
+| Continuum of the timing-error spectrum — **not a valid quantity** | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | figures quoted across revisions span 17 dB; at one offset it moves 6.9 dB (1 MHz) to 23.0 dB (10 kHz) with FFT bin width alone |
 
 The paper's -100.8 dBc/Hz is the last of these. This repository's -107.2 dBc/Hz is not
 an improvement on it; the two are different quantities.
@@ -1133,10 +1168,11 @@ and at 1 MHz it is 87 % of the total, so the anchor must be quoted with the resu
 The measured anchor inverts the budget. With the VCO assumed at -100 dBc/Hz it is 87 %
 of the total at 1 MHz; with it measured at -120.6 the **filter resistors** are 85 %, and
 the resistor in question is R5, the 134 kΩ the fifth-order revision put directly on the
-control line. Two conclusions hold at either anchor, because they do not depend on the
-VCO: at 1 kHz the charge pump's flicker noise sets the floor at -81.1 dBc/Hz (40.9 pA/√Hz,
-multiplied by N² because it enters at the loop input), and the filter resistors are
-already 76 % of the noise power at 100 kHz.
+control line. The inversion reaches down to 100 kHz as well: the filter resistors are
+74 % of the noise power there at the measured anchor, where at the paper's -100 anchor
+the VCO still dominates with 71 %. One conclusion survives either anchor, because it
+does not involve the VCO at all: at 1 kHz the charge pump's flicker noise sets the floor
+at -81.1 dBc/Hz (40.9 pA/√Hz, multiplied by N² because it enters at the loop input).
 
 **Bounding the VCO anchor.** The tank is measurable: Q = 16.91 and R<sub>p</sub> = 989 Ω
 from an AC sweep of the tank as netlisted, 0.7785 V differential amplitude and 595.6 µA
@@ -1156,6 +1192,13 @@ Full derivation, with every transfer function and one offset worked by hand, in
 
 <center><img src="./images/results/pll_phase_noise.png" width="1000"></center>
 <p align="center"><em>Figure 15: Spectrum of the output timing error (settled 12.6 - 100 µs window of the 100 µs closed-loop run). The peaks at 2, 4 and 6 MHz are discrete ΔΣ tones. The level between them is <strong>not</strong> a noise floor</em></p>
+
+The level annotated on Figure 15 at 1 MHz, and the two on Figure 15a, are the
+**continuum** - the last row of the table above, the one marked *not a valid quantity*.
+They are not the -107.2 dBc/Hz device-noise budget and must not be compared with it or
+with the -100.8 dBc/Hz in [§3.1](#specs); all three are different quantities measured
+different ways. The continuum levels are comparable only to each other, and only because
+Figure 15a runs both raws through one estimator.
 
 <center><img src="./images/results/phase_noise_published_vs_current.png" width="1000"></center>
 <p align="center"><em>Figure 15a: The published run and this revision put through the same script - one settled-window finder, one edge extractor, one Welch estimator, pinned axes. This is the only like-for-like phase-noise comparison in this repository</em></p>
