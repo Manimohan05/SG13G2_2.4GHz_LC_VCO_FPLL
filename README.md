@@ -360,7 +360,7 @@ and what is still missing:
 | Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs, and 13.25 µs by the settled-window criterion [§9.3](#pex_lock) uses. All three are inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
 | PVT across TT/FF/SS/FS/SF | **Closed** for loop stability: all five process corners against three RC corners, 21 combinations (`analysis/loop/corners_asbuilt.py`), worst phase margin 47.4° at fs/−40 °C/wcs, none below 45°. Closed-loop transient and phase-noise runs remain typical-only, because one 100 µs integrated run takes about six hours |
-| Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks. Bandgap, charge-pump and loop-filter mismatch are archived, 200 samples each; the bandgap starts in 200 of 200 and no filter sample falls below 45° - see below. Mismatch has not been combined with a process corner |
+| Monte Carlo yield (99 %) | Four of six blocks, 200 samples each: bandgap, charge pump, loop filter and LC-VCO. The bandgap starts in 200 of 200, the VCO starts and lands in band in 200 of 200, and no filter sample falls below 45° - see below. The PFD and divider have none, and mismatch has not been combined with a process corner |
 | Power-down current | No power-down mode in this revision |
 
 **Monte Carlo (mismatch), 200 samples, ngspice `mos_tt_mismatch`/`res_typ_mismatch`/`cap_typ_mismatch`,
@@ -376,12 +376,14 @@ paper quotes them:
 | Charge pump | Up/down mismatch | −5.8 % | −5.79 % | 0.50 % |
 | Loop filter | Loop bandwidth | not reported | 195.63 kHz | 0.12 kHz |
 | Loop filter | Phase margin | not reported | 59.33° | 0.02° |
+| LC-VCO | Oscillation frequency | not reported | 2.43795 GHz | 0.68 MHz |
+| LC-VCO | Tank swing at `OUTp` | not reported | 0.7783 V | 4.78 mV |
 
 Re-run from scratch against the PDK mismatch models, every published row lands
 within a tenth of its original value. Script, per-sample CSV and full statistics are in
 [`analysis/mismatch_mc/`](analysis/mismatch_mc/).
 
-Three results beyond the reproduction:
+Four results beyond the reproduction:
 
 - **The bandgap starts in 200 of 200 samples.** Its startup network is not
   marginal against device mismatch, which is the failure mode it exists to
@@ -406,9 +408,17 @@ Three results beyond the reproduction:
   the design, C1 at 48 units of 48.34 × 48.34 µm and up to 1034.3 µm of rppd.
   The 47.4° worst corner therefore needs no mismatch guard band stacked on it.
 
-Still not run: a full 99 % yield Monte Carlo across every block — the VCO,
-PFD and divider have none — and no run has combined mismatch with a process
-corner.
+- **The VCO starts in 200 of 200 samples, and all 200 land in band.**
+  Frequency is 2.43795 GHz ± 0.68 MHz and the worst sample still swings
+  765 mV, within 2 % of the mean. A cross-coupled oscillator that fails to
+  start gives the loop nothing to lock to and, unlike the bandgap, has no
+  start-up network to inspect, so this is the failure mode worth bounding.
+  The total frequency span, 3.42 MHz, is 26 mV of equivalent control voltage
+  at K<sub>VCO</sub> = 130.8 MHz/V — far inside the loop's authority.
+
+Still not run: a full 99 % yield Monte Carlo across every block — the **PFD and
+the ΔΣ divider have none** — and no run has combined mismatch with a process
+corner. Every Monte Carlo figure above is the typical corner at 27 °C.
 
 [Return to top](#toc)
 

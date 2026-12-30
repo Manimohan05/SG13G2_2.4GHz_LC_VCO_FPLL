@@ -183,3 +183,67 @@ python3 analysis/mismatch_mc/mc_filter.py          # 200 samples, about 25 s
 ```
 
 Per-sample data in `mc_filter_samples.csv`.
+
+---
+
+## The LC-VCO, 200 samples: it starts in all of them
+
+Run 2026-12-30 with `mc_vco.py`, the `LC_VCO` subckt exactly as
+`simulations/LC_VCO_tb.spice` carries it, `mos_tt_mismatch` +
+`cap_typ_mismatch`, VCTRL stepped 0.4 → 0.8 V, frequency and swing read over a
+settled 300-400 ns window. 12.5 s per sample, about 42 minutes for the set.
+
+| Quantity | Mean | Std. dev. | Min | Max |
+|---|---:|---:|---:|---:|
+| Oscillation frequency | 2.43795 GHz | 0.68 MHz (±0.028 %) | 2.43635 GHz | 2.43977 GHz |
+| Tank swing at `OUTp` | 0.7783 V | 4.78 mV | 0.7653 V | 0.7899 V |
+
+**Started: 200 of 200. Inside the 2.40-2.48 GHz band: 200 of 200.**
+
+The mean reproduces the deterministic sweep, which is the check that the chain
+is right: `vco_tuning_pre.csv` gives 2.438014 GHz and 0.7785 V at
+V<sub>CTRL</sub> = 0.8 V, against 2.43795 GHz and 0.7783 V here - 64 kHz and
+0.2 mV apart.
+
+**Start-up is the result worth having.** A cross-coupled oscillator that fails
+to start produces nothing at all, and the loop then has nothing to lock to;
+unlike a bandgap it has no startup network to check. The deterministic margin
+is 2.656x excess transconductance over tank loss at the nominal 0.6 V bias
+(`simulations/startup_margin.csv`). This run says mismatch does not eat it: the
+worst sample still swings 765 mV, within 2 % of the mean, and none of the 200
+even approaches the 50 mV threshold the script would have flagged.
+
+**The frequency spread is negligible against the loop's authority.** Total
+span is 3.42 MHz, 3σ is ±2.03 MHz. At K<sub>VCO</sub> = 130.8 MHz/V that is
+26 mV of equivalent control voltage across the whole sample set - against a
+tuning range that runs from 2.3840 to 2.4906 GHz over 1.2 V. A type-II loop
+absorbs it without measurable static phase error. Mismatch on this VCO is a
+non-issue for lock; it would matter for phase noise, which this run cannot
+measure because an ngspice transient integrates no device noise.
+
+Caveat on what "starts" means here: the oscillator is kicked by the VCTRL step
+the committed testbench applies, which is how a noise-free simulation starts a
+resonator at all. This is the deterministic effect of mismatch on a stimulated
+start, not a statement about start-up from thermal noise alone.
+
+```bash
+python3 analysis/mismatch_mc/mc_vco.py          # 200 samples, about 42 min
+```
+
+Per-sample data in `mc_vco_samples.csv`.
+
+---
+
+## Where the mismatch picture now stands
+
+| Block | Samples | Headline | Verdict |
+|---|---:|---|---|
+| Bandgap reference | 200 | V<sub>BGR</sub> 601.95 ± 3.63 mV | starts 200/200 |
+| Charge pump | 200 | mismatch −5.79 ± 0.50 % | spread 12-22x smaller than the V<sub>CP</sub> dependence |
+| Loop filter | 200 | PM 59.33 ± 0.02° | mismatch is ~1000x smaller than the corner span |
+| LC-VCO | 200 | 2.43795 GHz ± 0.68 MHz | starts 200/200, band 200/200 |
+
+Four of six blocks. **The PFD and the ΔΣ divider have none**, and no run has
+combined mismatch with a process corner - every number above is the typical
+corner at 27 °C. Those two gaps are what stands between this and a yield
+sign-off.
