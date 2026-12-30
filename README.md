@@ -88,8 +88,9 @@ loop synthesises the 2.4 GHz ISM band from a stable `10 MHz` reference.
 - **Phase-frequency detector** compares the reference `CLK_IN` against the divided VCO
   output and emits `UP`/`DN` pulses proportional to phase error.
 - **Charge pump** converts those pulses into a signed current into the loop filter.
-- **Third-order passive loop filter** integrates that charge into the control voltage
-  `VCTRL` and suppresses reference-rate ripple.
+- **Passive loop filter** integrates that charge into the control voltage `VCTRL` and
+  suppresses reference-rate ripple. It is third order as fabricated and fifth order in
+  this revision ([§4.4](#lf)).
 - **Cross-coupled LC-VCO** converts `VCTRL` into an output near 2.44 GHz, tuned by an
   accumulation-mode varactor pair across a tank built on a **custom on-chip spiral
   inductor**.
@@ -214,7 +215,7 @@ nothing in this revision touches it, the current column reads "unchanged".
 The current column is the as-fabricated charge pump with the fifth-order loop filter, as
 netlisted into
 [`simulations/LC_VCO_FPLL_tb.spice`](simulations/LC_VCO_FPLL_tb.spice). The fabricated
-chip therefore differs from it in the loop filter alone, which is fourth order on
+chip therefore differs from it in the loop filter alone, which is third order on
 silicon; see [§8](#pv) for the revision state of each file.
 
 The up/down mismatch row differs between the columns although the pump does not. It is
@@ -237,16 +238,16 @@ where this loop actually sits. The same effect explains I<sub>CP</sub>, 50.2 aga
 | K<sub>VCO</sub> | ≈ 120 MHz/V (assumed) | 130.8 MHz/V (measured) |
 | Charge-pump current | 50.2 µA | 51.08 µA |
 | UP/DN current mismatch | −5.8 % | −10.92 % |
-| Loop filter order | 4th | 5th |
+| Loop filter order | 3rd (2 capacitors) | 5th (4 capacitors) |
 | **Loop bandwidth** | 199.7 kHz | **195.6 kHz** |
 | **Phase margin** | 60.0° | **59.3°** (53.0° worst of 9 corners) |
 | **Reference spur (10 MHz)** | −40.2 dBc | **−66.7 dBc** |
 | **Worst fractional spur** (1) | −17.7 dBc at 5 MHz | −16.5 dBc at 2 MHz |
-| **PLL phase noise, L(1 MHz)** (2) | −100.8 dBc/Hz | −107.3 dBc/Hz |
+| **PLL phase noise, L(1 MHz)** (2) | −100.8 dBc/Hz | −107.2 dBc/Hz |
 | **VCO phase noise, L(1 MHz)** (2) | not reported | **−120.6 dBc/Hz** |
 | Lock time | ≈ 8 µs | 13.25 µs |
 | Total DC power | 12.73 mW | unchanged |
-| Die area | 930 µm × 666 µm ≈ 0.619 mm² | unchanged |
+| Die area | 930 µm × 666 µm ≈ 0.619 mm² | 907 µm × 670 µm = 0.608 mm² (measured) |
 | Varactor capacitance swing (3) | 70 - 200 fF | 177.7 - 281.8 fF |
 | VCO start-up (4) | "reliable startup near 0.7 V" | holds to V<sub>BGR</sub> = 0.757 V |
 
@@ -272,7 +273,10 @@ K<sub>VCO</sub> held at the measured 130.8 MHz/V):
 | ff, +125 °C | wcs | 50.36 µA | 210.8 kHz | 53.0° |
 
 Phase margin stays above 53° at every corner and charge-pump matching holds within
-±1.03 %.
+±1.03 %. The typical row reads 194.6 kHz / 59.4° against the 195.6 kHz / 59.3° in the
+table above: the corner script derives I<sub>CP</sub> = 50.78 µA from its own operating
+point where the standalone deck measures 51.08 µA, and f<sub>c</sub> tracks
+I<sub>CP</sub> linearly. The two chains are otherwise independent.
 
 **VCO tuning range by corner** ([`analysis/loop/kvco_corners.py`](analysis/loop/kvco_corners.py))
 is the binding limit. Frequency reachable with V<sub>CTRL</sub> at the 1.2 V rail,
@@ -350,7 +354,7 @@ and what is still missing:
 
 | Specification | Status |
 |---------------|--------|
-| Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs - inside the target. No post-layout closed-loop lock-time measurement yet |
+| Lock time (25 - 40 µs) | Measured on the pre-layout schematic-level closed-loop run (§9.3): frequency-locked within ±1000 ppm from 7.6 µs, phase settled from 11 µs, and 13.25 µs by the settled-window criterion [§9.3](#pex_lock) uses. All three are inside the target. No post-layout closed-loop lock-time measurement yet |
 | Loop bandwidth and phase margin | Design values from `model/calculations/PLL/`; no post-layout loop-gain measurement |
 | PVT across TT/FF/SS/FS/SF | Loop swept over 9 MOS×RC corners (`analysis/loop/corners_asbuilt.py`): worst phase margin 53.0° at ff/wcs, none below 45°. Transient and phase-noise runs remain typical-only |
 | Monte Carlo yield (99 %) | Not run as a full sign-off across all blocks. Bandgap and charge-pump mismatch are archived, 200 samples each, and the bandgap starts in 200 of 200 - see below |
@@ -456,25 +460,45 @@ A current-steering charge pump: cascoded PMOS source and NMOS sink branches, swi
 Every device is drawn at `L = 2 µm`, for output impedance and matching rather than for
 speed. Up/down current mismatch injects a net charge packet once per reference cycle,
 modulating the VCO at 10 MHz. This was taken to be the dominant reference-spur mechanism
-here, but measurement shows otherwise: the spur improved 21 dB from a loop-filter change
-alone, with mismatch unchanged at −5.9 %. The limiting mechanism was pump-output
+here, but measurement shows otherwise: the reference spur improved 26.5 dB from a
+loop-filter change alone, with the pump untouched. The limiting mechanism was pump-output
 compliance; see [§9.5](#pex_spur).
 
 <a name="lf"></a>
 ### 4.4 Loop Filter (LF)
 
-Third-order passive, entirely on-chip:
+Passive, entirely on-chip. Two versions exist, and they are the one place where this
+repository's schematics are ahead of the fabricated layout.
+
+**As fabricated** ([`spice/LOOP_FILTER_v1.spice`](spice/LOOP_FILTER_v1.spice)), third
+order — two capacitors:
 
 | Element | Device | Size | Value |
 |---------|--------|------|-------|
-| `RR1`, `RR2` | `rppd` | W = 2 µm, L = 407.2 µm | ≈ 14.84 kΩ each |
+| `RR1`, `RR2` | `rppd` | W = 2 µm, L = 407.2 µm | 52.8 kΩ each |
 | `CC1` | `cap_cmim` | 48.34 µm × 48.34 µm, m = 16 | Integrating capacitor |
 | `CC2` | `cap_cmim` | 18.63 µm × 18.63 µm, m = 4 | Ripple bypass |
 
-`C1` gives the pole at the origin that makes the loop type-II (zero static phase
-error). `R1` sets the stabilising zero that recovers phase margin. `R2`-`C2` add a third
-pole well above the loop bandwidth to attenuate reference-rate ripple without eating the
-margin `R1` just bought back.
+**This revision** ([`spice/LOOP_FILTER.spice`](spice/LOOP_FILTER.spice)), fifth order —
+four capacitors, `IN ─[R2]─ net2 ─[R5]─ OUT`:
+
+| Element | Device | Size | Value |
+|---------|--------|------|-------|
+| `RR1` | `rppd` | W = 2 µm, L = 373.9 µm | 48.5 kΩ |
+| `RR2` | `rppd` | W = 2 µm, L = 367.0 µm | 47.6 kΩ |
+| `RR5` | `rppd` | W = 2 µm, L = 1034.3 µm | 134.1 kΩ |
+| `CCP` | `cap_cmim` | 18.63 µm × 18.63 µm, m = 4 | Shunt on the pump output |
+| `CC1` | `cap_cmim` | 48.34 µm × 48.34 µm, m = 48 | Integrating capacitor |
+| `CC2` | `cap_cmim` | 18.63 µm × 18.63 µm, m = 2 | Ripple bypass |
+| `CC3` | `cap_cmim` | 18.63 µm × 18.63 µm, m = 1 | Output pole |
+
+`C1` gives the pole at the origin that makes the loop type-II (zero static phase error).
+`R1` sets the stabilising zero that recovers phase margin. `R2`-`C2` add a pole well
+above the loop bandwidth to attenuate reference-rate ripple without eating the margin
+`R1` just bought back. The revision adds `C_p`, which is what fixed the reference spur
+([§9.5](#pex_spur)), and `R5`-`C3`, which cost noise and area: `R5` is the largest single
+noise source in the loop ([§9.4](#pex_pn)) and `C1` going from m = 16 to m = 48 is what
+stopped the cell fitting its slot ([§8](#pv)).
 
 <a name="bgr"></a>
 ### 4.5 Bandgap Reference (BGR)
@@ -507,8 +531,9 @@ PLL actually instantiates. Regenerate with <code>make schematics</code>.</em></p
 | `MM10`, `MM11` | lv pmos / nmos | 15 µm, 1.5 µm / 130 nm | 10 / 1 | Dummy, balances the load |
 
 Adding the PMOS pair roughly doubles the transconductance available for a given bias
-current. That buys startup margin, with reliable starting down to about `0.7 V` on the
-tail bias, at the cost of extra tank parasitic capacitance.
+current. That buys startup margin — the tank's negative resistance is still satisfied up
+to V<sub>BGR</sub> = 0.757 V, against the 0.6 V it is biased at ([§3.1](#specs_achieved)
+note 4) — at the cost of extra tank parasitic capacitance.
 
 `MM10`/`MM11` drive nothing. They exist so both tank nodes see the same capacitive load;
 an asymmetric load would convert common-mode noise into phase noise.
@@ -519,7 +544,7 @@ an asymmetric load would convert common-mode noise into phase noise.
 |---------|--------|------|-------|
 | `x1` | `4nH_INDUCTOR` | see [§5](#inductor) | 4.0 nH, Q<sub>diff</sub> = 16.8 @ 2.45 GHz |
 | `CC1` | `rfcmim` | 21.9 µm × 21.9 µm | Fixed tank capacitance |
-| `CC2`, `CC3` | `sg13_hv_svaricap` | 9.74 µm / 0.8 µm, Nx = 7 | Tuning, 70-200 fF over 1.2 V |
+| `CC2`, `CC3` | `sg13_hv_svaricap` | 9.74 µm / 0.8 µm, Nx = 7 | Tuning; measured 281.8 fF at 0 V to 177.7 fF at 1.2 V ([§6.2](#sim_var)) |
 
 <a name="dsm"></a>
 ### 4.7 Delta-Sigma Modulator and Fractional-N Divider
@@ -681,12 +706,10 @@ view. The odd harmonic (3f<sub>0</sub>) sits well above the even one (2f<sub>0</
 expected of a balanced differential pair, because the even-order products cancel at the
 differential output.
 
-Phase noise must not be read off the skirts of Figure 5b. An ngspice `.tran` integrates
-no device noise at all, so the level between the tones is deterministic and numerical
-power divided among the bins, and it moves with the FFT length, which a real noise
-density cannot do. See [§9.4](#pex_pn) and
-[`docs/measurement_methods.md`](docs/measurement_methods.md) §5. The carrier frequency and the harmonic levels in this plot are meaningful; the level
-between them is not.
+The carrier frequency and the harmonic levels in this plot are meaningful; the level
+between them is not, and phase noise must not be read off the skirts of Figure 5b. The
+reason is in [§9.4](#pex_pn) and
+[`docs/measurement_methods.md`](docs/measurement_methods.md) §5.
 
 <a name="sim_var"></a>
 ### 6.2 Varactor Tuning Range
@@ -695,7 +718,7 @@ between them is not.
 <p align="center"><em>Figure 6: Varactor capacitance versus control voltage -
 measured on this netlist against the published figure.</em></p>
 
-The two disagree, and the measurement is the one to trust.
+The two disagree, and the measurement supersedes the published figure.
 [`simulations/LC_VCO_varactor_tb.spice`](simulations/LC_VCO_varactor_tb.spice) drives the
 pair `XC2 || XC3` with a differential AC current at 2.44 GHz, with V<sub>CTRL</sub> as the
 AC virtual ground, which is the pair exactly as it sits inside `LC_VCO`, and reports
@@ -720,9 +743,19 @@ band, reached over V<sub>CTRL</sub> = 0.39-1.12 V.</em></p>
 
 The figure printed in the paper fitted one straight line across the whole sweep and
 quoted a single K<sub>VCO</sub> = 120.42 MHz/V. That is the full-range fit rather than
-the slope the loop sees; the curve here varies from about 30 MHz/V at 0 V to 137 MHz/V
-near 1.0 V. The superseded figure is kept at
+the slope the loop sees; the curve here varies from about 30 MHz/V at 0 V to a peak near
+1.0 V. The superseded figure is kept at
 [`images/vco/VCO_v2_Kvco.png`](images/vco/VCO_v2_Kvco.png).
+
+Two sweeps of this VCO appear in this README and they are not the same run. The table
+below is [`measure_kvco.py`](analysis/loop/measure_kvco.py), which counts edges at each
+bias and differentiates a cubic fit; [§9.8](#pex_vco) is
+[`vco_tuning_pre.csv`](xschem/top-pll/simulations/vco_tuning_pre.csv), a coarser 0.1 V
+sweep run with `gear` at 10 ps. The second reads about 17 MHz low in absolute frequency,
+because gear integration damps a resonator and a coarse timestep does the same
+([`docs/RESULTS_PRELAYOUT.md`](docs/RESULTS_PRELAYOUT.md) §7). K<sub>VCO</sub> is barely
+affected — 134 MHz/V peak against 138.5 here — because each sweep uses one method
+throughout, but the absolute frequencies are not interchangeable.
 
 The tuning curve is strongly non-linear, which is why K<sub>VCO</sub> changed between
 revisions. [`analysis/loop/measure_kvco.py`](analysis/loop/measure_kvco.py) sweeps
@@ -827,9 +860,10 @@ names and pin count on the layout must equal those of the schematic netlist.
 
 Every block layout was re-swept from scratch on KLayout 0.30.12, DRC with `--no_density`
 and LVS with `--run_mode=deep --no_parallel_res`, into a scratch directory so that the
-archived runs below could not be mistaken for the new result. All nine reproduce
-exactly: 0 DRC items each, eight LVS matches, and `4nH_INDUCTOR` extraction-only by
-design. DRC took 7.5 min for the nine and LVS 1.7 min.
+archived runs below could not be mistaken for the new result. All nine blocks — the
+table below without its top-level row — reproduce exactly: 0 DRC items each, eight LVS
+matches, and `4nH_INDUCTOR` extraction-only by design. DRC took 7.5 min for the nine and
+LVS 1.7 min.
 
 The archived runs were left in place rather than replaced, because replacing identical
 results would only add large binary churn. Two properties were checked while
@@ -862,7 +896,7 @@ The fifth-order loop filter is the one block whose schematic is ahead of its lay
 and the die is 99.3 % occupied (4507 µm² free against 160 955 µm² needed). Integrating it
 needs a die re-floorplan and a second tapeout, so `gds/LC_VCO_FPLL.gds`,
 `spice/PFD_CP_LF.spice` and the `UNIC-CASS-2025` final chip keep the third-order filter.
-This is the intended steady state rather than unfinished work.
+This split is deliberate and is the current state of the design, not work in progress.
 
 The whole table is one KLayout version. The two versions do not always agree: the
 pre-revision `LOOP_FILTER.gds` reported 0 DRC items on 0.30.11 and 43 on 0.30.12, same
@@ -956,10 +990,12 @@ instances, which ngspice can bind to the PDK model.
 <a name="pex_perf"></a>
 ### 9.2 Performance - Published vs This Revision
 
-One block changed. In the loop filter, a shunt capacitor was added on the charge-pump
-output, C1 grew from 16 to 24 units and R2 doubled. That is worth 26.5 dB of reference
-spur while holding the loop bandwidth and phase margin essentially at the published
-values. The charge pump is device-for-device the fabricated one.
+One block changed. In the loop filter, a 4-unit shunt capacitor `C_p` was added on the
+charge-pump output, `C1` grew from 16 to 48 units, and the single series resistor was
+split into `R2` = 47.6 kΩ and a new `R5` = 134.1 kΩ with `C3` on the output. That is
+worth 26.5 dB of reference spur while holding the loop bandwidth and phase margin
+essentially at the published values. The charge pump is device-for-device the fabricated
+one.
 
 The published-versus-current numbers are in [§3.1](#specs_achieved) and are not repeated
 here. Two figures belong to this section alone: the filter gives 21.2 dB of extra
@@ -974,7 +1010,7 @@ K<sub>VCO</sub> = 130.8 MHz/V:
 | Design | f<sub>c</sub> | PM | vs published |
 |---|---:|---:|---|
 | published, SMACD 2026 | 214.4 kHz | 59.3° | reference |
-| **this revision** | **195.6 kHz** | **59.3°** | **f<sub>c</sub> -8.7 %, PM +0.1°** |
+| **this revision** | **195.6 kHz** | **59.3°** | **f<sub>c</sub> -8.8 %, PM unchanged** |
 
 Run the same script with `--kvco 120`, the paper's own assumption, and the published
 filter returns 198.7 kHz / 59.4° against the paper's stated 199.7 kHz / 60.0°, so the
@@ -1019,24 +1055,25 @@ residual ripple straight off V<sub>CTRL</sub> over the settled 80-100 µs window
 | V<sub>CTRL</sub> ripple, 80-100 µs | published run | this revision |
 |---|---:|---:|
 | mean level | 0.780 V | 0.839 V |
-| 10 MHz reference | 1.626 mV → −39.5 dBc | **0.070 mV → −66.8 dBc** |
-| 2 MHz fractional | 0.001 mV → −87.4 dBc | 4.437 mV → −16.8 dBc |
-| below 500 kHz | 0.083 mV @ 50 kHz → −19.3 dBc | **0.148 mV @ 350 kHz → −31.2 dBc** |
-| drift over the window | −0.64 mV | −1.34 mV |
+| 10 MHz reference | 1.626 mV → −39.5 dBc | **0.064 mV → −67.6 dBc** |
+| 2 MHz fractional | 0.001 mV → −87.4 dBc | 4.348 mV → −16.9 dBc |
+| below 500 kHz | 0.083 mV @ 50 kHz → −19.3 dBc | **0.281 mV @ 350 kHz → −25.6 dBc** |
+| drift over the window | −0.64 mV | −1.61 mV |
+| peak-to-peak | 27.3 mV | 28.9 mV |
 
-Three results follow from it. The reference ripple is down 27 dB, which is the loop
-filter doing its job. The close-in content moved out of the loop bandwidth, from 50 kHz
-to 350 kHz, and dropped 12 dB, which is the slip fix holding. The ripple that remains is
-almost entirely the 2 MHz fractional tone, which is the first-order modulator's own limit
-cycle rather than a loop-filter failure; the published design had the same tone one
-octave up. See [§9.5](#pex_spur).
+The reference ripple is down 28 dB, which is the loop filter doing its job. The close-in
+content moved out of the loop bandwidth, from 50 kHz to 350 kHz, and its level dropped
+6 dB, which is the slip fix holding. The 29 mV peak-to-peak that remains is almost
+entirely the 2 MHz fractional tone, which is the first-order modulator's own limit cycle
+rather than a loop-filter failure. See [§9.5](#pex_spur).
 
 This ripple reading is also an independent check on the reference spur: a ripple of
 V<sub>pk</sub> at f<sub>m</sub> produces sidebands at
 20·log<sub>10</sub>(K<sub>VCO</sub>·V<sub>pk</sub> / 2f<sub>m</sub>). It gives −67.6 dBc
 here against −66.7 dBc read from the output spectrum, and −39.5 dBc for the published run
 against the paper's −40.2 dBc: two different signals and two different methods, agreeing
-inside 1.4 dB. The figure to quote is about −67 dBc, not either one to the decimal.
+inside 1 dB. The two are known to differ by up to 1.4 dB on the same rawfile, so the
+result is about −67 dBc rather than either figure to the decimal.
 
 <a name="pex_pn"></a>
 ### 9.4 Phase Noise
@@ -1050,11 +1087,11 @@ is not:
 | Quantity | Produced by | Current value |
 |---|---|---|
 | Discrete tone levels - resolution independent | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) `tones()` | -16.5 dBc at 2 MHz, -66.7 dBc at 10 MHz |
-| Computed device-noise budget, with its VCO anchor stated | [`pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) | **-107.3 dBc/Hz at 1 MHz** |
+| Computed device-noise budget, with its VCO anchor stated | [`pll_phase_noise.py`](analysis/loop/pll_phase_noise.py) | **-107.2 dBc/Hz at 1 MHz** |
 | Leeson bound on the VCO term | [`vco_leeson.py`](analysis/loop/vco_leeson.py) | -119.5 to -125.5 dBc/Hz at 1 MHz |
-| *Continuum of the timing-error spectrum - **do not quote*** | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | moves 17 dB with window and estimator |
+| Continuum of the timing-error spectrum — **not a valid quantity** | [`plot_pll_results.py`](xschem/top-pll/plots/plot_pll_results.py) | moves 17 dB with window and estimator |
 
-The paper's -100.8 dBc/Hz is the last of these. This repository's -107.3 dBc/Hz is not
+The paper's -100.8 dBc/Hz is the last of these. This repository's -107.2 dBc/Hz is not
 an improvement on it; the two are different quantities.
 
 **The device-noise budget.** Each source is simulated where it lives and pushed through
@@ -1064,28 +1101,30 @@ ngspice, because `.noise` linearises about a DC operating point and an oscillato
 point is an unstable equilibrium rather than its limit cycle. It is passed in by hand,
 and at 1 MHz it is 87 % of the total, so the anchor must be quoted with the result:
 
-| offset | `--lvco -100` (paper's anchor) | `--lvco -123.6` (a good VCO) |
+| offset | `--lvco -100` (paper's anchor) | `--lvco -120.6` (measured, VACASK) |
 |---|---:|---:|
 | 1 kHz | -81.1 | -81.1 |
 | 100 kHz | -84.0 | -89.3 |
-| 1 MHz | -98.5 | **-107.3** |
+| 1 MHz | -98.5 | **-107.2** |
 
-Two conclusions hold at either anchor, because they do not depend on the VCO. At 1 kHz
-the charge pump's flicker noise sets the floor at -81.1 dBc/Hz (40.9 pA/√Hz, multiplied
-by N² because it enters at the loop input). If the VCO is good, the filter resistors
-become the limit at 100 kHz, 76 % of the noise power, which is R5's 134 kΩ on the control
-line.
+The measured anchor inverts the budget. With the VCO assumed at -100 dBc/Hz it is 87 %
+of the total at 1 MHz; with it measured at -120.6 the **filter resistors** are 85 %, and
+the resistor in question is R5, the 134 kΩ the fifth-order revision put directly on the
+control line. Two conclusions hold at either anchor, because they do not depend on the
+VCO: at 1 kHz the charge pump's flicker noise sets the floor at -81.1 dBc/Hz (40.9 pA/√Hz,
+multiplied by N² because it enters at the loop input), and the filter resistors are
+already 76 % of the noise power at 100 kHz.
 
 **Bounding the VCO anchor.** The tank is measurable: Q = 16.91 and R<sub>p</sub> = 989 Ω
 from an AC sweep of the tank as netlisted, 0.7785 V differential amplitude and 595.6 µA
 tail current, giving 306.4 µW of tank power. Leeson puts a **thermal floor of
 -128.5 dBc/Hz** on this tank, and the usual F = 2 to 8 for a current-biased
-cross-coupled pair brackets it at -119.5 to -125.5 dBc/Hz. The -123.6 dBc/Hz anchor
-needs F = 3.1 and is plausible; the paper's -100.8 dBc/Hz would need F ≈ 700, which no
-130 nm LC-VCO reports.
+cross-coupled pair brackets it at -119.5 to -125.5 dBc/Hz. The measured -120.6 dBc/Hz
+sits inside that bracket and needs F = 6.3; the paper's -100.8 dBc/Hz would need
+F ≈ 700, which no 130 nm LC-VCO reports.
 
 ```bash
-python3 analysis/loop/pll_phase_noise.py --lvco -123.6
+python3 analysis/loop/pll_phase_noise.py --lvco -120.6
 python3 analysis/loop/vco_leeson.py
 ```
 
@@ -1109,7 +1148,7 @@ The published run's four strongest tones are in-band and at or above 0 dBc. The 
 reports its worst fractional spur as -17.7 dBc at 5 MHz, the out-of-band tone; the
 in-band ones, which the loop passes with the full N ≈ 244 gain, are some 24 dB larger and
 were not reported. Moving that content out to 2 MHz is the single largest change between
-the two columns.
+the two columns; the mechanism is in [§9.5](#pex_spur).
 
 <a name="pex_spur"></a>
 ### 9.5 Reference Spur
@@ -1139,16 +1178,17 @@ which also wrote the three figures on this page.
 defect: the loop filter had no capacitor on the charge-pump output. Only R1+C1 and R2+C2
 hung off that node, so nothing absorbed the pump's current pulses and V<sub>CP</sub>
 swung 83 mV above VDD and 55 mV below ground every reference cycle, pushing the current
-sources out of saturation. Adding an 8-unit shunt capacitor there, with C1 raised to 24
-units and R2 doubled to hold the phase margin, gives 21.2 dB more rejection at 10 MHz and
-keeps V<sub>CP</sub> inside both rails.
+sources out of saturation. Adding a 4-unit shunt capacitor there, with `C1` raised to 48
+units and the series resistor split into `R2` + `R5` to hold the phase margin, gives
+21.2 dB more rejection at 10 MHz and keeps V<sub>CP</sub> inside both rails.
 
 Charge-pump up/down matching was never the limiting mechanism. Reverting the pump from
-+0.36 % back to the fabricated -10.92 %, with this filter and nothing else changed,
-moves the reference spur by under 1 dB
++0.36 % back to the fabricated -10.92 %, with this filter and nothing else changed, moves
+the reference spur by under 1 dB
 ([`analysis/loop/RESULTS.md`](analysis/loop/RESULTS.md) §3). The loop pulses the pump for
-about 1 ns, where its fixed switching-charge asymmetry dominates the I·t signal charge,
-so DC matching barely reaches the output.
+about 1 ns, where its fixed switching-charge asymmetry dominates the I·t signal charge, so
+DC matching barely reaches the output. The mismatch appears instead as the -0.63 ns static
+phase offset in [§9.3](#pex_lock), which no spur measurement sees.
 
 **Why the fractional spur remains.** A first-order modulator driving a dual-modulus
 240/248 divider has a limit cycle whose period is 255/gcd(·,255) reference cycles. The
@@ -1169,10 +1209,10 @@ Three levers were measured and none of them helps:
   down), so a cleaner modulus sequence presents smaller phase errors, lands in the
   high-gain region and retunes the loop. Re-tuned back to the same f<sub>c</sub> and PM,
   the first-order modulator is still the better of the two on time-interval error.
-- **Charge-pump matching is not the lever**, as above.
+- **Charge-pump matching is not the lever**, for the reason given above.
 
-What would work needs silicon that does not exist: an active 2 MHz notch (~13 dB), a
-higher reference frequency (about 22.7 dB going from 10 to 20 MHz), or the step-2
+What would work is not available without another tapeout: an active 2 MHz notch (~13 dB),
+a higher reference frequency (about 22.7 dB going from 10 to 20 MHz), or the step-2
 phase-switching divider with MASH 1-1-1, which has never been through place-and-route.
 Full record in
 [`analysis/fracspur/FINDINGS.md`](analysis/fracspur/FINDINGS.md).
@@ -1192,14 +1232,14 @@ fabricated, the part is a usable fractional-N synthesiser at one channel only.
 <p align="center"><em>Figure 16a: Phase noise, reference spur and LC-VCO tuning side by side, for a single at-a-glance view of §9.4, §9.5 and §9.8</em></p>
 
 Panels (a) and (b) are two views of the same settled window: (a) plots it as if it were
-a noise density, (b) as discrete tone levels. Panel (b) is the one to read. The 1 MHz
-marker in (a) sits in the dip just before the 2 MHz ΔΣ tone, and that dip is window
-leakage between two tones rather than a floor, which is why that marker moves with bin
-width and must not be quoted as phase noise ([§9.4](#pex_pn)). Rebuild this figure with
+a noise density, (b) as discrete tone levels, and (b) is the quantitative one. The 1 MHz
+marker in (a) sits in the dip just before the 2 MHz ΔΣ tone, which is window leakage
+between two tones rather than a floor ([§9.4](#pex_pn)). Rebuild this figure with
 [`make_collage.py`](xschem/top-pll/plots/make_collage.py) after re-running the plotting
 script. For the tuning panel: the post-layout curve needs V<sub>CTRL</sub> ≈ 0.99 V to
-reach 2.40 GHz, which lands almost exactly on the K<sub>VCO</sub> curve's peak (≈126 MHz/V), not the
-≈106 MHz/V mean quoted in §9.8 over the full 0.4-1.2 V sweep. Pre-layout, the same
+reach 2.40 GHz, which lands almost exactly on that curve's K<sub>VCO</sub> peak
+(≈127 MHz/V), not its ≈106 MHz/V mean over the full 0.4-1.2 V sweep. (§9.8 is the
+pre-layout curve, whose corresponding mean is 112 MHz/V.) Pre-layout, the same
 2.40 GHz needs only V<sub>CTRL</sub> ≈ 0.39 V, on the curve's shallow lower slope
 (≈61 MHz/V). Post-layout the loop is therefore roughly twice as sensitive in MHz/V at
 its actual operating point as the pre-layout design assumed, which affects loop-filter
@@ -1223,10 +1263,10 @@ real, EM-characterised on-chip inductor can be built in a fully open-source flow
 
 **Note 1.** This column is not like-for-like, and the −100.8 dBc/Hz should not be read as
 a measured noise floor. Every other row is a device-noise figure from silicon or from a
-PSS/pnoise simulator. Ours is a level read off a transient's timing-error spectrum, which
-[§9.4](#pex_pn) shows to be bin-width dependent. The comparable quantities for this
+PSS/pnoise simulator; ours is a level read off a transient's timing-error spectrum
+([§9.4](#pex_pn)). The comparable quantities for this
 design are the resolution-independent spurs (−66.7 dBc reference, −16.5 dBc at 2 MHz) and
-the computed device-noise budget (−98.5 to −107.3 dBc/Hz at 1 MHz depending on the VCO
+the computed device-noise budget (−98.5 to −107.2 dBc/Hz at 1 MHz depending on the VCO
 anchor). Closing this properly needs ISF extraction or `vacask` PSS+pnoise.
 
 **Future work.** Reference-spur suppression via charge-pump current matching and loop
@@ -1252,7 +1292,7 @@ python3 analysis/sweep/plot_all.py        # all six figures into images/blocks/
 | Block | Quantity | Value |
 |---|---|---:|
 | Bandgap reference | V<sub>BGR</sub> settled | 602.4 mV |
-| Bandgap reference | drift over 20 - 50 °C | 24.1 ppm/°C |
+| Bandgap reference | drift over −50 - +100 °C | 24.1 ppm/°C |
 | Charge pump | I<sub>CP</sub> at the settled V<sub>CTRL</sub> | 51.08 µA |
 | Charge pump | up/down mismatch at the settled V<sub>CTRL</sub> | -10.92 % |
 | Phase-frequency detector | UP / DN swing | -0.022 to +1.223 V / -0.033 to +1.286 V |
@@ -1400,9 +1440,12 @@ them.
 | [`images/`](images/) | Photographs, chip renders and presentation figures |
 | `paper_submission/` | Manuscripts and figure sources (kept locally, not in this repository) |
 
-Build output is not tracked at all: LibreLane `runs/`, Verilator `obj_dir/`, `*.so`,
-`*.raw`, `*.vcd` and KLayout `backups/` are all gitignored, which is why
-[`make cosim-v1`](#quickstart) is needed once per clone.
+Build output is not tracked: Verilator `obj_dir/`, `*.so`, `*.raw`, `*.vcd`, KLayout
+`backups/` and LibreLane `runs/` are gitignored, which is why
+[`make cosim-v1`](#quickstart) is needed once per clone. The one exception is
+[`xschem/dsm/src/runs/RUN_2026-03-04_15-08-00/`](xschem/dsm/src/runs/RUN_2026-03-04_15-08-00/),
+kept deliberately: its layout-extracted divider netlist is what the post-layout
+testbenches use and it cannot be regenerated without re-running place-and-route.
 
 **Windows users:** clone with `git clone -c core.longpaths=true ...`. Some archived
 paths approach the 260-character limit, and checkout otherwise fails partway.
