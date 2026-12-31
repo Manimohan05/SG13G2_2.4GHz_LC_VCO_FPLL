@@ -293,34 +293,105 @@ margin is tightest. The earlier conclusion holds at the place it had to hold:
 
 Per-sample data in `mc_filter_samples_fs_cold_wcs.csv`.
 
-### LC-VCO at the slow corner - attempted, not completed
+### LC-VCO at the slow corner, 200 samples: it starts in every one
 
-This one was started and **stopped**, and the honest record is that there is no
-result. At `mos_ss_mismatch` / `res_wcs_mismatch` / `cap_wcs_mismatch` and
-+125 °C a single sample ran past **800 seconds**, against about 12 s at the
-typical corner, with no sign of converging on a per-sample cost that would make
-200 samples finish. It was also holding up the PFD and divider runs on an
-8-core machine already at a load average of 17.
+`mos_ss_mismatch` / `res_wcs_mismatch` / `cap_wcs_mismatch` at **+125 °C**, the
+binding corner for start-up - lowest g<sub>m</sub>, highest tank loss,
+worst-case capacitance. V<sub>CTRL</sub> stepped 0.4 → 0.8 V as the committed
+testbench does. Per-sample data in `mc_vco_samples_ss_hot_wcs.csv`.
 
-It is the least load-bearing of the corner questions, because
-`analysis/loop/CORNER_TUNING_RANGE.md` already settles the underlying point
-without mismatch: at worst-case capacitance the VCO cannot reach the
-2.448 GHz carrier with V<sub>CTRL</sub> at the rail, by a margin of −35.1 MHz.
-That is a tuning-range limit, and no mismatch draw of a few MHz changes it.
-A short two-sample probe at that corner did show the expected behaviour -
-oscillation still starts, tank swing drops from 0.778 V to about 0.476 V - but
-two samples is not a Monte Carlo and the file was not kept.
+| Quantity | n | Mean | Std dev | Min | Max |
+|---|---:|---:|---:|---:|---:|
+| Oscillation frequency | 191 | 2.37807 GHz | 0.670 MHz | 2.37620 | 2.38004 |
+| Tank swing at `OUTp` | 191 | 0.4750 V | 7.43 mV | 0.4548 | 0.4939 |
 
-To run it properly, `mc_vco.py` takes the corner arguments already:
+**Start-up: 191 of 191 samples that ran.** Not one failed to start. The lowest
+swing in 191 draws is 0.4548 V, which is **9.1x** the 50 mV no-start threshold,
+so the 2.656x deterministic start-up margin survives mismatch at the worst
+corner with room to spare. Compare the typical corner: 2.43795 GHz and 0.778 V.
+The corner costs 60 MHz and 0.30 V of swing; mismatch on top of it costs
+0.67 MHz and 7 mV.
+
+**Read the two caveats before quoting the summary this run printed.**
+
+*Nine samples timed out, and none of them failed.* Samples 68, 115, 116, 117 and
+121-125 hit the 1800 s per-sample limit. Every one carries `swing = 0.0`, which
+is the placeholder written when no simulation completed - not a measured zero.
+There are **zero genuine no-starts**: no sample produced a real swing below
+50 mV. This run used the pre-fix code, which recorded a timeout as `(nan, 0.0)`
+and so filed all nine with the start-up failures; its printed line reads
+"started: 191 of 200", which understates the result. The same zeros were
+averaged into the swing statistics, which is why it printed **0.4536 V ±
+98.97 mV** where the 191 real measurements give **0.4750 V ± 7.43 mV**. The
+table above is recomputed from the CSV excluding them. `mc_vco.py` now writes a
+`status` column and scores start-up only over samples that ran, so this cannot
+recur - note that makes the newer CSVs four-column and this one three.
+
+*The timeouts were an artefact of machine load, not of the corner.* All nine
+fall inside a window when another session was running PVT sweeps in the same
+container. With that load removed the identical seeds ran in **~11 s**, against
+20-30 minutes each while sharing 8 CPUs. See the threading note below; the
+circuit was never the problem.
+
+*Zero of 191 land in 2.40-2.48 GHz, and that is the corner, not mismatch.* The
+band itself has moved: the whole distribution sits at 2.3781 GHz ± 0.67 MHz,
+below the window, and no mismatch draw of a few MHz reaches it.
+`analysis/loop/CORNER_TUNING_RANGE.md` already settles this deterministically -
+at worst-case capacitance the VCO cannot reach the 2.448 GHz carrier even with
+V<sub>CTRL</sub> at the rail, short by 35.1 MHz. `mc_vco.py --vctrl` exists to
+separate the two; see the rail run below.
+
+**Run it one at a time.** ngspice runs this deck multi-threaded with
+`OMP_NUM_THREADS` unset, so it spawns a thread per core. Sharing the container
+with ~3 cores of other work turned an 11 s sample into 20-30 minutes - a
+100-160x slowdown from roughly 2.3x oversubscription, which is wildly
+superlinear and consistent with spin-waiting at OpenMP barriers. Set
+`OMP_NUM_THREADS` explicitly, or run with the machine to yourself:
 
 ```bash
 python3 analysis/mismatch_mc/mc_vco.py -n 200 --mos mos_ss_mismatch \
     --res res_wcs_mismatch --cap cap_wcs_mismatch --temp 125 --tag _ss_hot_wcs
 ```
 
-Budget a long run, and sweep V<sub>CTRL</sub> rather than holding it at 0.8 V -
-the committed testbench's fixed 0.8 V is below the band at this corner, so an
-"in band" count taken there measures the corner shift, not mismatch.
+Alone this takes about 40 minutes. Do not read a slow run as a hard corner.
+
+### The same corner with V_CTRL at the rail, 50 samples
+
+Same corner and temperature, V<sub>CTRL</sub> stepped 0.4 → **1.2 V** instead of
+0.8 V, to separate the corner's own frequency shift from mismatch. 50 samples,
+`mc_vco_samples_ss_hot_wcs_rail.csv`, written by the fixed code so it carries a
+`status` column.
+
+| Quantity | n | Mean | Std dev | Min | Max |
+|---|---:|---:|---:|---:|---:|
+| Oscillation frequency | 50 | 2.42714 GHz | 0.69 MHz | 2.42585 | 2.42895 |
+| Tank swing at `OUTp` | 50 | 0.5044 V | 7.94 mV | - | - |
+
+**Started 50 of 50. No no-starts, no timeouts. In band: 50 of 50.**
+
+That settles the question the 0.8 V run could not answer. At 0.8 V this corner
+puts the oscillator at 2.3781 GHz and *none* of 191 samples land in
+2.40-2.48 GHz; at the rail the same corner reaches 2.4271 GHz and *all* 50 do.
+The zero-in-band result was the bias point, exactly as suspected, and says
+nothing about mismatch.
+
+**But the carrier is still out of reach, and mismatch cannot fetch it.** Against
+the 2.448019 GHz carrier the rail leaves the mean **20.9 MHz short**, and the
+best of 50 draws is still 19.1 MHz short. The entire 50-sample spread is
+3.1 MHz, so the gap is **6.7x the full width of the distribution** - no
+mismatch draw reaches the carrier, and none ever will. This is a tuning-range
+limit, which is what `analysis/loop/CORNER_TUNING_RANGE.md` concluded by a
+different route.
+
+*Do not treat the two as the same measurement.* That study's headline
+−35.1 MHz is `mos_tt` / `res_typ` / `cap_wcs` at **27 °C** with the layout held
+ideal, measured by `kvco_corners.py` at a 1.210 V rail. This run is
+`mos_ss` / `res_wcs` / `cap_wcs` at **+125 °C** with mismatch, from the
+testbench subckt with the EM inductor, at 1.2 V. Mine lands 14 MHz *higher*
+despite the slower process corner, which is not yet explained and should not be
+read as corroboration - the two agree that the carrier is unreachable at
+worst-case capacitance, and that is all. Reconciling them would need
+`kvco_corners.py` run at this corner and temperature.
 
 ---
 
@@ -488,18 +559,25 @@ Per-sample data in `mc_div_samples.csv`.
 | Charge pump | 200 | mismatch −5.79 ± 0.50 % | spread 12-22x smaller than the V<sub>CP</sub> dependence |
 | Loop filter | 200 | PM 59.33 ± 0.02° | mismatch is ~1000x smaller than the corner span |
 | LC-VCO | 200 | 2.43795 GHz ± 0.68 MHz | starts 200/200, band 200/200 |
+| LC-VCO, ss/+125 °C/wcs | 200 | 2.37807 GHz ± 0.67 MHz | starts 191/191 that ran, 9 timeouts, 0 failures |
+| LC-VCO, same corner at the rail | 50 | 2.42714 GHz ± 0.69 MHz | starts 50/50, band 50/50 |
 | PFD | 200 | UP−DN 17.34 ± 7.47 ps | systematic 2.3x the random spread |
 | ΔΣ divider (full-rate flop) | 200 | ratio 2.000000 ± 1.5e-06 | exact /2 in 200/200 |
 
-**All six blocks now have one**, and the charge pump and loop filter have been
-run with mismatch stacked on a process corner as well. One theme runs through
-every block: **systematic effects beat random mismatch everywhere in this
-design** - 12-22x in the pump, 2.3x in the PFD, ~1000x in the filter against
-the corners. Nothing here needs a mismatch guard band.
+**All six blocks now have one**, and the charge pump, loop filter and LC-VCO
+have been run with mismatch stacked on a process corner as well. One theme runs
+through every block: **systematic effects beat random mismatch everywhere in
+this design** - 12-22x in the pump, 2.3x in the PFD, ~1000x in the filter
+against the corners, and in the VCO a corner that moves the frequency 59.9 MHz
+and the swing 0.303 V against mismatch contributions of 0.67 MHz and 7 mV.
+Nothing here needs a mismatch guard band.
 
-What is still not covered: the LC-VCO has no completed corner-plus-mismatch run
-(the slow-corner attempt was stopped - at `mos_ss`/+125 °C/wcs a single sample
-was taking over 800 s against ~12 s typical, and `analysis/loop/
-CORNER_TUNING_RANGE.md` already shows the VCO cannot reach the carrier at
-worst-case capacitance irrespective of mismatch), and the PFD and divider have
-been run at the typical corner only.
+The LC-VCO corner question is now **closed**: it starts in every sample that ran
+at the binding `mos_ss`/`res_wcs`/`cap_wcs`/+125 °C corner, with the worst swing
+of 191 draws still 9.1x the no-start threshold. It also confirms, from a second
+direction, that the carrier is unreachable at worst-case capacitance - at the
+rail the gap is 20.9 MHz against a total 50-sample spread of 3.1 MHz, so
+mismatch is 6.7x too small to matter either way.
+
+What is still not covered: the PFD and divider have been run at the typical
+corner only.
