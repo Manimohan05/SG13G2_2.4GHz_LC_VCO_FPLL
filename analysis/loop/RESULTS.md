@@ -43,6 +43,7 @@ the revision built here. Every "new" number is measured, not projected.
 | **Phase noise @ 1 MHz** | | | |
 | TIE-spectrum method ※ | −100.8 dBc/Hz | −111.4 dBc/Hz | −124.9 dBc/Hz |
 | Simulated noise budget | not computed | not computed | **−98.5 to −107.2** |
+| RMS phase jitter, 10 kHz - 10 MHz | not computed | not computed | **1.87 ps** at the measured −120.6 anchor |
 
 ※ Do not read that row as a 20 dB improvement. It is a line spectrum, not a
 noise floor - a transient integrates no device noise - and it moves with FFT
@@ -235,6 +236,18 @@ Two results worth noting regardless of the VCO:
   multiplied by N² = 244.8². Fully simulated. Nobody had looked at this.
 - **If the VCO is good, the filter resistors become the limit** - 76 % of the
   noise power at 100 kHz, 88 % at 1 MHz.
+
+**Integrated RMS phase jitter.** The same budget integrated from 10 kHz to
+10 MHz, the band `docs/Targets.md` names, gives **1.87 ps at the measured
+−120.6 dBc/Hz anchor** - inside the < 2 ps Bluetooth target, outside the < 1 ps
+Wi-Fi one. Filter resistance again dominates: 1.62 ps of the 1.87 ps, against
+0.30 ps for the VCO and 0.89 ps for the pump. The figure is stable over the
+credible anchor range (1.85 ps at −130, 1.98 ps at the pessimistic −113 direct
+read) but falls to only 0.9 % margin at that pessimistic end, and the paper's
+conservative −100 placeholder would give 3.69 ps. It is a density integral, so
+the ΔΣ tones and the reference spur are not in it. Full derivation, including
+the convergence check, in
+[`docs/phase_noise_calculation.md`](../../docs/phase_noise_calculation.md) §5.1.
 
 Closing the gap needs a Hajimiri ISF extraction (ngspice + Python, ~40-60
 short transients) or vacask PSS+pnoise. vacask is installed and the PDK is

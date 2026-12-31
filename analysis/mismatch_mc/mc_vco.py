@@ -40,6 +40,21 @@ Run
     python3 analysis/mismatch_mc/mc_vco.py            # 200 samples, ~40 min
     python3 analysis/mismatch_mc/mc_vco.py -n 5       # smoke test
 
+    # mismatch stacked on the slow / hot / worst-case-capacitance corner
+    python3 analysis/mismatch_mc/mc_vco.py -n 200 --mos mos_ss_mismatch \
+        --res res_wcs_mismatch --cap cap_wcs_mismatch --temp 125 \
+        --vctrl 1.2 --tag _ss_hot_wcs_rail
+
+Run corner sweeps ONE AT A TIME. ngspice runs this deck multi-threaded - about
+6.4 threads per sample, measured - so concurrent runs oversubscribe quickly:
+the first attempt at this corner appeared to hang at >800 s per sample purely
+because three Monte Carlos shared a 12-thread machine (load average 17.6).
+
+Expect the slow corner to cost far more than the typical one even run alone,
+and to be very unevenly distributed: measured 10 s for the fastest sample
+against a 69 s average over the first 70, because draws that land near the
+start-up boundary take much longer to settle. Budget hours, not minutes.
+
 Writes mc_vco_samples.csv beside this file.
 """
 
@@ -92,14 +107,15 @@ def vco_subckt() -> str:
     return sub
 
 
-def deck(seed: int, ind: str, libs: str, temp: float) -> str:
+def deck(seed: int, ind: str, libs: str, temp: float,
+         vctrl: float = 0.8) -> str:
     return """* LC-VCO random-mismatch sample {s}
 {libs}
 .include {ind}
 {sub}
 VBGR VBGR GND 0.6
 V1 VDD GND 1.2
-Vup VCTRL GND PULSE(0.4 0.8 10n 90n 1n 1s 2s)
+Vup VCTRL GND PULSE(0.4 {vc} 10n 90n 1n 1s 2s)
 x1 VDD VCTRL GND FOUT VBGR GND LC_VCO
 .param temp = {t}
 .options method=gear rshunt=1.0e12
@@ -112,7 +128,7 @@ x1 VDD VCTRL GND FOUT VBGR GND LC_VCO
 .endc
 .end
 """.format(s=seed, libs=libs, ind=ind, sub=vco_subckt(), t=temp,
-           te="%gn" % (T_END * 1e9))
+           te="%gn" % (T_END * 1e9), vc="%g" % vctrl)
 
 
 def measure(path):
@@ -164,6 +180,19 @@ def main() -> int:
     ap.add_argument("--res", default="res_typ_mismatch")
     ap.add_argument("--cap", default="cap_typ_mismatch")
     ap.add_argument("--temp", type=float, default=27.0)
+    ap.add_argument("--vctrl", type=float, default=0.8,
+                    help="the value V_CTRL is stepped UP to (default 0.8, "
+                         "what the committed testbench uses). At a slow or "
+                         "worst-case-capacitance corner the band has moved "
+                         "down, so 0.8 V puts the oscillator below it and an "
+                         "'in band' count there measures the corner shift "
+                         "rather than mismatch - rerun at 1.2 V to separate "
+                         "the two.")
+    ap.add_argument("--timeout", type=float, default=1800.0,
+                    help="per-sample ngspice timeout in seconds "
+                         "(default 1800). Samples that hit it are recorded "
+                         "with status 'timeout' and scored separately from "
+                         "genuine no-starts.")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     libs = mismatch_libs(a.mos, a.res, a.cap)
@@ -177,16 +206,35 @@ def main() -> int:
     rows = []
     print("LC-VCO random mismatch, %d samples, %s + %s + %s at %g C"
           % (a.samples, a.mos, a.res, a.cap, a.temp))
-    print("VCTRL stepped 0.4 -> 0.8 V, analysed over %g-%g ns\n"
-          % (T_WIN * 1e9, T_END * 1e9))
+    print("VCTRL stepped 0.4 -> %g V, analysed over %g-%g ns\n"
+          % (a.vctrl, T_WIN * 1e9, T_END * 1e9))
+
+    # The CSV is written sample by sample, not once at the end. A corner run
+    # costs hours - 156 s a sample at mos_ss/+125 C/wcs against 12 s typical -
+    # and there is no resume, so an interruption at sample 190 would otherwise
+    # throw away the whole run. A partial file is still a usable result.
+    out_csv = os.path.join(a.outdir, "mc_vco_samples%s.csv" % a.tag)
+    fh = open(out_csv, "w", newline="")
+    wr = csv.writer(fh)
+    wr.writerow(["sample", "f_osc_Hz", "swing_OUTp_Vpp", "status"])
+    fh.flush()
+
     for s in range(1, a.samples + 1):
         open(os.path.join(d, "s.spice"), "w").write(
-            deck(s, ind, libs, a.temp))
+            deck(s, ind, libs, a.temp, a.vctrl))
         try:
             r = subprocess.run(["ngspice", "-b", "s.spice"], cwd=d,
-                               capture_output=True, text=True, timeout=1800)
+                               capture_output=True, text=True,
+                               timeout=a.timeout)
         except subprocess.TimeoutExpired:
-            rows.append((s, float("nan"), 0.0))
+            # A timeout is NOT a failure to start. No simulation completed, so
+            # there is nothing to measure and nothing to conclude. Earlier
+            # versions recorded it as (nan, 0.0), which put it in the same
+            # bucket as a genuine no-start and silently understated start-up
+            # success. The status column exists to keep the two apart.
+            rows.append((s, float("nan"), 0.0, "timeout"))
+            wr.writerow([s, "nan", "0", "timeout"])
+            fh.flush()
             continue
         out = r.stdout + r.stderr
         if "could not find a valid modelname" in out:
@@ -196,23 +244,30 @@ def main() -> int:
             sys.exit("sample %d produced no W.dat\n%s" % (s, out[-1500:]))
         f, sw = measure(w)
         os.remove(w)
-        rows.append((s, f, sw))
+        if f == f:
+            st = "ok"
+        elif sw < NO_START_V:
+            st = "nostart"
+        else:
+            st = "unmeasurable"      # it oscillated, the counter could not
+        rows.append((s, f, sw, st))
+        wr.writerow([s, "%.6g" % f, "%.5g" % sw, st])
+        fh.flush()
         if s % 10 == 0 or s == a.samples:
             done = [r2[1] for r2 in rows if r2[1] == r2[1]]
             print("  %3d/%d   mean so far %.4f GHz"
                   % (s, a.samples,
                      (sum(done) / len(done) / 1e9) if done else float("nan")))
-
-    out_csv = os.path.join(a.outdir, "mc_vco_samples%s.csv" % a.tag)
-    with open(out_csv, "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["sample", "f_osc_Hz", "swing_OUTp_Vpp"])
-        for s, f, sw in rows:
-            w.writerow([s, "%.6g" % f, "%.5g" % sw])
+    fh.close()
 
     fs = [r[1] for r in rows]
-    sws = [r[2] for r in rows]
-    dead = [r for r in rows if r[1] != r[1]]
+    # Statistics over the samples that produced a measurement. Timeouts are
+    # excluded from the swing statistics too - their 0.0 is a placeholder, not
+    # a measured zero, and averaging it in would drag the mean down.
+    sws = [r[2] for r in rows if r[3] != "timeout"]
+    n_to = len([r for r in rows if r[3] == "timeout"])
+    n_ns = len([r for r in rows if r[3] == "nostart"])
+    n_ok = len([r for r in rows if r[3] == "ok"])
     mf, sf = stats(fs)
     ms, ss = stats(sws)
     print("\n  %-24s %12s %12s" % ("quantity", "mean", "std dev"))
@@ -228,7 +283,17 @@ def main() -> int:
         inband = len([f for f in good if 2.40e9 <= f <= 2.48e9])
         print("  inside the 2.40-2.48 GHz band: %d of %d"
               % (inband, len(good)))
-    print("  started: %d of %d" % (len(rows) - len(dead), len(rows)))
+        if inband == 0:
+            print("  NOTE: none in band. At a slow or worst-case-capacitance")
+            print("  corner the band itself has moved - check --vctrl before")
+            print("  reading this as a mismatch result.")
+    # Start-up is scored against the samples that actually ran. A timeout
+    # produced no simulation, so it is neither a pass nor a failure.
+    ran = n_ok + n_ns
+    print("\n  started:      %d of %d that ran to completion" % (n_ok, ran))
+    print("  did not start: %d" % n_ns)
+    print("  timed out:     %d  (no result - NOT counted as a no-start)"
+          % n_to)
     print("\n  wrote %s" % out_csv)
     return 0
 

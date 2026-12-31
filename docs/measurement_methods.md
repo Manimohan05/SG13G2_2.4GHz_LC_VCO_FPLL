@@ -583,9 +583,10 @@ python3 analysis/loop/measure_kvco.py
 # charge per pump event, and the switching-charge floor
 python3 analysis/loop/pulsed_pump.py
 
-# closed-loop phase-noise budget
+# closed-loop phase-noise budget, and the RMS jitter integrated over it
 python3 analysis/loop/pll_phase_noise.py
-python3 analysis/loop/pll_phase_noise.py --lvco -123.6
+python3 analysis/loop/pll_phase_noise.py --lvco -120.6
+python3 analysis/loop/pll_phase_noise.py --lvco -120.6 --ptsdec 200   # converged?
 
 # the 100 us closed-loop run, ~6 hours
 cd simulations

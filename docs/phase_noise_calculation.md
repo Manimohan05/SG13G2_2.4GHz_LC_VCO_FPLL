@@ -197,6 +197,89 @@ added, is what limits this PLL's phase noise.** The revision bought 26.5 dB of
 reference spur and gave this back. See
 [`analysis/loop/FILTER_VARIANTS.md`](../analysis/loop/FILTER_VARIANTS.md).
 
+### 5.1 Integrated RMS phase jitter
+
+[`docs/Targets.md`](Targets.md) states the jitter target as an integral from
+10 kHz to 10 MHz, so the same budget is integrated over exactly that band:
+
+```
+sigma_phi = sqrt( 2 * integral L(f) df )        rad RMS
+sigma_t   = sigma_phi / (2 pi f_out)            seconds RMS
+```
+
+with f_out = N x f_ref = 244.8 x 10 MHz = 2.4480 GHz. The script carries
+S_phi(f) = 2 L(f) internally, so the integrand is S_phi and the factor of two
+is already present — applying it twice is the easy mistake here.
+
+At the measured −120.6 dBc/Hz VCO anchor:
+
+| term | rad² | rad RMS | deg RMS | jitter |
+|---|---:|---:|---:|---:|
+| **TOTAL** | 8.3048e-04 | 2.8818e-02 | 1.6512 | **1.874 ps** |
+| VCO | 2.0996e-05 | 4.5821e-03 | 0.2625 | 0.298 ps |
+| filter R | 6.2344e-04 | 2.4969e-02 | 1.4306 | 1.623 ps |
+| pump | 1.8597e-04 | 1.3637e-02 | 0.7814 | 0.887 ps |
+
+**1.874 ps meets the < 2 ps Bluetooth target and misses the < 1 ps Wi-Fi
+target**, and the margin against Bluetooth is only 6 %. The ranking is the same
+one §5 gives: the loop-filter resistors contribute 1.623 ps of the 1.874 ps and
+the VCO only 0.298 ps.
+
+**Anchor sensitivity: the same insensitivity as §6 holds, but the margin is
+thin at the pessimistic end.** The VCO term scales exactly with the anchor and
+the other two terms do not, so the sweep is closed-form from the table above:
+
+| VCO anchor at 1 MHz | VCO term | TOTAL | < 2 ps BT | < 1 ps Wi-Fi |
+|---|---:|---:|:--:|:--:|
+| −113 (pessimistic direct read) | 0.715 ps | 1.983 ps | met, 0.9 % | not met |
+| −116.8 (older extraction) | 0.461 ps | 1.906 ps | met | not met |
+| **−120.6 (measured, VACASK)** | 0.298 ps | **1.874 ps** | met | not met |
+| −123.6 | 0.211 ps | 1.862 ps | met | not met |
+| −130 | 0.101 ps | 1.853 ps | met | not met |
+| −100 (paper placeholder) | 3.192 ps | 3.689 ps | **not met** | not met |
+
+Across the 17 dB credible range of §6 the total moves **0.130 ps, 7 %**, and
+every one of those anchors still meets the Bluetooth target — so the VCO is not
+what decides this, just as it is not what decides L(1 MHz). Two caveats
+nonetheless:
+
+- At −113, the pessimistic *direct* read, the total is 1.983 ps — **0.9 %
+  margin**. "Met" is true across the credible range, but only just at its
+  pessimistic end.
+- The paper's −100 dBc/Hz placeholder gives **3.689 ps** and meets neither
+  target. That anchor sits 13 dB below even the pessimistic direct read, so it
+  is a conservative placeholder rather than an estimate of this VCO — but any
+  jitter figure quoted from this budget must name the anchor it used.
+
+**Numerically converged.** The grid is 20 points per decade and the integration
+is piecewise power-law rather than trapezoidal, because a straight trapezoid on
+a log grid over-reads a −20 dB/dec segment by ~0.7 %. Re-running at 200 points
+per decade moves the total from 1.874 ps to 1.875 ps:
+
+```bash
+python3 analysis/loop/pll_phase_noise.py --lvco -120.6 --ptsdec 200
+```
+
+**What this number is not.** It is a noise-density integral, so the ΔΣ tones and
+the −66.7 dBc reference spur are absent by construction — a spur contributes
+jitter as its own power, not as an area under L(f). It is also not the 0.10 ps
+cycle-to-cycle period jitter or the 198.41 ps absolute TIE that the 100 µs
+transient reports; those are deterministic measurements of a noiseless
+simulation and are different quantities, not cheaper estimates of this one.
+
+The reference-noise exclusion of §7 applies here too, but it is nearly harmless
+for this particular integral, because the reference term dies away above
+~10 kHz — the very bottom of the band. Adding the representative −140 dBc/Hz
+crystal of §7 contributes 0.211 ps and moves the total from 1.874 ps to
+**1.885 ps**, 0.6 %:
+
+```bash
+python3 analysis/loop/pll_phase_noise.py --lvco -120.6 --lref -140
+```
+
+So unlike the close-in L(f) rows, the jitter figure does not depend much on the
+crystal that has yet to be chosen.
+
 ---
 
 ## 6. The VCO term, and why it barely matters
